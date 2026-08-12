@@ -2,6 +2,7 @@ import type { AppContext, AppInstance } from '../types';
 import { sortedProjects } from '../../content/projects';
 import type { Project } from '../../content/projects';
 import { h, linkRow } from '../../ui/aqua';
+import { openContextMenu } from '../../system/Menu';
 import { icons } from '../../ui/icons';
 
 export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
@@ -42,6 +43,18 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
         }),
       );
       tile.addEventListener('click', () => select(project));
+      tile.addEventListener('contextmenu', (e) => {
+        select(project);
+        openContextMenu(e, [
+          {
+            kind: 'item',
+            label: 'Open Source Repository',
+            action: () => window.open(project.href, '_blank', 'noopener,noreferrer'),
+          },
+          { kind: 'separator' },
+          { kind: 'item', label: 'Get Info', enabled: false },
+        ]);
+      });
       tiles.push(tile);
       return tile;
     }),

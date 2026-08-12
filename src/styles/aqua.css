@@ -19,20 +19,35 @@ html, body {
   overflow: hidden;
   background-color: #16305a;
   background-size: cover;
+  background-position: center;
 }
+
+/* ===========================================================================
+   Windows
+   Aqua windows read as physical objects: a bright rim catching light along the
+   top, a deep soft shadow beneath, and the pinstriped body behind the content.
+   =========================================================================== */
 
 .window {
   position: absolute;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--window-border);
-  border-radius: var(--window-radius) var(--window-radius) 4px 4px;
+  border-radius: var(--window-radius) var(--window-radius) 5px 5px;
   background: var(--pinstripe-light);
-  box-shadow: var(--shadow-window);
   overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 34px rgba(0, 0, 0, 0.42),
+    0 4px 10px rgba(0, 0, 0, 0.26);
 }
 
-.window[data-focused="false"] { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28); }
+.window[data-focused="false"] {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.26),
+    0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
 .window[data-minimized="true"] { display: none; }
 
 .window__titlebar {
@@ -42,30 +57,78 @@ html, body {
   align-items: center;
   gap: 5px;
   padding: 0 7px;
-  background: var(--pinstripe-bar);
-  border-bottom: 1px solid #979797;
+  border-bottom: 1px solid #8e8e8e;
   cursor: default;
   user-select: none;
+  /* Pinstripes over a soft vertical shade, with a highlight along the very top. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0) 3px),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.055) 0 1px, transparent 1px 2px),
+    linear-gradient(180deg, #f4f4f4 0%, #dedede 55%, #d2d2d2 100%);
 }
 
-.window[data-focused="false"] .window__titlebar { background: #ededed; }
+.window[data-focused="false"] .window__titlebar {
+  background: linear-gradient(180deg, #f2f2f2, #e8e8e8);
+}
+
+/* ---------------------------------------------------------- traffic lights
+   The signature detail: saturated candy colour, a hard specular highlight in
+   the upper left, and a warm bounce along the lower rim. */
 
 .window__light {
-  width: 12px;
-  height: 12px;
+  position: relative;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   border: none;
   padding: 0;
   font: 9px/1 var(--font-ui);
   color: transparent;
   cursor: default;
+  flex-shrink: 0;
+  text-align: center;
 }
 
-.window__light--close { background: radial-gradient(circle at 35% 30%, #ff9d94, #e0453e); }
-.window__light--min   { background: radial-gradient(circle at 35% 30%, #ffdf8a, #e0a02a); }
-.window__light--zoom  { background: radial-gradient(circle at 35% 30%, #b6ec8a, #3ea11f); }
-.window[data-focused="false"] .window__light { background: #d3d3d3; }
-.window__titlebar:hover .window__light { color: rgba(0, 0, 0, 0.6); }
+.window__light::after {
+  /* The specular dot. */
+  content: "";
+  position: absolute;
+  top: 1.5px;
+  left: 2.5px;
+  width: 6px;
+  height: 4px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.15));
+  pointer-events: none;
+}
+
+.window__light--close {
+  background:
+    radial-gradient(circle at 50% 118%, rgba(255, 230, 150, 0.9) 0 18%, transparent 45%),
+    linear-gradient(180deg, #ff8a80 0%, #f2564a 45%, #d8352c 100%);
+  box-shadow: inset 0 0 0 1px rgba(120, 20, 15, 0.55), 0 1px 1px rgba(0, 0, 0, 0.28);
+}
+.window__light--min {
+  background:
+    radial-gradient(circle at 50% 118%, rgba(255, 245, 190, 0.9) 0 18%, transparent 45%),
+    linear-gradient(180deg, #ffd977 0%, #f5b333 45%, #d99017 100%);
+  box-shadow: inset 0 0 0 1px rgba(130, 85, 10, 0.5), 0 1px 1px rgba(0, 0, 0, 0.28);
+}
+.window__light--zoom {
+  background:
+    radial-gradient(circle at 50% 118%, rgba(225, 255, 170, 0.9) 0 18%, transparent 45%),
+    linear-gradient(180deg, #b6ee7c 0%, #6dc63f 45%, #45a021 100%);
+  box-shadow: inset 0 0 0 1px rgba(35, 95, 15, 0.5), 0 1px 1px rgba(0, 0, 0, 0.28);
+}
+
+.window[data-focused="false"] .window__light {
+  background: linear-gradient(180deg, #e2e2e2, #cfcfcf);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+.window[data-focused="false"] .window__light::after { opacity: 0.5; }
+
+/* Symbols appear only when the pointer is over the title bar, as in 10.0. */
+.window__titlebar:hover .window__light { color: rgba(0, 0, 0, 0.62); }
 .window__light:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
 
 .window__title {
@@ -73,27 +136,36 @@ html, body {
   text-align: center;
   font-size: 11px;
   font-weight: 500;
-  color: #3a3a3a;
+  color: #2f2f2f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.window[data-focused="false"] .window__title { color: #a0a0a0; text-shadow: none; }
+
 /* The toolbar-toggle lozenge at the right of a 10.0 title bar. */
 .window__lozenge {
-  width: 22px;
-  height: 12px;
+  width: 24px;
+  height: 13px;
   flex-shrink: 0;
-  border: 1px solid #9a9a9a;
   border-radius: 7px;
-  background: linear-gradient(180deg, #fbfbfb, #dcdcdc);
+  border: none;
   padding: 0;
   cursor: default;
+  background: linear-gradient(180deg, #ffffff 0%, #ececec 45%, #d8d8d8 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 .window__lozenge:active,
-.window__lozenge[aria-pressed="true"] { background: linear-gradient(180deg, #cfcfcf, #ededed); }
-.window[data-focused="false"] .window__lozenge { border-color: #c4c4c4; background: #ececec; }
+.window__lozenge[aria-pressed="true"] {
+  background: linear-gradient(180deg, #c4c4c4 0%, #e2e2e2 100%);
+}
+.window[data-focused="false"] .window__lozenge {
+  background: #e8e8e8;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
 .window__lozenge:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
 
 /* Apps opt in by marking their own toolbar; the lozenge just flips the flag. */
@@ -102,17 +174,7 @@ html, body {
 .window[data-toolbar-hidden="true"] .safari__toolbar,
 .window[data-toolbar-hidden="true"] .safari__bookmarks { display: none; }
 
-.window[data-focused="false"] .window__title { color: #999; }
-
 .window__body { flex: 1; overflow: auto; padding: 14px; }
-
-.window__grip {
-  position: absolute;
-  inset: auto 0 0 auto;
-  width: 15px;
-  height: 15px;
-  cursor: nwse-resize;
-}
 
 .resize-edge { position: absolute; }
 .resize-edge--n  { top: -3px; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
@@ -124,22 +186,161 @@ html, body {
 .resize-edge--se { bottom: -3px; right: -3px; width: 11px; height: 11px; cursor: nwse-resize; }
 .resize-edge--sw { bottom: -3px; left: -3px; width: 11px; height: 11px; cursor: nesw-resize; }
 
-.btn-aqua {
-  padding: 3px 16px;
-  border: 1px solid #2461ac;
-  border-radius: 11px;
-  background: linear-gradient(180deg, #8fc3f5, #2b71c9);
-  color: #fff;
-  font: 12px var(--font-ui);
-  cursor: default;
+/* ===========================================================================
+   Gel scrollbars
+   The single most recognisable Aqua control, and the biggest reason a
+   recreation reads as flat when it is missing.
+   =========================================================================== */
+
+.window ::-webkit-scrollbar,
+.window__body::-webkit-scrollbar { width: 15px; height: 15px; }
+
+.window ::-webkit-scrollbar-track,
+.window__body::-webkit-scrollbar-track {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 2px),
+    linear-gradient(90deg, #dcdcdc, #efefef 40%, #e6e6e6);
+  border-left: 1px solid #b4b4b4;
 }
 
-.btn-aqua--default { animation: aqua-throb 2s ease-in-out infinite; }
+.window ::-webkit-scrollbar-thumb,
+.window__body::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  border: 1px solid #3d6a9c;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.15) 46%, rgba(255, 255, 255, 0) 47%),
+    linear-gradient(90deg, #6fa8dd 0%, #9cc8ec 30%, #5d94cc 100%);
+  box-shadow: inset 0 -3px 5px -2px rgba(255, 255, 255, 0.7);
+  background-clip: padding-box;
+}
+
+.window ::-webkit-scrollbar-thumb:hover,
+.window__body::-webkit-scrollbar-thumb:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.2) 46%, rgba(255, 255, 255, 0) 47%),
+    linear-gradient(90deg, #7fb6e6 0%, #aed6f4 30%, #6a9fd6 100%);
+}
+
+.window ::-webkit-scrollbar-corner,
+.window__body::-webkit-scrollbar-corner { background: #e6e6e6; }
+
+:root[data-appearance="graphite"] .window ::-webkit-scrollbar-thumb,
+:root[data-appearance="graphite"] .window__body::-webkit-scrollbar-thumb {
+  border-color: #6f6f6f;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.14) 46%, rgba(255, 255, 255, 0) 47%),
+    linear-gradient(90deg, #9a9a9a 0%, #c4c4c4 30%, #8c8c8c 100%);
+}
+
+/* ===========================================================================
+   Gel buttons
+   =========================================================================== */
+
+.btn-aqua {
+  position: relative;
+  padding: 3px 17px;
+  border: none;
+  border-radius: 13px;
+  font: 12px var(--font-ui);
+  color: #2b2b2b;
+  cursor: default;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.25) 48%, rgba(255, 255, 255, 0) 49%),
+    linear-gradient(180deg, #fbfbfb 0%, #e4e4e4 48%, #d2d2d2 52%, #ededed 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+.btn-aqua:active {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0) 49%),
+    linear-gradient(180deg, #cfcfcf 0%, #e2e2e2 100%);
+}
+
+/* The default button pulses, roughly every two seconds, as 10.0's did. */
+.btn-aqua--default {
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 0 0 1px rgba(20, 60, 110, 0.75),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+  animation: aqua-throb 2.1s ease-in-out infinite;
+}
 
 @keyframes aqua-throb {
-  0%, 100% { background: linear-gradient(180deg, #8fc3f5, #2b71c9); }
-  50%      { background: linear-gradient(180deg, #bcdcfb, #4e90de); }
+  0%, 100% {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0) 49%),
+      linear-gradient(180deg, #8dc2f2 0%, #3d7fd0 48%, #2c69b8 52%, #6ea8e4 100%);
+  }
+  50% {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.3) 48%, rgba(255, 255, 255, 0) 49%),
+      linear-gradient(180deg, #b9dcfb 0%, #64a2e2 48%, #4a86cf 52%, #96c6f0 100%);
+  }
 }
+
+:root[data-appearance="graphite"] .btn-aqua--default {
+  animation: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0) 49%),
+    linear-gradient(180deg, #c2c2c2 0%, #8f8f8f 48%, #7c7c7c 52%, #adadad 100%);
+  box-shadow: inset 0 0 0 1px rgba(60, 60, 60, 0.75), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.btn-aqua:focus-visible { outline: 2px solid #1f6feb; outline-offset: 2px; }
+
+/* ===========================================================================
+   Form controls
+   =========================================================================== */
+
+select {
+  font: 11px var(--font-ui);
+  padding: 2px 22px 2px 9px;
+  border: none;
+  border-radius: 11px;
+  color: #222;
+  cursor: default;
+  appearance: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0) 49%),
+    linear-gradient(180deg, #fbfbfb 0%, #e6e6e6 48%, #d8d8d8 52%, #efefef 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  cursor: default;
+  background: linear-gradient(180deg, #ffffff, #e2e2e2);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.32);
+}
+input[type="checkbox"]:checked {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0) 49%),
+    linear-gradient(180deg, #8dc2f2, #2c69b8);
+  box-shadow: inset 0 0 0 1px rgba(20, 60, 110, 0.8);
+}
+input[type="checkbox"]:checked::after {
+  content: "✓";
+  display: block;
+  color: #fff;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+input[type="checkbox"]:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
+
+/* ===========================================================================
+   Selection
+   =========================================================================== */
+
+::selection { background: #b4d2f0; color: #10233a; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-aqua--default { animation: none; }

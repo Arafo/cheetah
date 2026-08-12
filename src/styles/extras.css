@@ -178,7 +178,7 @@
   color: #1a1a1a;
 }
 .itunes__source-icon { color: #4d7fb0; }
-.itunes__source[aria-selected="true"] { background: #3f6595; color: #fff; }
+.itunes__source[aria-selected="true"] { background: var(--aqua-sel); color: #fff; text-shadow: 0 -1px 0 rgba(0,0,0,.35); }
 .itunes__source[aria-selected="true"] .itunes__source-icon { color: #cfe0f2; }
 
 .itunes__pane { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -210,7 +210,7 @@
 }
 .itunes__row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .itunes__row:nth-child(odd) { background: #eef2f7; }
-.itunes__row[aria-selected="true"] { background: #3f6595; color: #fff; }
+.itunes__row[aria-selected="true"] { background: var(--aqua-sel); color: #fff; text-shadow: 0 -1px 0 rgba(0,0,0,.35); }
 
 .itunes__statusbar {
   flex: 0 0 auto;

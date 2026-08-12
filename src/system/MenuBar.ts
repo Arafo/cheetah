@@ -1,8 +1,12 @@
 import type { PrefsStore } from './prefs';
+import { openMenu, closeMenu, isMenuOpen } from './Menu';
+import type { MenuDefinition, MenuItem } from './Menu';
 
 export interface MenuBarOptions {
   prefs: PrefsStore;
-  onAppleMenu(): void;
+  /** Rebuilt on every open, so item state reflects the moment it is shown. */
+  appleItems(): MenuItem[];
+  appMenus(): MenuDefinition[];
 }
 
 export interface MenuBar {
@@ -12,6 +16,7 @@ export interface MenuBar {
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const MENU_BAR_HEIGHT = 22;
 
 /**
  * Drawn rather than typed. The Apple logo lives at U+F8FF, a private-use codepoint
@@ -49,8 +54,8 @@ export function createMenuBar(opts: MenuBarOptions): MenuBar {
   const apple = document.createElement('button');
   apple.className = 'menubar__apple';
   apple.setAttribute('aria-label', 'Apple menu');
+  apple.setAttribute('aria-haspopup', 'true');
   apple.append(appleLogo());
-  apple.addEventListener('click', opts.onAppleMenu);
 
   const app = document.createElement('span');
   app.className = 'menubar__app';
@@ -59,16 +64,52 @@ export function createMenuBar(opts: MenuBarOptions): MenuBar {
   const clock = document.createElement('span');
   clock.className = 'menubar__clock';
 
-  const items = ['File', 'Edit', 'View', 'Window', 'Help'].map((label) => {
-    const s = document.createElement('span');
-    s.className = 'menubar__item';
-    s.setAttribute('role', 'menuitem');
-    s.tabIndex = 0;
-    s.textContent = label;
-    return s;
-  });
+  const titles = document.createElement('span');
+  titles.className = 'menubar__titles';
 
-  el.append(apple, app, ...items, clock);
+  el.append(apple, app, titles, clock);
+
+  /**
+   * Once a menu is open, sliding across the bar switches menus without another
+   * click — the behaviour that makes a real menu bar feel right.
+   */
+  function attach(button: HTMLElement, items: () => MenuItem[]): void {
+    const show = () => {
+      const rect = button.getBoundingClientRect();
+      openMenu({ x: rect.left, y: MENU_BAR_HEIGHT, items: items(), owner: button });
+    };
+
+    button.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (button.hasAttribute('data-menu-open')) {
+        closeMenu();
+        return;
+      }
+      show();
+    });
+
+    button.addEventListener('pointerenter', () => {
+      if (isMenuOpen() && !button.hasAttribute('data-menu-open')) show();
+    });
+  }
+
+  attach(apple, opts.appleItems);
+
+  function renderTitles(): void {
+    titles.replaceChildren();
+    for (const menu of opts.appMenus()) {
+      const button = document.createElement('span');
+      button.className = 'menubar__item';
+      button.setAttribute('role', 'menuitem');
+      button.setAttribute('aria-haspopup', 'true');
+      button.tabIndex = 0;
+      button.textContent = menu.title;
+      attach(button, () => menu.items);
+      titles.append(button);
+    }
+  }
+  renderTitles();
 
   const tick = () => {
     clock.textContent = new Date().toLocaleTimeString([], {
@@ -88,10 +129,15 @@ export function createMenuBar(opts: MenuBarOptions): MenuBar {
 
   return {
     el,
-    setActiveApp: (name) => { app.textContent = name; },
+    setActiveApp(name) {
+      app.textContent = name;
+      // Menu contents depend on the focused app, so rebuild the titles with it.
+      renderTitles();
+    },
     destroy() {
       clearInterval(timer);
       offPrefs();
+      closeMenu();
     },
   };
 }

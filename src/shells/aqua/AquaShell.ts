@@ -4,6 +4,9 @@ import { createMenuBar } from '../../system/MenuBar';
 import { createDock } from '../../system/Dock';
 import { attachWindowCycling } from '../../system/keyboard';
 import { wallpaperCss } from '../../ui/wallpapers';
+import { openContextMenu, closeMenu } from '../../system/Menu';
+import { appleMenu, defaultAppMenus, desktopContextMenu, dockContextMenu } from '../../system/menus';
+import type { MenuContext } from '../../system/menus';
 import type { Registry } from '../../apps/registry';
 import type { AppInstance } from '../../apps/types';
 import type { PrefsStore } from '../../system/prefs';
@@ -33,13 +36,33 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
     menuBarHeight: MENU_BAR_HEIGHT,
   });
 
-  const menuBar = createMenuBar({ prefs, onAppleMenu: () => {} });
+  const menuCtx: MenuContext = {
+    prefs,
+    wm,
+    openApp: (id) => void openApp(id),
+    activeAppName: () => registry.get(wm.focused?.appId ?? '')?.name ?? 'Finder',
+  };
+
+  const menuBar = createMenuBar({
+    prefs,
+    appleItems: () => appleMenu(menuCtx),
+    appMenus: () => defaultAppMenus(menuCtx, wm.focused?.appId ?? null),
+  });
+
   const dock = createDock({
     registry,
     wm,
     prefs,
     shell: 'aqua',
     onOpen: (id) => void openApp(id),
+    onContextMenu: (event, manifest) =>
+      openContextMenu(event, dockContextMenu(menuCtx, manifest.id, manifest.name)),
+  });
+
+  // Right-clicking bare desktop, not a window sitting on it.
+  desktop.addEventListener('contextmenu', (event) => {
+    if (event.target !== desktop) return;
+    openContextMenu(event, desktopContextMenu(menuCtx));
   });
 
   desktop.append(menuBar.el, dock.el);
@@ -115,6 +138,7 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
       offCycling();
       observer?.disconnect();
       window.removeEventListener('resize', onResize);
+      closeMenu();
       menuBar.destroy();
       dock.destroy();
       for (const inst of instances.values()) inst.app.unmount();

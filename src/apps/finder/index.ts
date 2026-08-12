@@ -1,5 +1,6 @@
 import type { AppContext, AppInstance } from '../types';
 import { h } from '../../ui/aqua';
+import { openContextMenu } from '../../system/Menu';
 import { icons, toolbarIcons, documentIcons } from '../../ui/icons';
 import { cv } from '../../content/cv';
 import { sortedProjects } from '../../content/projects';
@@ -197,6 +198,16 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
       }
       row.addEventListener('click', () => select(depth, child));
       row.addEventListener('dblclick', () => open(child));
+      row.addEventListener('contextmenu', (e) => {
+        select(depth, child);
+        openContextMenu(e, [
+          { kind: 'item', label: 'Open', enabled: Boolean(child.appId), action: () => open(child) },
+          { kind: 'separator' },
+          { kind: 'item', label: 'Get Info', enabled: false },
+          { kind: 'item', label: 'Duplicate', enabled: false },
+          { kind: 'item', label: 'Move to Trash', enabled: false },
+        ]);
+      });
       row.addEventListener('keydown', (e: KeyboardEvent) => {
         if (e.key === 'Enter') open(child);
       });

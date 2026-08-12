@@ -1,5 +1,5 @@
 import type { Registry } from '../apps/registry';
-import type { ShellId } from '../apps/types';
+import type { AppManifest, ShellId } from '../apps/types';
 import type { WindowManager } from './WindowManager';
 import type { PrefsStore } from './prefs';
 
@@ -9,6 +9,7 @@ export interface DockOptions {
   prefs: PrefsStore;
   shell: ShellId;
   onOpen(appId: string): void;
+  onContextMenu?(event: MouseEvent, manifest: AppManifest): void;
 }
 
 export interface Dock {
@@ -32,6 +33,7 @@ export function createDock(opts: DockOptions): Dock {
     tile.append(img);
 
     tile.addEventListener('click', () => opts.onOpen(manifest.id));
+    tile.addEventListener('contextmenu', (e) => opts.onContextMenu?.(e, manifest));
     el.append(tile);
     return tile;
   });

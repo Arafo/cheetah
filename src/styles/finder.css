@@ -100,7 +100,7 @@
 .finder__name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .finder__chevron { font-size: 8px; color: #777; }
 .finder__row:hover { background: #eef2f7; }
-.finder__row[aria-selected="true"] { background: #3f6595; color: #fff; }
+.finder__row[aria-selected="true"] { background: var(--aqua-sel); color: #fff; text-shadow: 0 -1px 0 rgba(0,0,0,.35); }
 .finder__row[aria-selected="true"] .finder__chevron { color: #dbe6f2; }
 .finder__row:focus-visible { outline: 2px solid #1f6feb; outline-offset: -2px; }
 

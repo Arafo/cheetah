@@ -10,9 +10,12 @@
   --text-dim: #555;
   --sep: #c8ccd2;
   --shadow-window: 0 8px 22px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25);
-  --pinstripe-light: repeating-linear-gradient(180deg, #fff 0 1px, #f2f4f7 1px 2px);
-  --pinstripe-bar: repeating-linear-gradient(180deg, #f7f7f7 0 1px, #e2e2e2 1px 2px);
-  --pinstripe-menu: repeating-linear-gradient(180deg, #fbfbfb 0 1px, #eef0f2 1px 2px);
+  /* Aqua's pinstripes are subtle but genuinely visible — too faint and the whole
+     interface reads as flat white. */
+  --pinstripe-light: repeating-linear-gradient(180deg, #ffffff 0 1px, #edf1f6 1px 2px);
+  --pinstripe-bar: repeating-linear-gradient(180deg, #f7f7f7 0 1px, #dcdcdc 1px 2px);
+  --pinstripe-menu: repeating-linear-gradient(180deg, #fdfdfd 0 1px, #e9ecef 1px 2px);
+  --aqua-sel: linear-gradient(180deg, #6f9fd4 0%, #3f6595 52%, #35577f 100%);
 }
 
 :root[data-appearance="graphite"] {

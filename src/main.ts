@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/aqua.css';
 import './styles/menubar.css';
+import './styles/menu.css';
 import './styles/dock.css';
 import './styles/content.css';
 import './styles/finder.css';

@@ -86,8 +86,8 @@ test('system preferences changes the desktop picture', async ({ page }) => {
   await page.goto('/');
   await page.locator('.dock__tile[aria-label="System Preferences"]').click();
   await page.locator('.pref__pane[data-pane="desktop"]').click();
-  await page.locator('[data-wallpaper="jaguar-teal"]').click();
-  await expect(page.locator('[data-wallpaper="jaguar-teal"]')).toHaveAttribute('aria-checked', 'true');
+  await page.locator('[data-wallpaper="water"]').click();
+  await expect(page.locator('[data-wallpaper="water"]')).toHaveAttribute('aria-checked', 'true');
 });
 
 test('finder opens in column view with a preview pane', async ({ page }) => {
