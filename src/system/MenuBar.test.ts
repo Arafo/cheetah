@@ -48,6 +48,13 @@ describe('createMenuBar', () => {
     expect(onAppleMenu).toHaveBeenCalled();
   });
 
+  it('draws the Apple logo as SVG so it renders off Apple platforms', () => {
+    const bar = createMenuBar({ prefs: createPrefs(), onAppleMenu: () => {} });
+    const apple = bar.el.querySelector('.menubar__apple')!;
+    expect(apple.querySelector('svg')).not.toBeNull();
+    expect(apple.textContent).toBe('');
+  });
+
   it('exposes itself as a menubar to assistive tech', () => {
     const bar = createMenuBar({ prefs: createPrefs(), onAppleMenu: () => {} });
     expect(bar.el.getAttribute('role')).toBe('menubar');

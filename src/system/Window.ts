@@ -83,7 +83,7 @@ export function createWindowElement(
 
   sync();
   const off = wm.subscribe(sync);
-  (el as HTMLElement & { destroy(): void }).destroy = off;
+  (el as HTMLElement & { destroy?(): void }).destroy = off;
 
   return el;
 }

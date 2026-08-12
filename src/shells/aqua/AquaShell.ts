@@ -87,11 +87,19 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
     document.documentElement.dataset.appearance = prefs.get().appearance;
   };
 
-  const onResize = () => wm.setDesktop({ w: window.innerWidth, h: window.innerHeight });
+  // Observe the desktop element rather than the window: ResizeObserver reports the
+  // real laid-out size on its first callback, which corrects the boot-time case where
+  // the browser still reports a zero-size viewport.
+  const onResize = () =>
+    wm.setDesktop({ w: desktop.clientWidth, h: desktop.clientHeight });
 
   syncAppearance();
   const offWm = wm.subscribe(syncWindows);
   const offPrefs = prefs.subscribe(syncAppearance);
+
+  const observer =
+    typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onResize);
+  observer?.observe(desktop);
   window.addEventListener('resize', onResize);
 
   return {
@@ -99,6 +107,7 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
     destroy() {
       offWm();
       offPrefs();
+      observer?.disconnect();
       window.removeEventListener('resize', onResize);
       menuBar.destroy();
       dock.destroy();

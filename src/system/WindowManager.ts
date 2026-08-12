@@ -22,6 +22,15 @@ interface ManagerOptions {
   menuBarHeight: number;
 }
 
+/**
+ * Clamping is lossy: a window squeezed against a bogus desktop cannot be restored
+ * when the real size arrives. Browsers can report a zero-size viewport while the
+ * first module script runs, so a degenerate desktop is never trusted.
+ */
+const FALLBACK_DESKTOP: Size = { w: 1024, h: 768 };
+
+const isUsable = (s: Size): boolean => s.w >= 1 && s.h >= 1;
+
 export class WindowManager {
   private windows = new Map<string, ManagedWindow>();
   private order: string[] = [];
@@ -29,7 +38,14 @@ export class WindowManager {
   private seq = 0;
   private opened = 0;
 
-  constructor(private opts: ManagerOptions) {}
+  private opts: ManagerOptions;
+
+  constructor(opts: ManagerOptions) {
+    this.opts = {
+      ...opts,
+      desktop: isUsable(opts.desktop) ? opts.desktop : FALLBACK_DESKTOP,
+    };
+  }
 
   get stack(): ManagedWindow[] {
     return this.order.map((id) => this.windows.get(id)!);
@@ -48,6 +64,7 @@ export class WindowManager {
   }
 
   setDesktop(desktop: Size): void {
+    if (!isUsable(desktop)) return;
     this.opts = { ...this.opts, desktop };
     for (const w of this.windows.values()) {
       w.rect = clampToDesktop(w.rect, desktop, this.opts.menuBarHeight);

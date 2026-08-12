@@ -1285,7 +1285,7 @@ export function createWindowElement(
 
   sync();
   const off = wm.subscribe(sync);
-  (el as HTMLElement & { destroy(): void }).destroy = off as () => void;
+  (el as HTMLElement & { destroy?(): void }).destroy = off;
 
   return el;
 }
@@ -2283,7 +2283,18 @@ Check by hand:
 - [ ] **Step 5: Run the whole suite and the build**
 
 Run: `npm test`
-Expected: PASS, 85 tests across 9 files.
+Expected: PASS, 89 tests across 9 files.
+
+Two defects surfaced during this task's browser check and are folded into the tasks above:
+
+1. **Zero-size desktop at boot.** Browsers can report `innerWidth`/`innerHeight` of 0 while
+   the first module script runs. `clampToDesktop` then squeezed the window to a negative x,
+   and because clamping is lossy the later real resize could not restore it. `WindowManager`
+   now refuses degenerate desktop sizes (Task 5), and `AquaShell` observes the desktop
+   element with `ResizeObserver` rather than trusting `window.innerWidth` (Task 11).
+2. **The Apple logo must be SVG, not text.** U+F8FF is a private-use codepoint that only
+   resolves on Apple platforms; on Windows and Linux it renders as a blank box. `MenuBar`
+   draws the logo as an inline SVG path (Task 9).
 
 Run: `npm run build`
 Expected: exits 0.

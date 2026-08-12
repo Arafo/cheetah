@@ -128,6 +128,40 @@ describe('setRect', () => {
   });
 });
 
+describe('degenerate desktop size', () => {
+  it('ignores a zero-size desktop rather than clamping windows into it', () => {
+    const a = open('a');
+    const before = { ...wm.get(a)!.rect };
+    wm.setDesktop({ w: 0, h: 0 });
+    expect(wm.get(a)!.rect).toEqual(before);
+  });
+
+  it('still places windows on screen when constructed before layout', () => {
+    const cold = new WindowManager({ desktop: { w: 0, h: 0 }, menuBarHeight: 22 });
+    const id = cold.open({
+      appId: 'a',
+      title: 'A',
+      size: { w: 420, h: 300 },
+      minSize: { w: 200, h: 120 },
+    });
+    const r = cold.get(id)!.rect;
+    expect(r.x).toBeGreaterThanOrEqual(0);
+    expect(r.y).toBeGreaterThanOrEqual(22);
+  });
+
+  it('adopts the real desktop once it becomes known', () => {
+    const cold = new WindowManager({ desktop: { w: 0, h: 0 }, menuBarHeight: 22 });
+    const id = cold.open({
+      appId: 'a',
+      title: 'A',
+      size: { w: 420, h: 300 },
+      minSize: { w: 200, h: 120 },
+    });
+    cold.setDesktop({ w: 1280, h: 720 });
+    expect(cold.get(id)!.rect.x).toBeGreaterThanOrEqual(0);
+  });
+});
+
 describe('subscribe', () => {
   it('notifies on open', () => {
     let n = 0;
