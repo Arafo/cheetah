@@ -28,10 +28,11 @@
   padding: 0;
   background: none;
   cursor: default;
-  transition: transform 120ms ease-out;
+  transform-origin: bottom center;
+  /* Driven by --tile-scale, which Dock.ts computes from the falloff curve. */
+  transform: scale(var(--tile-scale, 1)) translateY(calc(var(--tile-lift, 0px) * -1));
+  transition: transform 90ms ease-out;
 }
-
-.dock[data-magnification="true"] .dock__tile:hover { transform: scale(1.45) translateY(-6px); }
 
 .dock__tile img {
   width: 100%;
@@ -55,5 +56,5 @@
 .dock__tile:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .dock[data-magnification="true"] .dock__tile:hover { transform: none; }
+  .dock__tile { transform: none; transition: none; }
 }

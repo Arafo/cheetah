@@ -3,6 +3,7 @@ import { createWindowElement, getWindowBody } from '../../system/Window';
 import { createMenuBar } from '../../system/MenuBar';
 import { createDock } from '../../system/Dock';
 import { attachWindowCycling } from '../../system/keyboard';
+import { animateClose } from '../../system/effects';
 import { wallpaperCss } from '../../ui/wallpapers';
 import { openContextMenu, closeMenu } from '../../system/Menu';
 import { appleMenu, defaultAppMenus, desktopContextMenu, dockContextMenu } from '../../system/menus';
@@ -81,7 +82,10 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
       minSize: manifest.minSize,
     });
 
-    const el = createWindowElement(wm, id, { resizable: manifest.resizable });
+    const el = createWindowElement(wm, id, {
+      resizable: manifest.resizable,
+      dockTarget: () => dock.tileRect(appId),
+    });
     desktop.append(el);
 
     const mod = await manifest.load();
@@ -100,10 +104,14 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
   const syncWindows = () => {
     for (const [id, inst] of instances) {
       if (!wm.get(id)) {
-        inst.app.unmount();
-        (inst.el as HTMLElement & { destroy?(): void }).destroy?.();
-        inst.el.remove();
+        const { el, app } = inst;
         instances.delete(id);
+        // Let the window shrink away before tearing it down.
+        void animateClose(el).then(() => {
+          app.unmount();
+          (el as HTMLElement & { destroy?(): void }).destroy?.();
+          el.remove();
+        });
       }
     }
     const focused = wm.focused;

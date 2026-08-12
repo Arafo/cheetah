@@ -57,6 +57,11 @@ describe('createAquaShell', () => {
     const shell = boot();
     await shell.openApp('demo');
     root.querySelector<HTMLButtonElement>('.window__light--close')!.click();
+
+    // Teardown waits for the close animation, so it lands a microtask later.
+    await Promise.resolve();
+    await Promise.resolve();
+
     expect(unmounted).toBe(1);
     expect(root.querySelector('.window')).toBeNull();
   });
@@ -72,6 +77,17 @@ describe('createAquaShell', () => {
     await shell.openApp('demo');
     root.querySelector<HTMLButtonElement>('.window__light--close')!.click();
     expect(root.querySelector('.menubar__app')!.textContent).toBe('Finder');
+  });
+
+  it('keeps a minimizing window on screen while the genie plays', async () => {
+    const shell = boot();
+    await shell.openApp('demo');
+    root.querySelector<HTMLButtonElement>('.window__light--min')!.click();
+
+    const win = root.querySelector<HTMLElement>('.window')!;
+    expect(win.dataset.minimized).toBe('true');
+    // Without this, CSS display:none would cut the animation off instantly.
+    expect(win.dataset.animating).toBe('genie');
   });
 
   it('ignores an unknown app id', async () => {

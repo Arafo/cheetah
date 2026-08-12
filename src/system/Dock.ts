@@ -2,6 +2,7 @@ import type { Registry } from '../apps/registry';
 import type { AppManifest, ShellId } from '../apps/types';
 import type { WindowManager } from './WindowManager';
 import type { PrefsStore } from './prefs';
+import { tileScale, tileLift } from './magnify';
 
 export interface DockOptions {
   registry: Registry;
@@ -14,6 +15,7 @@ export interface DockOptions {
 
 export interface Dock {
   el: HTMLElement;
+  tileRect(appId: string): DOMRect | null;
   destroy(): void;
 }
 
@@ -38,6 +40,32 @@ export function createDock(opts: DockOptions): Dock {
     return tile;
   });
 
+  /**
+   * Aqua magnifies neighbours too, in a falloff curve, so the row bulges like a
+   * lens. Written to CSS custom properties so the transform itself stays in CSS.
+   */
+  const TILE = 52;
+
+  const magnify = (clientX: number) => {
+    if (!opts.prefs.get().dockMagnification) return;
+    for (const tile of tiles) {
+      const box = tile.getBoundingClientRect();
+      const scale = tileScale(clientX - (box.left + box.width / 2));
+      tile.style.setProperty('--tile-scale', scale.toFixed(3));
+      tile.style.setProperty('--tile-lift', `${tileLift(scale, TILE).toFixed(2)}px`);
+    }
+  };
+
+  const resetMagnification = () => {
+    for (const tile of tiles) {
+      tile.style.removeProperty('--tile-scale');
+      tile.style.removeProperty('--tile-lift');
+    }
+  };
+
+  el.addEventListener('pointermove', (e: PointerEvent) => magnify(e.clientX));
+  el.addEventListener('pointerleave', resetMagnification);
+
   const syncRunning = () => {
     const running = new Set(opts.wm.stack.map((w) => w.appId));
     for (const tile of tiles) {
@@ -58,9 +86,15 @@ export function createDock(opts: DockOptions): Dock {
 
   return {
     el,
+    /** Where a tile currently sits, so the genie knows what to aim at. */
+    tileRect(appId: string) {
+      const tile = tiles.find((x) => x.dataset.appId === appId);
+      return tile ? tile.getBoundingClientRect() : null;
+    },
     destroy() {
       offWm();
       offPrefs();
+      resetMagnification();
     },
   };
 }

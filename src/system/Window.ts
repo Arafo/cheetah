@@ -1,12 +1,15 @@
 import type { WindowManager } from './WindowManager';
 import type { Edge } from './geometry';
 import { attachDrag, attachResize } from './interactions';
+import { animateGenie, animateUngenie, animateOpen } from './effects';
 
 const EDGES: Edge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 let titleSeq = 0;
 
 export interface WindowElementOptions {
   resizable?: boolean;
+  /** Where this window's Dock tile is, so the genie has something to aim at. */
+  dockTarget?(): DOMRect | null;
 }
 
 export function createWindowElement(
@@ -82,9 +85,24 @@ export function createWindowElement(
   attachDrag(bar, wm, id);
   el.addEventListener('pointerdown', () => wm.focus(id), true);
 
+  let wasMinimized = false;
+
   const sync = () => {
     const w = wm.get(id);
     if (!w) return;
+
+    // Animate across the minimize boundary, then let CSS take over hiding it.
+    if (w.minimized !== wasMinimized) {
+      const target = opts.dockTarget?.() ?? null;
+      if (w.minimized) {
+        el.dataset.animating = 'genie';
+        void animateGenie(el, target).then(() => delete el.dataset.animating);
+      } else {
+        void animateUngenie(el, target);
+      }
+      wasMinimized = w.minimized;
+    }
+
     el.style.left = `${w.rect.x}px`;
     el.style.top = `${w.rect.y}px`;
     el.style.width = `${w.rect.w}px`;
@@ -96,6 +114,7 @@ export function createWindowElement(
   };
 
   sync();
+  void animateOpen(el);
   const off = wm.subscribe(sync);
   (el as HTMLElement & { destroy?(): void }).destroy = off;
 
