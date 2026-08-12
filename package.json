@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite",
     "generate:pdf": "node scripts/generate-pdf.ts",
-    "prebuild": "npm run generate:pdf",
+    "prepare:assets": "node scripts/prepare-assets.ts",
+    "prebuild": "npm run prepare:assets && npm run generate:pdf",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -22,5 +23,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.2.1",
     "vitest": "^4.1.10"
+  },
+  "dependencies": {
+    "wasm-doom": "^1.2.0"
   }
 }

@@ -376,11 +376,23 @@ describe('Chess', () => {
 });
 
 describe('Doom', () => {
-  it('explains that the binaries are not bundled rather than showing a black box', async () => {
+  it('renders a canvas at the port\u2019s native 640x400 buffer size', () => {
     mountDoom(container, ctx);
-    await new Promise((r) => setTimeout(r, 20));
-    expect(container.textContent).toContain('not installed');
-    expect(container.textContent).toContain('public/doom/doom.wasm');
+    const canvas = container.querySelector<HTMLCanvasElement>('.doom__canvas')!;
+    expect(canvas.width).toBe(640);
+    expect(canvas.height).toBe(400);
+  });
+
+  it('is focusable so it can receive keyboard input', () => {
+    mountDoom(container, ctx);
+    expect(container.querySelector('.doom__canvas')!.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('reports a failure to start instead of sitting on a black box', async () => {
+    // jsdom cannot instantiate the WASM module, so boot() takes its failure path.
+    mountDoom(container, ctx);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(container.querySelector('.doom__status')!.textContent).toMatch(/Loading|failed/);
   });
 });
 

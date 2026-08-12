@@ -9,3 +9,6 @@ playwright-report
 public/rafa-marcen-cv.pdf
 public/resume.html
 public/resume.txt
+
+# Copied from node_modules at build time (6.8 MB)
+public/doom/

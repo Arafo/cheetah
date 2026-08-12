@@ -2,85 +2,66 @@ import type { AppContext, AppInstance } from '../types';
 import { h } from '../../ui/aqua';
 
 /**
- * Doom integration point.
- *
- * The game itself is NOT vendored here. Running it needs two third-party binaries —
- * a WASM port of the engine and the shareware `DOOM1.WAD` — and pulling several
- * megabytes of executable code from an upstream nobody in this repo has vetted is a
- * decision for a human, not something to do on a build's behalf.
- *
- * To enable it, drop a build into `public/doom/`:
- *
- *   public/doom/doom.js     the port's loader script
- *   public/doom/doom.wasm   the compiled engine
- *   public/doom/doom1.wad   the shareware episode
- *
- * id Software's shareware licence permits redistributing the unmodified shareware
- * WAD; the registered episodes are not redistributable. Check the licence of
- * whichever port you choose — they vary.
- *
- * With those files present this app loads `doom.js`, hands it the canvas, and gets
- * out of the way. Without them it says so plainly instead of showing a black box.
+ * The port's `onFrameRender` always hands back its native 640x400 buffer — the
+ * `screenWidth`/`screenHeight` options only downscale the per-pixel callback, which
+ * we do not use. Sizing the canvas any other way makes every ImageData throw.
  */
+const DOOM_W = 640;
+const DOOM_H = 400;
 
-const LOADER = 'doom/doom.js';
-
-interface DoomModule {
-  default?: (opts: { canvas: HTMLCanvasElement; wad: string }) => Promise<void>;
-}
-
+/**
+ * Doom, via the MIT-licensed `wasm-doom` package. The WASM binary is copied out of
+ * node_modules into public/doom/ at build time and served from our own origin —
+ * the package would otherwise fetch it from jsDelivr, and the site should not depend
+ * on a third-party CDN at runtime.
+ *
+ * The engine and its shareware data trace to Cornelius Diekmann's wasm-fizzbuzz build.
+ */
 export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
   container.style.padding = '0';
 
   const canvas = h('canvas', {
     className: 'doom__canvas',
-    attrs: { width: '640', height: '400', 'aria-label': 'Doom' },
+    attrs: { width: String(DOOM_W), height: String(DOOM_H), tabindex: '0', 'aria-label': 'Doom' },
   });
 
-  const message = h('div', { className: 'doom__message' });
-  const screen = h('div', { className: 'doom' }, [message]);
+  const status = h('div', { className: 'doom__status', text: 'Loading Doom…' });
+  const screen = h('div', { className: 'doom' }, [canvas, status]);
   container.append(screen);
 
+  const ctx2d = canvas.getContext('2d');
   let cancelled = false;
-
-  function explain(): void {
-    message.replaceChildren(
-      h('h2', { text: 'Doom is not installed', style: { margin: '0 0 10px', fontSize: '15px' } }),
-      h('p', {
-        text: 'The engine and its data file are third-party binaries and are not bundled with this site.',
-        style: { margin: '0 0 8px', lineHeight: '1.6' },
-      }),
-      h('p', { text: 'To enable it, add a WASM build you trust:', style: { margin: '0 0 6px' } }),
-      h('pre', {
-        className: 'doom__paths',
-        text: 'public/doom/doom.js\npublic/doom/doom.wasm\npublic/doom/doom1.wad',
-      }),
-      h('p', {
-        text: "id Software's shareware licence allows redistributing the unmodified shareware episode. Check your chosen port's licence too.",
-        style: { margin: '8px 0 0', lineHeight: '1.6', color: 'var(--text-dim)' },
-      }),
-    );
-  }
 
   async function boot(): Promise<void> {
     try {
-      const probe = await fetch(LOADER, { method: 'HEAD' });
-      if (!probe.ok) throw new Error('loader missing');
+      const { DOOM } = await import('wasm-doom');
       if (cancelled) return;
 
-      const module = (await import(/* @vite-ignore */ `/${LOADER}`)) as DoomModule;
+      const doom = new DOOM({
+        screenWidth: DOOM_W,
+        screenHeight: DOOM_H,
+        wasmURL: 'doom/doom.wasm',
+        keyboardTarget: canvas,
+        onFrameRender: ({ screen: pixels }) => {
+          if (cancelled || !ctx2d) return;
+          ctx2d.putImageData(new ImageData(pixels, DOOM_W, DOOM_H), 0, 0);
+        },
+      });
+
+      await doom.start();
       if (cancelled) return;
 
-      if (typeof module.default !== 'function') throw new Error('loader has no default export');
-
-      message.replaceChildren();
-      screen.append(canvas);
-      await module.default({ canvas, wad: 'doom/doom1.wad' });
-    } catch {
-      if (!cancelled) explain();
+      status.textContent = 'Click the screen, then use arrows, Ctrl to fire, Space to open.';
+      canvas.focus();
+    } catch (error) {
+      if (cancelled) return;
+      status.textContent = `Doom failed to start: ${
+        error instanceof Error ? error.message : 'unknown error'
+      }`;
     }
   }
 
+  canvas.addEventListener('click', () => canvas.focus());
   void boot();
 
   return {
