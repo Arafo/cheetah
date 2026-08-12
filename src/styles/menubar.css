@@ -1,0 +1,37 @@
+.menubar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--menubar-height);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 8px;
+  background: var(--pinstripe-menu);
+  border-bottom: 1px solid #9b9b9b;
+  font-size: 11px;
+  z-index: 9000;
+  user-select: none;
+}
+
+.menubar__apple {
+  border: none;
+  background: none;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: default;
+}
+
+.menubar[data-apple-centered="true"] .menubar__apple {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.menubar__app { font-weight: 500; }
+.menubar__clock { margin-left: auto; }
+.menubar__item { cursor: default; }
+.menubar__item:focus-visible,
+.menubar__apple:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
