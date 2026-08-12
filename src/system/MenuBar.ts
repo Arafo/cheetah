@@ -17,21 +17,56 @@ export interface MenuBar {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const MENU_BAR_HEIGHT = 22;
+let logoSeq = 0;
 
 /**
  * Drawn rather than typed. The Apple logo lives at U+F8FF, a private-use codepoint
  * that only resolves on Apple platforms — everywhere else it renders as a blank box.
+ *
+ * It is blue, not black. Sampled down the middle of the real logo under QEMU: a
+ * vivid #0d33ec core with a near-white specular band across the upper third, going
+ * lighter at the very top and slightly deeper at the base. A flat black apple is one
+ * of the most visible things a 10.0 recreation can get wrong.
  */
 function appleLogo(): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 814 1000');
-  svg.setAttribute('width', '13');
-  svg.setAttribute('height', '16');
+  svg.setAttribute('width', '14');
+  svg.setAttribute('height', '17');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
+  svg.classList.add('menubar__applelogo');
+
+  const gradientId = `apple-gloss-${++logoSeq}`;
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  const gradient = document.createElementNS(SVG_NS, 'linearGradient');
+  gradient.setAttribute('id', gradientId);
+  gradient.setAttribute('x1', '0');
+  gradient.setAttribute('y1', '0');
+  gradient.setAttribute('x2', '0');
+  gradient.setAttribute('y2', '1');
+
+  // Measured stops, top to bottom.
+  for (const [offset, colour] of [
+    ['0%', '#1c65e4'],
+    ['7%', '#0052e1'],
+    ['19%', '#e7edf7'],
+    ['31%', '#6695f6'],
+    ['44%', '#3c56f1'],
+    ['56%', '#0d33ec'],
+    ['82%', '#0e33ec'],
+    ['94%', '#0051e6'],
+    ['100%', '#004de8'],
+  ] as const) {
+    const stop = document.createElementNS(SVG_NS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', colour);
+    gradient.append(stop);
+  }
+  defs.append(gradient);
 
   const path = document.createElementNS(SVG_NS, 'path');
-  path.setAttribute('fill', 'currentColor');
+  path.setAttribute('fill', `url(#${gradientId})`);
   path.setAttribute(
     'd',
     'M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 ' +
@@ -42,7 +77,7 @@ function appleLogo(): SVGSVGElement {
       '83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z',
   );
 
-  svg.append(path);
+  svg.append(defs, path);
   return svg;
 }
 

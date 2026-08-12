@@ -6,14 +6,20 @@
   height: var(--menubar-height);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 17px;
   padding: 0 8px;
   /* Measured: flat 4px pinstripes, no vertical gradient. The real menu bar
      has no ramp at all — adding one was making it look like a toolbar. */
   background: var(--pinstripe-menu);
   border-bottom: 1px solid var(--menubar-border);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
-  font-size: 11px;
+  /* Measured: Lucida Grande at 14px. Cap height came out at exactly 10px on the
+     real menu bar, which is 14px in this face — 11px was noticeably small. */
+  font-size: 14px;
+  color: #000000;
+  /* And there is a real drop shadow: the ramp below each glyph fell to #acacac
+     then #c9c9c9 over two rows, far too gradual to be antialiasing. */
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.36);
   z-index: 9000;
   user-select: none;
 }
@@ -21,11 +27,13 @@
 .menubar__apple {
   border: none;
   background: none;
-  font-size: 14px;
   line-height: 1;
-  padding: 0 4px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
   cursor: default;
 }
+.menubar__applelogo { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
 
 .menubar[data-apple-centered="true"] .menubar__apple {
   position: absolute;
@@ -33,7 +41,7 @@
   transform: translateX(-50%);
 }
 
-.menubar__app { font-weight: 500; }
+.menubar__app { font-weight: 700; }
 .menubar__clock { margin-left: auto; }
 .menubar__item { cursor: default; }
 .menubar__item:focus-visible,
