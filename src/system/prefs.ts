@@ -5,6 +5,8 @@ export interface Prefs {
   wallpaper: string;
   centeredAppleMenu: boolean;
   hasBooted: boolean;
+  /** 'auto' picks by viewport and pointer; the others force a shell. */
+  shellOverride: 'auto' | 'aqua' | 'iphoneos';
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -14,6 +16,7 @@ export const DEFAULT_PREFS: Prefs = {
   wallpaper: 'aqua-blue',
   centeredAppleMenu: false,
   hasBooted: false,
+  shellOverride: 'auto',
 };
 
 const KEY = 'aqua.prefs';
