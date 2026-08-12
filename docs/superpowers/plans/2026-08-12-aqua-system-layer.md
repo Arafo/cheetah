@@ -28,6 +28,9 @@ npm install -D vite typescript vitest jsdom @types/node
 
 - [ ] **Step 2: Write `tsconfig.json`**
 
+`vite/client` in `types` is required: TypeScript 7 raises TS2882 on side-effect CSS imports
+(`import './styles/aqua.css'`) without it, which breaks the build from Task 6 onward.
+
 ```json
 {
   "compilerOptions": {
@@ -39,7 +42,7 @@ npm install -D vite typescript vitest jsdom @types/node
     "noImplicitOverride": true,
     "verbatimModuleSyntax": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vitest/globals"],
+    "types": ["vite/client", "vitest/globals"],
     "skipLibCheck": true,
     "noEmit": true
   },

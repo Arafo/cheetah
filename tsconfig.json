@@ -8,7 +8,7 @@
     "noImplicitOverride": true,
     "verbatimModuleSyntax": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vitest/globals"],
+    "types": ["vite/client", "vitest/globals"],
     "skipLibCheck": true,
     "noEmit": true
   },
