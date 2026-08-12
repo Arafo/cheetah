@@ -6,7 +6,7 @@
 
 **Architecture:** Pure logic (geometry, z-order, preferences) is separated from DOM rendering so the hard parts are unit-testable without a browser. `WindowManager` owns state and emits changes; `Window` renders one window and translates pointer gestures into manager calls. Apps mount into a container and never touch the manager directly.
 
-**Tech Stack:** Vite 7, TypeScript 5 (strict), Vitest + jsdom, Playwright. No runtime dependencies.
+**Tech Stack:** Vite 8, TypeScript 7 (strict), Vitest 4 + jsdom, Playwright. No runtime dependencies.
 
 **Plan 1 of 5.** Later plans (core CV apps, iPhone OS shell, extra apps, games) build on the interfaces defined here. Nothing ships until all five are done — see the spec.
 
@@ -49,8 +49,11 @@ npm install -D vite typescript vitest jsdom @types/node
 
 - [ ] **Step 3: Write `vite.config.ts`**
 
+Import `defineConfig` from `vitest/config`, not `vite` — in Vitest 4 the `test` key is not
+part of Vite's own config type and `tsc` will reject it.
+
 ```ts
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   base: './',
