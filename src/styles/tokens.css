@@ -10,11 +10,29 @@
   --text-dim: #555;
   --sep: #c8ccd2;
   --shadow-window: 0 8px 22px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25);
-  /* Aqua's pinstripes are subtle but genuinely visible — too faint and the whole
-     interface reads as flat white. */
-  --pinstripe-light: repeating-linear-gradient(180deg, #ffffff 0 1px, #edf1f6 1px 2px);
-  --pinstripe-bar: repeating-linear-gradient(180deg, #f7f7f7 0 1px, #dcdcdc 1px 2px);
-  --pinstripe-menu: repeating-linear-gradient(180deg, #fdfdfd 0 1px, #e9ecef 1px 2px);
+  /* Measured from Mac OS X 10.0 running under QEMU — see reference/README.md.
+     The period is 4px, not 2px: the stripes were twice as dense before, which is
+     why they read as texture rather than as pinstripes. Sampled down a column of
+     the installer's window body, menu bar and title bar. */
+  --pinstripe-light: repeating-linear-gradient(180deg,
+    #ffffff 0px, #ffffff 1px,
+    #f1f1f1 1px, #f1f1f1 2px,
+    #eaeaea 2px, #eaeaea 3px,
+    #f1f1f1 3px, #f1f1f1 4px);
+  --pinstripe-menu: repeating-linear-gradient(180deg,
+    #ffffff 0px, #ffffff 1px,
+    #fafafa 1px, #fafafa 2px,
+    #e9e9e9 2px, #e9e9e9 3px,
+    #fafafa 3px, #fafafa 4px);
+  /* The same 4px beat as a translucent overlay, for tinted surfaces. */
+  --pinstripe-overlay: repeating-linear-gradient(180deg,
+    rgba(255, 255, 255, 0.55) 0px, rgba(255, 255, 255, 0.55) 1px,
+    rgba(255, 255, 255, 0) 1px, rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, 0.045) 2px, rgba(0, 0, 0, 0.045) 3px,
+    rgba(255, 255, 255, 0) 3px, rgba(255, 255, 255, 0) 4px);
+  --pinstripe-bar: var(--pinstripe-menu);
+  --menubar-border: #757575;
+  --titlebar-border: #7f7f7f;
   --aqua-sel: linear-gradient(180deg, #6f9fd4 0%, #3f6595 52%, #35577f 100%);
 }
 
