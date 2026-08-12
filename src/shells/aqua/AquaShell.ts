@@ -3,6 +3,7 @@ import { createWindowElement, getWindowBody } from '../../system/Window';
 import { createMenuBar } from '../../system/MenuBar';
 import { createDock } from '../../system/Dock';
 import { attachWindowCycling } from '../../system/keyboard';
+import { wallpaperCss } from '../../ui/wallpapers';
 import type { Registry } from '../../apps/registry';
 import type { AppInstance } from '../../apps/types';
 import type { PrefsStore } from '../../system/prefs';
@@ -87,6 +88,7 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
 
   const syncAppearance = () => {
     document.documentElement.dataset.appearance = prefs.get().appearance;
+    desktop.style.backgroundImage = wallpaperCss(prefs.get().wallpaper);
   };
 
   // Observe the desktop element rather than the window: ResizeObserver reports the

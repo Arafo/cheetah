@@ -4,22 +4,29 @@ import { h } from '../../ui/aqua';
 interface Track {
   name: string;
   artist: string;
+  album: string;
   time: string;
+  seconds: number;
 }
 
 /**
- * iTunes 1.0, brushed metal. Decorative: no audio ships with the site, so the
- * transport simulates playback with a timer rather than pretending to stream
- * files that do not exist. Swap TRACKS for anything you actually listen to.
+ * iTunes 1.0. Brushed metal, source list on the left, LCD readout between the
+ * transport and the search field, column-headed track list, status bar underneath.
+ *
+ * Decorative: no audio ships with the site, so the transport advances a timer rather
+ * than pretending to stream files that do not exist.
  */
-const TRACKS: Track[] = [
-  { name: 'Everything In Its Right Place', artist: 'Radiohead', time: '4:11' },
-  { name: 'Windowlicker', artist: 'Aphex Twin', time: '6:07' },
-  { name: 'Roygbiv', artist: 'Boards of Canada', time: '2:31' },
-  { name: 'Digital Love', artist: 'Daft Punk', time: '4:58' },
-  { name: 'Porcelain', artist: 'Moby', time: '4:01' },
-  { name: 'Teardrop', artist: 'Massive Attack', time: '5:29' },
+const LIBRARY: Track[] = [
+  { name: 'Everything In Its Right Place', artist: 'Radiohead', album: 'Kid A', time: '4:11', seconds: 251 },
+  { name: 'Windowlicker', artist: 'Aphex Twin', album: 'Windowlicker', time: '6:07', seconds: 367 },
+  { name: 'Roygbiv', artist: 'Boards of Canada', album: 'Music Has the Right…', time: '2:31', seconds: 151 },
+  { name: 'Digital Love', artist: 'Daft Punk', album: 'Discovery', time: '4:58', seconds: 298 },
+  { name: 'Porcelain', artist: 'Moby', album: 'Play', time: '4:01', seconds: 241 },
+  { name: 'Teardrop', artist: 'Massive Attack', album: 'Mezzanine', time: '5:29', seconds: 329 },
+  { name: 'A Sky Full of Stars', artist: 'Clint Mansell', album: 'Moon', time: '3:12', seconds: 192 },
 ];
+
+const SOURCES = ['Library', 'Radio', 'Purchased Music', 'Recently Played'];
 
 export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
   container.style.padding = '0';
@@ -28,41 +35,53 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
   let playing = false;
   let elapsed = 0;
   let timer: ReturnType<typeof setInterval> | null = null;
+  let source = 0;
 
-  const nowPlaying = h('div', { className: 'itunes__display' });
+  const format = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  const lcdTitle = h('div', { className: 'itunes__lcd-title' });
+  const lcdMeta = h('div', { className: 'itunes__lcd-meta' });
+  const lcdBar = h('div', { className: 'itunes__lcd-bar' }, [h('i')]);
+  const lcd = h('div', { className: 'itunes__lcd' }, [lcdTitle, lcdMeta, lcdBar]);
+
   const playBtn = h('button', {
-    className: 'itunes__btn',
+    className: 'itunes__transport-btn itunes__transport-btn--play',
     text: '▶',
     attrs: { type: 'button', 'aria-label': 'Play' },
   });
+  const prevBtn = h('button', {
+    className: 'itunes__transport-btn',
+    text: '◀◀',
+    attrs: { type: 'button', 'aria-label': 'Previous' },
+  });
+  const nextBtn = h('button', {
+    className: 'itunes__transport-btn',
+    text: '▶▶',
+    attrs: { type: 'button', 'aria-label': 'Next' },
+  });
 
   const rows: HTMLElement[] = [];
+  const sourceRows: HTMLElement[] = [];
+  const status = h('div', { className: 'itunes__statusbar' });
 
-  const format = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-
-  function paint(): void {
-    const track = TRACKS[index]!;
-    nowPlaying.replaceChildren(
-      h('div', { className: 'itunes__track', text: track.name }),
-      h('div', { className: 'itunes__artist', text: `${track.artist} — ${track.time}` }),
-      h('div', { className: 'itunes__elapsed', text: playing ? format(elapsed) : '—:——' }),
-    );
-    playBtn.textContent = playing ? '❚❚' : '▶';
-    playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
-    rows.forEach((row, i) => row.setAttribute('aria-current', String(i === index)));
-  }
-
-  function stopTimer(): void {
+  function stop(): void {
     if (timer) clearInterval(timer);
     timer = null;
   }
 
+  function select(i: number): void {
+    index = (i + LIBRARY.length) % LIBRARY.length;
+    elapsed = 0;
+    paint();
+  }
+
   function toggle(): void {
     playing = !playing;
-    stopTimer();
+    stop();
     if (playing) {
       timer = setInterval(() => {
         elapsed += 1;
+        if (elapsed >= LIBRARY[index]!.seconds) select(index + 1);
         paint();
       }, 1000);
     }
@@ -70,24 +89,74 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
   }
 
   playBtn.addEventListener('click', toggle);
+  prevBtn.addEventListener('click', () => select(index - 1));
+  nextBtn.addEventListener('click', () => select(index + 1));
+
+  function paint(): void {
+    const track = LIBRARY[index]!;
+
+    lcdTitle.textContent = playing ? track.name : 'iTunes';
+    lcdMeta.textContent = playing
+      ? `${track.artist} — ${track.album}`
+      : `${LIBRARY.length} songs`;
+    const pct = playing ? Math.min(100, (elapsed / track.seconds) * 100) : 0;
+    (lcdBar.firstElementChild as HTMLElement).style.width = `${pct}%`;
+
+    playBtn.textContent = playing ? '❚❚' : '▶';
+    playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+
+    rows.forEach((row, i) => row.setAttribute('aria-selected', String(i === index)));
+    sourceRows.forEach((row, i) => row.setAttribute('aria-selected', String(i === source)));
+
+    const total = LIBRARY.reduce((n, t) => n + t.seconds, 0);
+    status.textContent =
+      `${LIBRARY.length} songs, ${Math.round(total / 60)} minutes` +
+      (playing ? ` — ${format(elapsed)} of ${track.time}` : '');
+  }
+
+  const sourceList = h(
+    'div',
+    { className: 'itunes__sources', attrs: { role: 'listbox', 'aria-label': 'Source' } },
+    SOURCES.map((name, i) => {
+      const row = h('button', {
+        className: 'itunes__source',
+        attrs: { type: 'button', role: 'option', 'aria-selected': 'false' },
+      });
+      row.append(h('span', { className: 'itunes__source-icon', text: i === 0 ? '♫' : '◈' }), h('span', { text: name }));
+      row.addEventListener('click', () => {
+        source = i;
+        paint();
+      });
+      sourceRows.push(row);
+      return row;
+    }),
+  );
+
+  const header = h('div', { className: 'itunes__head' }, [
+    h('span', { text: 'Song Name' }),
+    h('span', { text: 'Time' }),
+    h('span', { text: 'Artist' }),
+    h('span', { text: 'Album' }),
+  ]);
 
   const list = h(
     'div',
-    { className: 'itunes__list', attrs: { role: 'list' } },
-    TRACKS.map((track, i) => {
+    { className: 'itunes__list', attrs: { role: 'listbox', 'aria-label': 'Songs' } },
+    LIBRARY.map((track, i) => {
       const row = h('button', {
         className: 'itunes__row',
-        attrs: { type: 'button', role: 'listitem', 'aria-current': 'false' },
+        attrs: { type: 'button', role: 'option', 'aria-selected': 'false' },
       });
       row.append(
-        h('span', { text: track.name, style: { flex: '1' } }),
-        h('span', { text: track.artist, style: { flex: '1', color: '#555' } }),
+        h('span', { className: 'itunes__song', text: track.name }),
         h('span', { text: track.time }),
+        h('span', { text: track.artist }),
+        h('span', { text: track.album }),
       );
-      row.addEventListener('click', () => {
-        index = i;
-        elapsed = 0;
-        paint();
+      row.addEventListener('click', () => select(i));
+      row.addEventListener('dblclick', () => {
+        select(i);
+        if (!playing) toggle();
       });
       rows.push(row);
       return row;
@@ -97,10 +166,15 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
   container.append(
     h('div', { className: 'itunes' }, [
       h('div', { className: 'itunes__top' }, [
-        h('div', { className: 'itunes__transport' }, [playBtn]),
-        nowPlaying,
+        h('div', { className: 'itunes__transport' }, [prevBtn, playBtn, nextBtn]),
+        lcd,
+        h('input', {
+          className: 'itunes__search',
+          attrs: { type: 'search', placeholder: 'Search', 'aria-label': 'Search' },
+        }),
       ]),
-      list,
+      h('div', { className: 'itunes__main' }, [sourceList, h('div', { className: 'itunes__pane' }, [header, list])]),
+      status,
     ]),
   );
 
@@ -108,7 +182,7 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
 
   return {
     unmount() {
-      stopTimer();
+      stop();
       container.innerHTML = '';
       container.removeAttribute('style');
     },

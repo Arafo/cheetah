@@ -161,16 +161,71 @@ describe('Preview', () => {
 });
 
 describe('Finder', () => {
-  it('lists the other applications', () => {
+  const rows = () => container.querySelectorAll<HTMLElement>('.finder__row');
+  const rowNamed = (name: string) =>
+    [...rows()].find((r) => r.textContent?.includes(name))!;
+
+  it('opens in column view, the headline 10.0 feature', () => {
     mountFinder(container, ctx);
-    expect(container.querySelectorAll('.finder-row').length).toBeGreaterThan(3);
+    expect(container.querySelector('.finder__columns')!.getAttribute('data-view')).toBe('column');
+    expect(container.querySelector('[data-view="column"][aria-pressed="true"]')).not.toBeNull();
   });
 
-  it('opens an app on double click', () => {
+  it('has no sidebar, which did not exist until Panther', () => {
     mountFinder(container, ctx);
-    const row = container.querySelector<HTMLElement>('.finder-row')!;
-    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-    expect(ctx.openApp).toHaveBeenCalledWith('about');
+    expect(container.querySelector('.finder__sidebar')).toBeNull();
+  });
+
+  it('lists the top level of the disk', () => {
+    mountFinder(container, ctx);
+    expect(rows().length).toBeGreaterThan(2);
+    expect(container.textContent).toContain('Applications');
+  });
+
+  it('opens a second column when a folder is selected', () => {
+    mountFinder(container, ctx);
+    rowNamed('Applications').click();
+    expect(container.querySelectorAll('.finder__column')).toHaveLength(2);
+  });
+
+  it('shows a preview pane for a leaf selection', () => {
+    mountFinder(container, ctx);
+    rowNamed('Applications').click();
+    rowNamed('Terminal').click();
+    expect(container.querySelector('.finder__preview')).not.toBeNull();
+    expect(container.querySelector('.finder__preview-kind')!.textContent).toBe('Application');
+  });
+
+  it('launches an app on double click', () => {
+    mountFinder(container, ctx);
+    rowNamed('Applications').click();
+    rowNamed('Terminal').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(ctx.openApp).toHaveBeenCalledWith('terminal');
+  });
+
+  it('switches to list view with column headers', () => {
+    mountFinder(container, ctx);
+    container.querySelector<HTMLButtonElement>('[data-view="list"]')!.click();
+    expect(container.querySelector('.finder__listhead')!.textContent).toContain('Size');
+  });
+
+  it('switches to icon view', () => {
+    mountFinder(container, ctx);
+    container.querySelector<HTMLButtonElement>('[data-view="icon"]')!.click();
+    expect(container.querySelectorAll('.finder__tile').length).toBeGreaterThan(2);
+  });
+
+  it('reports the item count in the status bar', () => {
+    mountFinder(container, ctx);
+    expect(container.querySelector('.finder__status')!.textContent).toMatch(/\d+ items/);
+  });
+
+  it('walks back with the toolbar back button', () => {
+    mountFinder(container, ctx);
+    rowNamed('Applications').click();
+    expect(container.querySelectorAll('.finder__column')).toHaveLength(2);
+    container.querySelector<HTMLButtonElement>('.finder__tool')!.click();
+    expect(container.querySelectorAll('.finder__column')).toHaveLength(1);
   });
 });
 
@@ -216,15 +271,33 @@ describe('Terminal', () => {
 });
 
 describe('System Preferences', () => {
-  it('reflects the stored appearance', () => {
-    ctx.prefs.set({ appearance: 'graphite' });
+  const openPane = (id: string) =>
+    container.querySelector<HTMLButtonElement>(`.pref__pane[data-pane="${id}"]`)!.click();
+
+  it('opens on the categorised pane grid, not a flat form', () => {
     mountSysprefs(container, ctx);
-    expect(container.querySelector<HTMLSelectElement>('[data-pref="appearance"]')!.value)
-      .toBe('graphite');
+    expect(container.querySelectorAll('.pref__cattitle').length).toBeGreaterThan(1);
+    expect(container.querySelectorAll('.pref__pane').length).toBeGreaterThan(3);
+  });
+
+  it('disables Show All until a pane is open', () => {
+    mountSysprefs(container, ctx);
+    const showAll = container.querySelector<HTMLButtonElement>('.pref__toolbtn')!;
+    expect(showAll.disabled).toBe(true);
+    openPane('general');
+    expect(showAll.disabled).toBe(false);
+  });
+
+  it('returns to the grid from Show All', () => {
+    mountSysprefs(container, ctx);
+    openPane('general');
+    container.querySelector<HTMLButtonElement>('.pref__toolbtn')!.click();
+    expect(container.querySelectorAll('.pref__pane').length).toBeGreaterThan(3);
   });
 
   it('writes the appearance back to preferences', () => {
     mountSysprefs(container, ctx);
+    openPane('general');
     const el = container.querySelector<HTMLSelectElement>('[data-pref="appearance"]')!;
     el.value = 'graphite';
     el.dispatchEvent(new Event('change'));
@@ -233,18 +306,34 @@ describe('System Preferences', () => {
 
   it('toggles the Public Beta Apple menu', () => {
     mountSysprefs(container, ctx);
+    openPane('general');
     const box = container.querySelector<HTMLInputElement>('[data-pref="centeredAppleMenu"]')!;
     box.checked = true;
     box.dispatchEvent(new Event('change'));
     expect(ctx.prefs.get().centeredAppleMenu).toBe(true);
   });
 
-  it('exposes the shell override', () => {
+  it('exposes the shell override in Displays', () => {
     mountSysprefs(container, ctx);
+    openPane('displays');
     const el = container.querySelector<HTMLSelectElement>('[data-pref="shellOverride"]')!;
     el.value = 'iphoneos';
     el.dispatchEvent(new Event('change'));
     expect(ctx.prefs.get().shellOverride).toBe('iphoneos');
+  });
+
+  it('changes the desktop picture', () => {
+    mountSysprefs(container, ctx);
+    openPane('desktop');
+    container.querySelector<HTMLButtonElement>('[data-wallpaper="aqua-graphite"]')!.click();
+    expect(ctx.prefs.get().wallpaper).toBe('aqua-graphite');
+  });
+
+  it('marks the selected wallpaper', () => {
+    mountSysprefs(container, ctx);
+    openPane('desktop');
+    const selected = container.querySelectorAll('.pref__wall[aria-checked="true"]');
+    expect(selected).toHaveLength(1);
   });
 });
 
@@ -289,25 +378,55 @@ describe('Safari', () => {
 });
 
 describe('iTunes', () => {
-  it('renders the playlist', () => {
+  it('shows the source list, as 1.0 did', () => {
     mountItunes(container, ctx);
-    expect(container.querySelectorAll('.itunes__row').length).toBeGreaterThan(3);
+    expect(container.querySelectorAll('.itunes__source').length).toBeGreaterThan(2);
+    expect(container.textContent).toContain('Library');
+  });
+
+  it('renders column headers over the track list', () => {
+    mountItunes(container, ctx);
+    const head = container.querySelector('.itunes__head')!.textContent!;
+    expect(head).toContain('Song Name');
+    expect(head).toContain('Artist');
+    expect(head).toContain('Album');
+  });
+
+  it('reports the library total in the status bar', () => {
+    mountItunes(container, ctx);
+    expect(container.querySelector('.itunes__statusbar')!.textContent).toMatch(/\d+ songs/);
   });
 
   it('selects a track on click', () => {
     mountItunes(container, ctx);
     const rows = container.querySelectorAll<HTMLButtonElement>('.itunes__row');
     rows[2]!.click();
-    expect(rows[2]!.getAttribute('aria-current')).toBe('true');
-    expect(rows[0]!.getAttribute('aria-current')).toBe('false');
+    expect(rows[2]!.getAttribute('aria-selected')).toBe('true');
+    expect(rows[0]!.getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('shows the playing track in the LCD only while playing', () => {
+    const instance = mountItunes(container, ctx);
+    expect(container.querySelector('.itunes__lcd-title')!.textContent).toBe('iTunes');
+    container.querySelector<HTMLButtonElement>('.itunes__transport-btn--play')!.click();
+    expect(container.querySelector('.itunes__lcd-title')!.textContent).toContain('Everything');
+    instance.unmount();
   });
 
   it('toggles play and pause', () => {
     const instance = mountItunes(container, ctx);
-    const btn = container.querySelector<HTMLButtonElement>('.itunes__btn')!;
+    const btn = container.querySelector<HTMLButtonElement>('.itunes__transport-btn--play')!;
     expect(btn.getAttribute('aria-label')).toBe('Play');
     btn.click();
     expect(btn.getAttribute('aria-label')).toBe('Pause');
+    instance.unmount();
+  });
+
+  it('steps to the next track', () => {
+    const instance = mountItunes(container, ctx);
+    container.querySelector<HTMLButtonElement>('[aria-label="Next"]')!.click();
+    const rows = container.querySelectorAll('.itunes__row');
+    expect(rows[1]!.getAttribute('aria-selected')).toBe('true');
     instance.unmount();
   });
 });

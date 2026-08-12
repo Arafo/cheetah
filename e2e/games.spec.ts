@@ -32,9 +32,22 @@ test('chess plays a move and the engine replies', async ({ page }) => {
   await expect(page.locator('.chess__status')).toContainText('White to move', { timeout: 5000 });
 });
 
-test('doom says plainly that its binaries are not bundled', async ({ page }) => {
+test('doom loads and renders real frames', async ({ page }) => {
   await page.goto('/');
   await page.locator('.dock__tile[aria-label="Doom"]').click();
-  await expect(page.locator('.doom__message')).toContainText('not installed');
-  await expect(page.locator('.doom__paths')).toContainText('doom1.wad');
+
+  const canvas = page.locator('.doom__canvas');
+  await expect(canvas).toHaveAttribute('width', '640');
+
+  // 6.8 MB of WASM has to arrive and the engine has to reach its attract loop.
+  await expect(page.locator('.doom__status')).toContainText('Click the screen', { timeout: 60000 });
+
+  const lit = await canvas.evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const data = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i]! + data[i + 1]! + data[i + 2]! > 40) n++;
+    return n;
+  });
+  expect(lit).toBeGreaterThan(1000);
 });

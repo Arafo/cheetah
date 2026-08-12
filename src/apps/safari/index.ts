@@ -137,13 +137,25 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
     }),
   );
 
+  const statusBar = h('div', { className: 'safari__status', text: 'Done' });
+
   container.append(
     h('div', { className: 'safari' }, [
       h('div', { className: 'safari__toolbar' }, [back, address]),
       bookmarks,
       body,
+      statusBar,
     ]),
   );
+
+  // The status bar echoes whatever link is under the pointer, as browsers of the era did.
+  body.addEventListener('mouseover', (e) => {
+    const anchor = (e.target as Element | null)?.closest?.('a');
+    statusBar.textContent = anchor?.getAttribute('href') ?? 'Done';
+  });
+  body.addEventListener('mouseout', () => {
+    statusBar.textContent = 'Done';
+  });
 
   show(HOME, false);
 

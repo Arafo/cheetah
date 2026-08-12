@@ -3,6 +3,8 @@ import './styles/aqua.css';
 import './styles/menubar.css';
 import './styles/dock.css';
 import './styles/content.css';
+import './styles/finder.css';
+import './styles/sysprefs.css';
 import './styles/iphoneos.css';
 import './styles/extras.css';
 import './styles/games.css';

@@ -1,16 +1,18 @@
-/* Terminal */
+/* ---------------------------------------------------------------- Terminal */
+/* Mac OS X 10.0's Terminal defaulted to black text on white, not the dark
+   themes people associate with it now. */
 .term {
   height: 100%;
   overflow: auto;
-  padding: 8px 10px;
-  background: #17171a;
-  color: #d8d8d2;
-  font: 12px/1.5 "SF Mono", Menlo, Monaco, "Courier New", monospace;
+  padding: 6px 8px;
+  background: #ffffff;
+  color: #000000;
+  font: 12px/1.45 Monaco, "SF Mono", Menlo, "Courier New", monospace;
 }
 .term__row { white-space: pre-wrap; word-break: break-word; }
-.term__row--echo { color: #9fd4a0; }
+.term__row--echo { color: #000; }
 .term__line { display: flex; gap: 6px; align-items: baseline; }
-.term__prompt { color: #9fd4a0; flex-shrink: 0; }
+.term__prompt { color: #000; flex-shrink: 0; }
 .term__input {
   flex: 1;
   background: none;
@@ -19,17 +21,18 @@
   color: inherit;
   font: inherit;
   padding: 0;
+  caret-color: #000;
 }
 
-/* Brushed metal, shared by Safari and iTunes */
-.metal {
+/* ------------------------------------------------------------ brushed metal */
+.metal-bar {
   background:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #e8e8e8, #c2c2c2);
+    linear-gradient(180deg, #eeeeee, #c0c0c0);
   border-bottom: 1px solid #8f8f8f;
 }
 
-/* Safari */
+/* ------------------------------------------------------------------ Safari */
 .safari { height: 100%; display: flex; flex-direction: column; background: #fff; }
 .safari__toolbar {
   display: flex;
@@ -38,14 +41,14 @@
   padding: 7px 9px;
   background:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #e8e8e8, #c2c2c2);
+    linear-gradient(180deg, #eeeeee, #c0c0c0);
   border-bottom: 1px solid #8f8f8f;
 }
 .safari__btn {
-  width: 26px;
-  height: 21px;
+  width: 28px;
+  height: 22px;
   border: 1px solid #8d8d8d;
-  border-radius: 4px;
+  border-radius: 5px;
   background: linear-gradient(180deg, #fdfdfd, #dcdcdc);
   cursor: default;
   font-size: 9px;
@@ -53,78 +56,168 @@
 .safari__btn:disabled { opacity: 0.4; }
 .safari__address {
   flex: 1;
-  height: 21px;
+  height: 22px;
   border: 1px solid #9a9a9a;
   border-radius: 11px;
-  padding: 0 10px;
+  padding: 0 11px;
   font: 11px var(--font-ui);
-  background: #fff;
+  background: linear-gradient(180deg, #f4f4f4, #fff);
 }
 .safari__bookmarks {
   display: flex;
   gap: 3px;
   padding: 4px 9px;
-  background: linear-gradient(180deg, #dcdcdc, #cfcfcf);
+  background: linear-gradient(180deg, #dedede, #cccccc);
   border-bottom: 1px solid #a5a5a5;
 }
 .safari__bookmark {
   border: none;
   background: none;
   font: 11px var(--font-ui);
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 9px;
   cursor: default;
 }
-.safari__bookmark:hover { background: rgba(0, 0, 0, 0.08); }
+.safari__bookmark:hover { background: rgba(0, 0, 0, 0.09); }
 .safari__body { flex: 1; overflow: auto; padding: 14px 16px; font-size: 12px; }
 .safari__external { color: #1f5fa8; word-break: break-all; }
+.safari__status {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  font-size: 10px;
+  color: #555;
+  background: linear-gradient(180deg, #ececec, #dcdcdc);
+  border-top: 1px solid #b4b4b4;
+}
 
-/* iTunes */
+/* ------------------------------------------------------------------ iTunes */
 .itunes { height: 100%; display: flex; flex-direction: column; background: #fff; }
+
 .itunes__top {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 7px 10px;
   background:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #e8e8e8, #c2c2c2);
+    linear-gradient(180deg, #eeeeee, #c0c0c0);
   border-bottom: 1px solid #8f8f8f;
 }
-.itunes__btn {
-  width: 34px;
-  height: 26px;
+
+.itunes__transport { display: flex; gap: 3px; }
+.itunes__transport-btn {
+  width: 26px;
+  height: 22px;
   border: 1px solid #8d8d8d;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #fdfdfd, #d5d5d5);
-  cursor: default;
-  font-size: 11px;
-}
-.itunes__display {
-  flex: 1;
-  border: 1px solid #9a9a9a;
   border-radius: 4px;
-  background: linear-gradient(180deg, #cfe0ef, #eaf2f9);
-  padding: 4px 9px;
-  text-align: center;
-  font-size: 11px;
-  line-height: 1.35;
+  background: linear-gradient(180deg, #fdfdfd, #d6d6d6);
+  cursor: default;
+  font-size: 9px;
+  color: #333;
 }
-.itunes__track { font-weight: 500; }
-.itunes__artist { color: #4a5a6a; }
-.itunes__elapsed { color: #6b7a89; font-size: 10px; }
-.itunes__list { flex: 1; overflow: auto; }
-.itunes__row {
+.itunes__transport-btn--play { width: 32px; font-size: 11px; }
+
+.itunes__lcd {
+  flex: 1;
+  border: 1px solid #8b8b8b;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #cfdce8, #eaf1f7);
+  padding: 3px 8px 4px;
+  text-align: center;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+  min-width: 0;
+}
+.itunes__lcd-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: #1f2a35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.itunes__lcd-meta { font-size: 9px; color: #566878; }
+.itunes__lcd-bar {
+  height: 4px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: #b3c2cf;
+  overflow: hidden;
+}
+.itunes__lcd-bar i { display: block; height: 100%; width: 0; background: #4d7fb0; }
+
+.itunes__search {
+  width: 108px;
+  height: 20px;
+  border: 1px solid #9a9a9a;
+  border-radius: 10px;
+  padding: 0 9px;
+  font: 11px var(--font-ui);
+}
+
+.itunes__main { flex: 1; min-height: 0; display: flex; }
+
+.itunes__sources {
+  flex: 0 0 132px;
+  border-right: 1px solid #b9b9b9;
+  background: #e8edf2;
+  padding: 4px 0;
+  overflow-y: auto;
+}
+.itunes__source {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 6px;
   width: 100%;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border: none;
   background: none;
   font: 11px var(--font-ui);
   text-align: left;
   cursor: default;
+  color: #1a1a1a;
 }
+.itunes__source-icon { color: #4d7fb0; }
+.itunes__source[aria-selected="true"] { background: #3f6595; color: #fff; }
+.itunes__source[aria-selected="true"] .itunes__source-icon { color: #cfe0f2; }
+
+.itunes__pane { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.itunes__head,
+.itunes__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) 44px minmax(0, 1.3fr) minmax(0, 1.3fr);
+  gap: 8px;
+  padding: 3px 9px;
+  align-items: center;
+  text-align: left;
+}
+.itunes__head {
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, #f2f2f2, #dcdcdc);
+  border-bottom: 1px solid #b4b4b4;
+  font-size: 10px;
+  color: #444;
+}
+.itunes__list { flex: 1; overflow-y: auto; }
+.itunes__row {
+  width: 100%;
+  border: none;
+  background: none;
+  font: 11px var(--font-ui);
+  cursor: default;
+  color: #111;
+}
+.itunes__row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .itunes__row:nth-child(odd) { background: #eef2f7; }
-.itunes__row[aria-current="true"] { background: #3f6595; color: #fff; }
-.itunes__row[aria-current="true"] span { color: inherit !important; }
+.itunes__row[aria-selected="true"] { background: #3f6595; color: #fff; }
+
+.itunes__statusbar {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  font-size: 10px;
+  color: #555;
+  text-align: center;
+  background: linear-gradient(180deg, #ececec, #dcdcdc);
+  border-top: 1px solid #b4b4b4;
+}

@@ -12,11 +12,13 @@ html, body {
 
 #root { height: 100%; }
 
+/* background-image is set from the wallpaper preference by AquaShell. */
 .desktop {
   position: relative;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 45%, var(--aqua-highlight) 0%, var(--aqua-blue) 55%, #24405f 100%);
+  background-color: #16305a;
+  background-size: cover;
 }
 
 .window {

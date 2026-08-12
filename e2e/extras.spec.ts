@@ -35,6 +35,8 @@ test('the terminal opens another app', async ({ page }) => {
 test('system preferences changes the appearance and it persists', async ({ page }) => {
   await page.goto('/');
   await page.locator('.dock__tile[aria-label="System Preferences"]').click();
+  // Two-level app: pick a pane from the grid before its controls exist.
+  await page.locator('.pref__pane[data-pane="general"]').click();
   await page.locator('[data-pref="appearance"]').selectOption('graphite');
 
   await expect(page.locator('html')).toHaveAttribute('data-appearance', 'graphite');
@@ -46,6 +48,7 @@ test('system preferences changes the appearance and it persists', async ({ page 
 test('system preferences moves the dock', async ({ page }) => {
   await page.goto('/');
   await page.locator('.dock__tile[aria-label="System Preferences"]').click();
+  await page.locator('.pref__pane[data-pane="dock"]').click();
   await page.locator('[data-pref="dockPosition"]').selectOption('left');
   await expect(page.locator('.dock')).toHaveAttribute('data-position', 'left');
 });
@@ -65,8 +68,36 @@ test('safari browses local pages but refuses to frame the web', async ({ page })
 test('itunes plays and pauses', async ({ page }) => {
   await page.goto('/');
   await page.locator('.dock__tile[aria-label="iTunes"]').click();
-  const play = page.locator('.itunes__btn');
+  const play = page.locator('.itunes__transport-btn--play');
   await expect(play).toHaveAttribute('aria-label', 'Play');
   await play.click();
   await expect(play).toHaveAttribute('aria-label', 'Pause');
+});
+
+test('system preferences returns to the grid via Show All', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.dock__tile[aria-label="System Preferences"]').click();
+  await page.locator('.pref__pane[data-pane="general"]').click();
+  await page.locator('.pref__toolbtn').click();
+  await expect(page.locator('.pref__pane')).toHaveCount(5);
+});
+
+test('system preferences changes the desktop picture', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.dock__tile[aria-label="System Preferences"]').click();
+  await page.locator('.pref__pane[data-pane="desktop"]').click();
+  await page.locator('[data-wallpaper="jaguar-teal"]').click();
+  await expect(page.locator('[data-wallpaper="jaguar-teal"]')).toHaveAttribute('aria-checked', 'true');
+});
+
+test('finder opens in column view with a preview pane', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.dock__tile[aria-label="Finder"]').click();
+  await expect(page.locator('.finder__columns')).toHaveAttribute('data-view', 'column');
+
+  await page.locator('.finder__row', { hasText: 'Applications' }).click();
+  await expect(page.locator('.finder__column')).toHaveCount(2);
+
+  await page.locator('.finder__row', { hasText: 'Terminal' }).click();
+  await expect(page.locator('.finder__preview-kind').first()).toHaveText('Application');
 });

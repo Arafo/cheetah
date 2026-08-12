@@ -65,8 +65,9 @@ export const finderManifest: AppManifest = {
   id: 'finder',
   name: 'Finder',
   icon: icons.finder,
-  defaultSize: { w: 480, h: 320 },
-  minSize: { w: 300, h: 200 },
+  // Wide enough for two columns plus the preview pane without immediately scrolling.
+  defaultSize: { w: 660, h: 400 },
+  minSize: { w: 360, h: 240 },
   resizable: true,
   shells: ['aqua'],
   inDock: true,
