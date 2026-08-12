@@ -122,6 +122,42 @@ export const itunesManifest: AppManifest = {
   load: () => import('./itunes/index'),
 };
 
+export const chessManifest: AppManifest = {
+  id: 'chess',
+  name: 'Chess',
+  icon: icons.chess,
+  defaultSize: { w: 360, h: 470 },
+  minSize: { w: 330, h: 400 },
+  resizable: true,
+  shells: ['aqua', 'iphoneos'],
+  inDock: true,
+  load: () => import('./chess/index'),
+};
+
+export const minesweeperManifest: AppManifest = {
+  id: 'minesweeper',
+  name: 'Minesweeper',
+  icon: icons.minesweeper,
+  defaultSize: { w: 300, h: 340 },
+  minSize: { w: 260, h: 300 },
+  resizable: true,
+  shells: ['aqua', 'iphoneos'],
+  inDock: true,
+  load: () => import('./minesweeper/index'),
+};
+
+export const doomManifest: AppManifest = {
+  id: 'doom',
+  name: 'Doom',
+  icon: icons.doom,
+  defaultSize: { w: 640, h: 440 },
+  minSize: { w: 320, h: 240 },
+  resizable: true,
+  shells: ['aqua'],
+  inDock: true,
+  load: () => import('./doom/index'),
+};
+
 export const coreApps: AppManifest[] = [
   finderManifest,
   aboutManifest,
@@ -132,5 +168,8 @@ export const coreApps: AppManifest[] = [
   safariManifest,
   terminalManifest,
   itunesManifest,
+  chessManifest,
+  minesweeperManifest,
+  doomManifest,
   sysprefsManifest,
 ];

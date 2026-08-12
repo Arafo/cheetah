@@ -126,6 +126,40 @@ export const icons = {
       `<path d="M74 44v26a9 8 0 1 1-5-7V50l-16 4v22a9 8 0 1 1-5-7V48z" fill="#4e3880"/>`,
   }),
 
+  chess: render({
+    light: '#e8dcc4',
+    dark: '#a07f55',
+    stroke: '#6b5539',
+    glyph:
+      `<g fill="#2c2118">` +
+      `<path d="M52 44h24v6l-6 6 4 22h-20l4-22-6-6z"/>` +
+      `<rect x="42" y="80" width="44" height="8" rx="3"/></g>` +
+      `<circle cx="64" cy="38" r="9" fill="#2c2118"/>`,
+  }),
+
+  minesweeper: render({
+    light: '#e4e7ec',
+    dark: '#9aa1ab',
+    stroke: '#71787f',
+    glyph:
+      `<circle cx="62" cy="70" r="24" fill="#1f2429"/>` +
+      `<g stroke="#1f2429" stroke-width="6" stroke-linecap="round">` +
+      `<path d="M62 34v10"/><path d="M32 70h-6"/><path d="M98 70h-6"/>` +
+      `<path d="M41 49l-5-5"/><path d="M83 49l5-5"/></g>` +
+      `<path d="M62 40c8-10 18-8 22-2" fill="none" stroke="#c2483c" stroke-width="5" stroke-linecap="round"/>` +
+      `<circle cx="54" cy="62" r="5" fill="#8b939c"/>`,
+  }),
+
+  doom: render({
+    light: '#c2483c',
+    dark: '#7a1c14',
+    stroke: '#4d120c',
+    glyph:
+      `<path d="M40 40c0-8 10-14 24-14s24 6 24 14v26c0 14-11 24-24 30-13-6-24-16-24-30z" fill="#b8352a"/>` +
+      `<g fill="#2c0f0b"><path d="M48 52l14 6-14 6z"/><path d="M80 52l-14 6 14 6z"/></g>` +
+      `<path d="M50 82c8 6 20 6 28 0" fill="none" stroke="#2c0f0b" stroke-width="5" stroke-linecap="round"/>`,
+  }),
+
   finder: render({
     light: '#cfe3f7',
     dark: '#5a8fc4',

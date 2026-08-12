@@ -1,8 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { coreApps } from '../src/apps/manifests';
 
-test('the dock carries all ten apps', async ({ page }) => {
+// Derived from the manifest rather than hardcoded: a literal count here went stale
+// twice as apps were added, failing a passing build for no real reason.
+test('the dock carries every registered app', async ({ page }) => {
+  const expected = coreApps.filter((a) => a.inDock && a.shells.includes('aqua')).length;
   await page.goto('/');
-  await expect(page.locator('.dock__tile')).toHaveCount(10);
+  await expect(page.locator('.dock__tile')).toHaveCount(expected);
 });
 
 test('the terminal runs a command', async ({ page }) => {

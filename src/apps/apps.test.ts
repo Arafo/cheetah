@@ -9,6 +9,9 @@ import { mount as mountTerminal } from './terminal/index';
 import { mount as mountSysprefs } from './sysprefs/index';
 import { mount as mountSafari } from './safari/index';
 import { mount as mountItunes } from './itunes/index';
+import { mount as mountChess } from './chess/index';
+import { mount as mountMinesweeper } from './minesweeper/index';
+import { mount as mountDoom } from './doom/index';
 import { coreApps } from './manifests';
 import { createRegistry } from './registry';
 import { cv } from '../content/cv';
@@ -306,6 +309,78 @@ describe('iTunes', () => {
     btn.click();
     expect(btn.getAttribute('aria-label')).toBe('Pause');
     instance.unmount();
+  });
+});
+
+describe('Minesweeper', () => {
+  it('renders a nine by nine grid', () => {
+    mountMinesweeper(container, ctx);
+    expect(container.querySelectorAll('.mine__cell')).toHaveLength(81);
+  });
+
+  it('reveals cells on the first click without ever detonating', () => {
+    mountMinesweeper(container, ctx);
+    const cells = container.querySelectorAll<HTMLButtonElement>('.mine__cell');
+    cells[40]!.click();
+    const revealed = container.querySelectorAll('.mine__cell[data-revealed="true"]');
+    expect(revealed.length).toBeGreaterThan(0);
+    expect(container.querySelector('.mine__status')!.textContent).not.toBe('Boom.');
+  });
+
+  it('flags on right click', () => {
+    mountMinesweeper(container, ctx);
+    const cell = container.querySelector<HTMLButtonElement>('.mine__cell')!;
+    cell.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    expect(container.querySelector('.mine__cell')!.textContent).toBe('⚑');
+  });
+
+  it('starts a fresh board from the face button', () => {
+    mountMinesweeper(container, ctx);
+    container.querySelectorAll<HTMLButtonElement>('.mine__cell')[40]!.click();
+    container.querySelector<HTMLButtonElement>('.mine__face')!.click();
+    expect(container.querySelectorAll('.mine__cell[data-revealed="true"]')).toHaveLength(0);
+  });
+});
+
+describe('Chess', () => {
+  it('renders sixty-four squares', () => {
+    mountChess(container, ctx);
+    expect(container.querySelectorAll('.chess__sq')).toHaveLength(64);
+  });
+
+  it('opens with White to move', () => {
+    mountChess(container, ctx);
+    expect(container.querySelector('.chess__status')!.textContent).toContain('White to move');
+  });
+
+  it('highlights legal targets when a piece is selected', () => {
+    mountChess(container, ctx);
+    container.querySelector<HTMLButtonElement>('[data-sq="e2"]')!.click();
+    expect(container.querySelectorAll('.chess__sq[data-target="true"]')).toHaveLength(2);
+  });
+
+  it('ignores a click on an enemy piece', () => {
+    mountChess(container, ctx);
+    container.querySelector<HTMLButtonElement>('[data-sq="e7"]')!.click();
+    expect(container.querySelectorAll('.chess__sq[data-target="true"]')).toHaveLength(0);
+  });
+
+  it('moves a pawn when a target is chosen', () => {
+    const instance = mountChess(container, ctx);
+    container.querySelector<HTMLButtonElement>('[data-sq="e2"]')!.click();
+    container.querySelector<HTMLButtonElement>('[data-sq="e4"]')!.click();
+    expect(container.querySelector('[data-sq="e4"]')!.textContent).toBe('♙');
+    expect(container.querySelector('[data-sq="e2"]')!.textContent).toBe('');
+    instance.unmount();
+  });
+});
+
+describe('Doom', () => {
+  it('explains that the binaries are not bundled rather than showing a black box', async () => {
+    mountDoom(container, ctx);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(container.textContent).toContain('not installed');
+    expect(container.textContent).toContain('public/doom/doom.wasm');
   });
 });
 
