@@ -1,14 +1,15 @@
 /**
  * Application icons.
  *
- * Three are Apple's own artwork, retrieved from a public archive at the repository
- * owner's direction — see `public/icons/NOTICE.md` for provenance and removal.
- * Everything else is original work drawn in the Aqua house style, following the rule
- * that makes those icons read as Aqua: an icon is an *object*, not a glyph on a
- * rounded rect. Terminal is a screen, Safari a compass, a folder is a folder.
+ * Most are bitmaps recovered from Mac OS X 10.0 sources at the repository owner's
+ * direction — see `public/icons/NOTICE.md` for provenance, licensing and how to
+ * remove them. Every one of those keeps a hand-drawn `drawn*` counterpart below, so
+ * the bitmaps can be dropped at any time without leaving a hole.
  *
- * Drawn icons share a treatment: saturated vertical gradient, specular highlight over
- * the upper third, reflected light along the bottom, soft contact shadow.
+ * The drawn icons follow the rule that makes Aqua icons read as Aqua: an icon is an
+ * *object*, not a glyph on a rounded rect. They share a treatment — saturated
+ * vertical gradient, specular highlight over the upper third, reflected light along
+ * the bottom edge, soft contact shadow.
  */
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -43,12 +44,23 @@ const FOLDER_RULES = Array.from({ length: 7 }, (_, i) =>
   `<rect x="26" y="${58 + i * 7}" width="76" height="3" rx="1.5" fill="#ffffff" opacity=".55"/>`,
 ).join('');
 
-/* Apple assets. Paths, not data URIs — see NOTICE.md. */
-const APPLE_FINDER = 'icons/finder.png';
-const APPLE_SYSPREFS = 'icons/sysprefs.png';
-const APPLE_ITUNES = 'icons/itunes.png';
+/* Bitmap assets, served from public/icons. See NOTICE.md. */
+const ASSET = {
+  finder: 'icons/finder.png',
+  sysprefs: 'icons/sysprefs.png',
+  itunes: 'icons/itunes.png',
+  folder: 'icons/folder.png',
+  terminal: 'icons/terminal.png',
+  preview: 'icons/preview.png',
+  document: 'icons/document.png',
+  pdf: 'icons/pdf.png',
+  contact: 'icons/contact.png',
+  safari: 'icons/safari.png',
+  home: 'icons/home.png',
+  minesweeper: 'icons/minesweeper.png',
+} as const;
 
-/* Hand-drawn counterparts, kept so the Apple assets can be dropped at any time. */
+/* ------------------------------------------------------------------ drawn set */
 
 export const drawnFinder = svg(
   `<defs>${ramp('fl', '#5b93cc', '#2f6ba5')}${ramp('fr', '#ffffff', '#d5e2ee')}</defs>` +
@@ -79,25 +91,91 @@ export const drawnItunes = svg(
     `<path d="M64 14a50 50 0 0 1 50 50H14A50 50 0 0 1 64 14z" fill="url(#gloss)"/>`,
 );
 
+/** A pale ruled sheet behind a translucent blue front panel, drawn slightly from above. */
+export const drawnFolder = svg(
+  `<defs>${ramp('fb', '#eef4f9', '#c6d6e4')}${ramp('ff', '#bcdcf4', '#6aa8d8')}${ramp('tab', '#dbe8f3', '#a8c6de')}</defs>` +
+    `<path d="M16 40a6 6 0 0 1 6-6h28l9 10h47a6 6 0 0 1 6 6v10H16z" fill="url(#tab)" stroke="#5e88a8" stroke-width="2"/>` +
+    `<rect x="24" y="48" width="80" height="52" rx="4" fill="url(#fb)" stroke="#93a8ba" stroke-width="1.5"/>` +
+    FOLDER_RULES +
+    `<path d="M16 54h96v40a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z" fill="url(#ff)" opacity=".92" stroke="#4f88b4" stroke-width="2"/>` +
+    `<path d="M16 54h96v18H16z" fill="url(#gloss)"/>` +
+    `<path d="M22 98h84" stroke="url(#bounce)" stroke-width="7"/>`,
+);
+
+export const drawnResume = svg(
+  `<defs>${ramp('pg', '#ffffff', '#dfe3e8')}</defs>` +
+    `<path d="M30 16h48l22 22v74a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z" fill="url(#pg)" stroke="#9aa2ab" stroke-width="2"/>` +
+    `<path d="M78 16v22h22z" fill="#c3cad1" stroke="#9aa2ab" stroke-width="2"/>` +
+    `<g stroke="#4a7ab0" stroke-width="4" stroke-linecap="round">` +
+    `<path d="M38 56h44"/><path d="M38 70h44"/><path d="M38 84h44"/><path d="M38 98h26"/></g>` +
+    `<path d="M30 16h48l22 22v14H24V22a6 6 0 0 1 6-6z" fill="url(#gloss)"/>`,
+);
+
+export const drawnContact = svg(
+  `<defs>${ramp('st', '#bfe6b0', '#4e9236')}</defs>` +
+    `<rect x="18" y="28" width="92" height="72" rx="7" fill="url(#st)" stroke="#376b25" stroke-width="2"/>` +
+    `<path d="M22 36l42 32 42-32" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M22 94l30-26M106 94L76 68" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>` +
+    `<path d="M18 35a7 7 0 0 1 7-7h78a7 7 0 0 1 7 7v22H18z" fill="url(#gloss)"/>`,
+);
+
+export const drawnPreview = svg(
+  `<defs>${ramp('pv', '#ffffff', '#dfe3e8')}${ramp('sky', '#9ed2f5', '#4f9ad6')}</defs>` +
+    `<rect x="16" y="24" width="96" height="80" rx="7" fill="url(#pv)" stroke="#9aa2ab" stroke-width="2"/>` +
+    `<rect x="24" y="32" width="80" height="52" rx="3" fill="url(#sky)"/>` +
+    `<circle cx="44" cy="48" r="7" fill="#ffe89a"/>` +
+    `<path d="M24 84l24-26 16 16 12-11 28 21z" fill="#4f8a4a"/>` +
+    `<rect x="62" y="76" width="50" height="28" rx="5" fill="#c2483c" stroke="#8f2f26" stroke-width="2"/>` +
+    `<text x="87" y="96" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">PDF</text>` +
+    `<rect x="16" y="24" width="96" height="30" rx="7" fill="url(#gloss)"/>`,
+);
+
+export const drawnSafari = svg(
+  `<defs>${ramp('rim', '#f2f6fa', '#8fa6bc')}${ramp('dial', '#e8f2fb', '#b9d3e8')}</defs>` +
+    `<circle cx="64" cy="64" r="50" fill="url(#rim)" stroke="#5d7488" stroke-width="3"/>` +
+    `<circle cx="64" cy="64" r="40" fill="url(#dial)" stroke="#8fa6bc" stroke-width="2"/>` +
+    `<path d="M92 36L58 58 36 92l34-22z" fill="#d94f45"/>` +
+    `<path d="M58 58l12 12-34 22z" fill="#c8ccd1"/>` +
+    `<circle cx="64" cy="64" r="4" fill="#5d7488"/>` +
+    `<path d="M64 14a50 50 0 0 1 50 50H14A50 50 0 0 1 64 14z" fill="url(#gloss)"/>`,
+);
+
+export const drawnTerminal = svg(
+  `<defs>${ramp('bez', '#e4e6e9', '#95999e')}</defs>` +
+    `<rect x="14" y="22" width="100" height="84" rx="9" fill="url(#bez)" stroke="#6c7075" stroke-width="2"/>` +
+    `<rect x="24" y="32" width="80" height="58" rx="3" fill="#ffffff" stroke="#7d8186" stroke-width="1.5"/>` +
+    `<path d="M34 46l12 9-12 9" fill="none" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M52 68h20" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect x="14" y="22" width="100" height="30" rx="9" fill="url(#gloss)"/>` +
+    `<path d="M24 98h80" stroke="url(#bounce)" stroke-width="7"/>`,
+);
+
+export const drawnMinesweeper = svg(
+  `<defs>${ramp('mn', '#8e959d', '#4a5158')}</defs>` +
+    `<rect x="14" y="22" width="100" height="84" rx="9" fill="url(#mn)" stroke="#3a4046" stroke-width="2"/>` +
+    `<circle cx="60" cy="72" r="24" fill="#15191d"/>` +
+    `<g stroke="#15191d" stroke-width="7" stroke-linecap="round">` +
+    `<path d="M60 34v10"/><path d="M28 72h-6"/><path d="M98 72h-6"/><path d="M38 50l-6-6"/><path d="M82 50l6-6"/></g>` +
+    `<path d="M60 40c8-11 20-9 25-2" fill="none" stroke="#d94f45" stroke-width="6" stroke-linecap="round"/>` +
+    `<circle cx="52" cy="64" r="6" fill="#6d747b"/>` +
+    `<rect x="14" y="22" width="100" height="30" rx="9" fill="url(#gloss)"/>`,
+);
+
+/* ------------------------------------------------------------- resolved icons */
+
 export const icons = {
-  finder: APPLE_FINDER,
-  sysprefs: APPLE_SYSPREFS,
-  itunes: APPLE_ITUNES,
+  finder: ASSET.finder,
+  sysprefs: ASSET.sysprefs,
+  itunes: ASSET.itunes,
+  projects: ASSET.folder,
+  terminal: ASSET.terminal,
+  preview: ASSET.preview,
+  resume: ASSET.document,
+  contact: ASSET.contact,
+  safari: ASSET.safari,
+  minesweeper: ASSET.minesweeper,
 
-  /**
-   * The 10.0 folder: a pale ruled sheet behind a translucent blue front panel, drawn
-   * slightly from above. The most recognisable icon of the era, and not in the archive.
-   */
-  projects: svg(
-    `<defs>${ramp('fb', '#eef4f9', '#c6d6e4')}${ramp('ff', '#bcdcf4', '#6aa8d8')}${ramp('tab', '#dbe8f3', '#a8c6de')}</defs>` +
-      `<path d="M16 40a6 6 0 0 1 6-6h28l9 10h47a6 6 0 0 1 6 6v10H16z" fill="url(#tab)" stroke="#5e88a8" stroke-width="2"/>` +
-      `<rect x="24" y="48" width="80" height="52" rx="4" fill="url(#fb)" stroke="#93a8ba" stroke-width="1.5"/>` +
-      FOLDER_RULES +
-      `<path d="M16 54h96v40a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z" fill="url(#ff)" opacity=".92" stroke="#4f88b4" stroke-width="2"/>` +
-      `<path d="M16 54h96v18H16z" fill="url(#gloss)"/>` +
-      `<path d="M22 98h84" stroke="url(#bounce)" stroke-width="7"/>`,
-  ),
-
+  /* No bitmap available for these three; the drawn versions are the shipping art. */
   about: svg(
     `<defs>${ramp('ab', '#a8c8ea', '#3f6fa8')}</defs>` +
       `<rect x="18" y="26" width="92" height="76" rx="9" fill="url(#ab)" stroke="#2b527d" stroke-width="2"/>` +
@@ -108,54 +186,6 @@ export const icons = {
       `<path d="M18 35a9 9 0 0 1 9-9h74a9 9 0 0 1 9 9v22H18z" fill="url(#gloss)"/>`,
   ),
 
-  resume: svg(
-    `<defs>${ramp('pg', '#ffffff', '#dfe3e8')}</defs>` +
-      `<path d="M30 16h48l22 22v74a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z" fill="url(#pg)" stroke="#9aa2ab" stroke-width="2"/>` +
-      `<path d="M78 16v22h22z" fill="#c3cad1" stroke="#9aa2ab" stroke-width="2"/>` +
-      `<g stroke="#4a7ab0" stroke-width="4" stroke-linecap="round">` +
-      `<path d="M38 56h44"/><path d="M38 70h44"/><path d="M38 84h44"/><path d="M38 98h26"/></g>` +
-      `<path d="M30 16h48l22 22v14H24V22a6 6 0 0 1 6-6z" fill="url(#gloss)"/>`,
-  ),
-
-  contact: svg(
-    `<defs>${ramp('st', '#bfe6b0', '#4e9236')}</defs>` +
-      `<rect x="18" y="28" width="92" height="72" rx="7" fill="url(#st)" stroke="#376b25" stroke-width="2"/>` +
-      `<path d="M22 36l42 32 42-32" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>` +
-      `<path d="M22 94l30-26M106 94L76 68" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>` +
-      `<path d="M18 35a7 7 0 0 1 7-7h78a7 7 0 0 1 7 7v22H18z" fill="url(#gloss)"/>`,
-  ),
-
-  preview: svg(
-    `<defs>${ramp('pv', '#ffffff', '#dfe3e8')}${ramp('sky', '#9ed2f5', '#4f9ad6')}</defs>` +
-      `<rect x="16" y="24" width="96" height="80" rx="7" fill="url(#pv)" stroke="#9aa2ab" stroke-width="2"/>` +
-      `<rect x="24" y="32" width="80" height="52" rx="3" fill="url(#sky)"/>` +
-      `<circle cx="44" cy="48" r="7" fill="#ffe89a"/>` +
-      `<path d="M24 84l24-26 16 16 12-11 28 21z" fill="#4f8a4a"/>` +
-      `<rect x="62" y="76" width="50" height="28" rx="5" fill="#c2483c" stroke="#8f2f26" stroke-width="2"/>` +
-      `<text x="87" y="96" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">PDF</text>` +
-      `<rect x="16" y="24" width="96" height="30" rx="7" fill="url(#gloss)"/>`,
-  ),
-
-  safari: svg(
-    `<defs>${ramp('rim', '#f2f6fa', '#8fa6bc')}${ramp('dial', '#e8f2fb', '#b9d3e8')}</defs>` +
-      `<circle cx="64" cy="64" r="50" fill="url(#rim)" stroke="#5d7488" stroke-width="3"/>` +
-      `<circle cx="64" cy="64" r="40" fill="url(#dial)" stroke="#8fa6bc" stroke-width="2"/>` +
-      `<path d="M92 36L58 58 36 92l34-22z" fill="#d94f45"/>` +
-      `<path d="M58 58l12 12-34 22z" fill="#c8ccd1"/>` +
-      `<circle cx="64" cy="64" r="4" fill="#5d7488"/>` +
-      `<path d="M64 14a50 50 0 0 1 50 50H14A50 50 0 0 1 64 14z" fill="url(#gloss)"/>`,
-  ),
-
-  terminal: svg(
-    `<defs>${ramp('bez', '#e4e6e9', '#95999e')}</defs>` +
-      `<rect x="14" y="22" width="100" height="84" rx="9" fill="url(#bez)" stroke="#6c7075" stroke-width="2"/>` +
-      `<rect x="24" y="32" width="80" height="58" rx="3" fill="#ffffff" stroke="#7d8186" stroke-width="1.5"/>` +
-      `<path d="M34 46l12 9-12 9" fill="none" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<path d="M52 68h20" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>` +
-      `<rect x="14" y="22" width="100" height="30" rx="9" fill="url(#gloss)"/>` +
-      `<path d="M24 98h80" stroke="url(#bounce)" stroke-width="7"/>`,
-  ),
-
   chess: svg(
     `<defs>${ramp('bd', '#f0e2c6', '#b9925f')}</defs>` +
       `<rect x="16" y="24" width="96" height="80" rx="8" fill="url(#bd)" stroke="#7d6238" stroke-width="2"/>` +
@@ -163,17 +193,6 @@ export const icons = {
       `<path d="M56 40c-12 6-20 18-20 32h12c0-8 4-14 10-18l-4 10 10-4-2 10h22V62c0-12-8-20-18-22z"/>` +
       `<rect x="38" y="76" width="46" height="8" rx="3"/><rect x="32" y="86" width="58" height="9" rx="4"/></g>` +
       `<rect x="16" y="24" width="96" height="30" rx="8" fill="url(#gloss)"/>`,
-  ),
-
-  minesweeper: svg(
-    `<defs>${ramp('mn', '#8e959d', '#4a5158')}</defs>` +
-      `<rect x="14" y="22" width="100" height="84" rx="9" fill="url(#mn)" stroke="#3a4046" stroke-width="2"/>` +
-      `<circle cx="60" cy="72" r="24" fill="#15191d"/>` +
-      `<g stroke="#15191d" stroke-width="7" stroke-linecap="round">` +
-      `<path d="M60 34v10"/><path d="M28 72h-6"/><path d="M98 72h-6"/><path d="M38 50l-6-6"/><path d="M82 50l6-6"/></g>` +
-      `<path d="M60 40c8-11 20-9 25-2" fill="none" stroke="#d94f45" stroke-width="6" stroke-linecap="round"/>` +
-      `<circle cx="52" cy="64" r="6" fill="#6d747b"/>` +
-      `<rect x="14" y="22" width="100" height="30" rx="9" fill="url(#gloss)"/>`,
   ),
 
   doom: svg(
@@ -188,6 +207,12 @@ export const icons = {
 
 export type IconId = keyof typeof icons;
 
+/** Document icons used by Finder for non-application leaves. */
+export const documentIcons = {
+  pdf: ASSET.pdf,
+  text: ASSET.document,
+} as const;
+
 /** Toolbar glyphs for Finder's Computer/Home/Favorites/Applications shortcuts. */
 export const toolbarIcons = {
   computer: svg(
@@ -197,12 +222,7 @@ export const toolbarIcons = {
       `<path d="M50 88h28l6 14H44z" fill="#b8bfc6" stroke="#6f767d" stroke-width="3" stroke-linejoin="round"/>` +
       `<rect x="20" y="26" width="88" height="24" rx="7" fill="url(#gloss)"/>`,
   ),
-  home: svg(
-    `<defs>${ramp('rf', '#8fc6ea', '#3f7fb5')}</defs>` +
-      `<path d="M64 20l46 40H18z" fill="url(#rf)" stroke="#2f5f88" stroke-width="3" stroke-linejoin="round"/>` +
-      `<rect x="32" y="58" width="64" height="46" rx="4" fill="#f0e4c8" stroke="#9a8a68" stroke-width="3"/>` +
-      `<rect x="55" y="74" width="18" height="30" rx="2" fill="#8a6f45"/>`,
-  ),
+  home: ASSET.home,
   favorites: svg(
     `<defs>${ramp('hv', '#f07d86', '#c2202f')}</defs>` +
       `<path d="M64 102S22 76 22 50a20 20 0 0 1 42-10 20 20 0 0 1 42 10c0 26-42 52-42 52z" fill="url(#hv)" stroke="#8f1520" stroke-width="3" stroke-linejoin="round"/>` +

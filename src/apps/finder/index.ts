@@ -1,6 +1,6 @@
 import type { AppContext, AppInstance } from '../types';
 import { h } from '../../ui/aqua';
-import { icons, toolbarIcons } from '../../ui/icons';
+import { icons, toolbarIcons, documentIcons } from '../../ui/icons';
 import { cv } from '../../content/cv';
 import { sortedProjects } from '../../content/projects';
 
@@ -62,7 +62,7 @@ function tree(): Node {
             id: 'd-cv',
             name: cv.pdfPath,
             kind: 'document',
-            icon: icons.preview,
+            icon: documentIcons.pdf,
             appId: 'preview',
             size: '60 KB',
             detail: 'A PDF résumé, generated at build time from the same data this site renders.',
@@ -71,7 +71,7 @@ function tree(): Node {
             id: 'd-about',
             name: 'about.txt',
             kind: 'document',
-            icon: icons.resume,
+            icon: documentIcons.text,
             size: '2 KB',
             detail: cv.bio[0] ?? '',
           },

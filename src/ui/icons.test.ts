@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { icons, drawnFinder, drawnSysprefs, drawnItunes } from './icons';
+import {
+  icons, drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
+  drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnMinesweeper,
+} from './icons';
 
 /** Icons are either an inline drawn SVG or a path to an Apple asset (see NOTICE.md). */
 const drawn = Object.entries(icons).filter(([, uri]) => uri.startsWith('data:'));
@@ -28,16 +31,22 @@ describe('icons', () => {
     }
   });
 
-  it('keeps a drawn fallback for every Apple asset', () => {
+  it('keeps a drawn fallback for every bitmap asset', () => {
     // So the artwork can be dropped without leaving a hole. See NOTICE.md.
-    expect(assets.map(([id]) => id).sort()).toEqual(['finder', 'itunes', 'sysprefs']);
-    for (const fallback of [drawnFinder, drawnSysprefs, drawnItunes]) {
+    expect(assets.map(([id]) => id).sort()).toEqual([
+      'contact', 'finder', 'itunes', 'minesweeper', 'preview',
+      'projects', 'resume', 'safari', 'sysprefs', 'terminal',
+    ]);
+    for (const fallback of [
+      drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
+      drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnMinesweeper,
+    ]) {
       expect(fallback.startsWith('data:image/svg+xml,')).toBe(true);
     }
   });
 
   it('inlines every drawn icon so nothing extra is fetched', () => {
-    expect(drawn.length).toBeGreaterThan(8);
+    expect(drawn.length).toBeGreaterThan(2);
     for (const [, uri] of drawn) {
       expect(uri.startsWith('data:image/svg+xml,')).toBe(true);
     }
