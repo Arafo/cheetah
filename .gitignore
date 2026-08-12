@@ -12,3 +12,10 @@ public/resume.txt
 
 # Copied from node_modules at build time (6.8 MB)
 public/doom/
+
+# Reference rig — disk images and install media are never committed
+reference/*.qcow2
+reference/*.iso
+reference/*.img
+reference/*.dmg
+reference/shots/
