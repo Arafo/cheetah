@@ -74,12 +74,33 @@ html, body {
   font-size: 11px;
   font-weight: 500;
   color: #3a3a3a;
-  margin-right: 40px;
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* The toolbar-toggle lozenge at the right of a 10.0 title bar. */
+.window__lozenge {
+  width: 22px;
+  height: 12px;
+  flex-shrink: 0;
+  border: 1px solid #9a9a9a;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fbfbfb, #dcdcdc);
+  padding: 0;
+  cursor: default;
+}
+.window__lozenge:active,
+.window__lozenge[aria-pressed="true"] { background: linear-gradient(180deg, #cfcfcf, #ededed); }
+.window[data-focused="false"] .window__lozenge { border-color: #c4c4c4; background: #ececec; }
+.window__lozenge:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
+
+/* Apps opt in by marking their own toolbar; the lozenge just flips the flag. */
+.window[data-toolbar-hidden="true"] .finder__toolbar,
+.window[data-toolbar-hidden="true"] .pref__toolbar,
+.window[data-toolbar-hidden="true"] .safari__toolbar,
+.window[data-toolbar-hidden="true"] .safari__bookmarks { display: none; }
 
 .window[data-focused="false"] .window__title { color: #999; }
 

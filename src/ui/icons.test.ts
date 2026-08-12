@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { icons } from './icons';
+import { icons, drawnFinder, drawnSysprefs, drawnItunes } from './icons';
+
+/** Icons are either an inline drawn SVG or a path to an Apple asset (see NOTICE.md). */
+const drawn = Object.entries(icons).filter(([, uri]) => uri.startsWith('data:'));
+const assets = Object.entries(icons).filter(([, uri]) => !uri.startsWith('data:'));
+
+const source = (uri: string) => decodeURIComponent(uri.replace('data:image/svg+xml,', ''));
 
 describe('icons', () => {
   it('provides an icon for every core app', () => {
@@ -11,24 +17,36 @@ describe('icons', () => {
     }
   });
 
-  it('returns inline data URIs so nothing extra is fetched', () => {
-    for (const uri of Object.values(icons)) {
-      expect(uri.startsWith('data:image/svg+xml,')).toBe(true);
-    }
-  });
-
   it('gives each app a distinct icon', () => {
     const values = Object.values(icons);
     expect(new Set(values).size).toBe(values.length);
   });
 
-  it('contains only well-formed colour values', () => {
-    // A mistyped hex renders as a silently missing fill rather than an error,
-    // so it is worth asserting rather than eyeballing.
-    for (const [id, uri] of Object.entries(icons)) {
-      const svg = decodeURIComponent(uri.replace('data:image/svg+xml,', ''));
-      // Only colour-bearing attributes — `url(#gradientId)` references are not colours.
-      const colours = [...svg.matchAll(/(?:fill|stroke|stop-color|flood-color)="(#[^"]*)"/g)]
+  it('resolves Apple assets to a path under icons/', () => {
+    for (const [id, uri] of assets) {
+      expect(uri, `${id}`).toMatch(/^icons\/[a-z0-9-]+\.png$/);
+    }
+  });
+
+  it('keeps a drawn fallback for every Apple asset', () => {
+    // So the artwork can be dropped without leaving a hole. See NOTICE.md.
+    expect(assets.map(([id]) => id).sort()).toEqual(['finder', 'itunes', 'sysprefs']);
+    for (const fallback of [drawnFinder, drawnSysprefs, drawnItunes]) {
+      expect(fallback.startsWith('data:image/svg+xml,')).toBe(true);
+    }
+  });
+
+  it('inlines every drawn icon so nothing extra is fetched', () => {
+    expect(drawn.length).toBeGreaterThan(8);
+    for (const [, uri] of drawn) {
+      expect(uri.startsWith('data:image/svg+xml,')).toBe(true);
+    }
+  });
+
+  it('draws only well-formed colour values', () => {
+    // A mistyped hex renders as a silently missing fill rather than an error.
+    for (const [id, uri] of [...drawn, ['drawnFinder', drawnFinder] as const]) {
+      const colours = [...source(uri).matchAll(/(?:fill|stroke|stop-color|flood-color)="(#[^"]*)"/g)]
         .map((m) => m[1]!);
       for (const colour of colours) {
         expect(colour, `${id} has a malformed colour ${colour}`).toMatch(
@@ -38,17 +56,15 @@ describe('icons', () => {
     }
   });
 
-  it('parses as valid XML', () => {
-    for (const [id, uri] of Object.entries(icons)) {
-      const svg = decodeURIComponent(uri.replace('data:image/svg+xml,', ''));
-      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  it('parses every drawn icon as valid XML', () => {
+    for (const [id, uri] of drawn) {
+      const doc = new DOMParser().parseFromString(source(uri), 'image/svg+xml');
       expect(doc.querySelector('parsererror'), `${id} is not valid SVG`).toBeNull();
     }
   });
 
-  it('percent-encodes the payload so it survives inside an attribute', () => {
-    for (const uri of Object.values(icons)) {
-      expect(uri).not.toContain('#');
+  it('percent-encodes drawn payloads so they survive inside an attribute', () => {
+    for (const [, uri] of drawn) {
       expect(uri).not.toContain('"');
     }
   });

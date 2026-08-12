@@ -1,6 +1,6 @@
 import type { AppContext, AppInstance } from '../types';
 import { h } from '../../ui/aqua';
-import { icons } from '../../ui/icons';
+import { icons, toolbarIcons } from '../../ui/icons';
 import { cv } from '../../content/cv';
 import { sortedProjects } from '../../content/projects';
 
@@ -140,10 +140,10 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
     viewButton('column', '▥', 'Column view'),
   ]);
 
-  function shortcut(node: Node, label: string): HTMLButtonElement {
+  function shortcut(node: Node, label: string, glyph: string): HTMLButtonElement {
     const b = h('button', { className: 'finder__place', attrs: { type: 'button' } });
     b.append(
-      h('img', { attrs: { src: node.icon, alt: '' } }),
+      h('img', { attrs: { src: glyph, alt: '' } }),
       h('span', { text: label }),
     );
     b.addEventListener('click', () => {
@@ -155,12 +155,13 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
   }
 
   const toolbar = h('div', { className: 'finder__toolbar' }, [
-    back,
-    viewSwitch,
+    h('div', { className: 'finder__toolitem' }, [back, h('span', { text: 'Back' })]),
+    h('div', { className: 'finder__toolitem' }, [viewSwitch, h('span', { text: 'View' })]),
     h('div', { className: 'finder__places' }, [
-      shortcut(ROOT, 'Computer'),
-      shortcut(ROOT.children![0]!, 'Applications'),
-      shortcut(ROOT.children![1]!, 'Documents'),
+      shortcut(ROOT, 'Computer', toolbarIcons.computer),
+      shortcut(ROOT, 'Home', toolbarIcons.home),
+      shortcut(ROOT.children![2]!, 'Favorites', toolbarIcons.favorites),
+      shortcut(ROOT.children![0]!, 'Applications', toolbarIcons.applications),
     ]),
   ]);
 

@@ -50,6 +50,20 @@ export function createWindowElement(
   title.id = titleId;
   bar.append(title);
 
+  // The lozenge at the right of a 10.0 title bar hides and shows the toolbar.
+  const lozenge = document.createElement('button');
+  lozenge.className = 'window__lozenge';
+  lozenge.setAttribute('aria-label', 'Hide toolbar');
+  lozenge.setAttribute('aria-pressed', 'false');
+  lozenge.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const hidden = el.dataset.toolbarHidden === 'true';
+    el.dataset.toolbarHidden = String(!hidden);
+    lozenge.setAttribute('aria-pressed', String(!hidden));
+    lozenge.setAttribute('aria-label', hidden ? 'Hide toolbar' : 'Show toolbar');
+  });
+  bar.append(lozenge);
+
   const body = document.createElement('div');
   body.className = 'window__body';
 

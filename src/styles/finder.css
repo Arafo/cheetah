@@ -4,27 +4,38 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 9px;
-  background: linear-gradient(180deg, #f4f4f4, #d9d9d9);
+  gap: 16px;
+  padding: 5px 12px 3px;
+  background: linear-gradient(180deg, #f6f6f6, #d4d4d4);
   border-bottom: 1px solid #9c9c9c;
 }
 
-.finder__tool {
-  width: 28px;
-  height: 22px;
-  border: 1px solid #8f8f8f;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #fdfdfd, #dcdcdc);
+.finder__toolitem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
   font-size: 9px;
+  color: #3a3a3a;
+}
+
+/* Round, like the 10.0 Back button rather than a plain rectangle. */
+.finder__tool {
+  width: 30px;
+  height: 26px;
+  border: 1px solid #8f8f8f;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fdfdfd, #d6d6d6);
+  font-size: 10px;
+  color: #444;
   cursor: default;
 }
 .finder__tool:disabled { opacity: 0.4; }
 
 .finder__viewswitch { display: flex; }
 .finder__view {
-  width: 28px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border: 1px solid #8f8f8f;
   background: linear-gradient(180deg, #fdfdfd, #dcdcdc);
   font-size: 11px;
@@ -39,7 +50,7 @@
   border-color: #3d6a99;
 }
 
-.finder__places { display: flex; gap: 10px; margin-left: auto; }
+.finder__places { display: flex; gap: 14px; margin-left: 8px; }
 .finder__place {
   display: flex;
   flex-direction: column;
@@ -49,9 +60,9 @@
   background: none;
   font: 9px var(--font-ui);
   cursor: default;
-  color: #333;
+  color: #3a3a3a;
 }
-.finder__place img { width: 20px; height: 20px; }
+.finder__place img { width: 26px; height: 26px; }
 .finder__place:hover { color: #000; }
 
 .finder__columns {
