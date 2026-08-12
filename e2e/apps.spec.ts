@@ -9,9 +9,8 @@ test('boots straight into the résumé with real content', async ({ page }) => {
 });
 
 test('the dock opens each core app', async ({ page }) => {
+  // The dock's total count is asserted in extras.spec.ts, which owns app registration.
   await page.goto('/');
-  await expect(page.locator('.dock__tile')).toHaveCount(6);
-
   await page.locator('.dock__tile[aria-label="Projects"]').click();
   await expect(page.locator('.window[data-focused="true"]')).toContainText('Photon Mapping');
 

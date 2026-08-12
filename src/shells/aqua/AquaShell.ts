@@ -64,6 +64,7 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
     const app = mod.mount(getWindowBody(el), {
       openApp: (next) => void openApp(next),
       closeSelf: () => wm.close(id),
+      prefs,
     });
 
     instances.set(id, { el, app });

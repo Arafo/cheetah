@@ -1,10 +1,16 @@
 import type { Size } from '../system/geometry';
+import type { PrefsStore } from '../system/prefs';
 
 export type ShellId = 'aqua' | 'iphoneos';
 
+/**
+ * Everything an app is allowed to reach for. Apps never touch the WindowManager,
+ * document.body, or each other — so a third shell costs one shell, not N app rewrites.
+ */
 export interface AppContext {
   openApp(appId: string): void;
   closeSelf(): void;
+  prefs: PrefsStore;
 }
 
 export interface AppInstance {

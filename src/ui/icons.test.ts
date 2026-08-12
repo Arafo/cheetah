@@ -3,7 +3,7 @@ import { icons } from './icons';
 
 describe('icons', () => {
   it('provides an icon for every core app', () => {
-    for (const id of ['about', 'resume', 'projects', 'contact', 'preview', 'finder']) {
+    for (const id of ['about', 'resume', 'projects', 'contact', 'preview', 'finder', 'safari', 'terminal', 'sysprefs', 'itunes']) {
       expect(icons[id as keyof typeof icons]).toBeTruthy();
     }
   });

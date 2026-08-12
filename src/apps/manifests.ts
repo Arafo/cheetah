@@ -73,6 +73,55 @@ export const finderManifest: AppManifest = {
   load: () => import('./finder/index'),
 };
 
+export const safariManifest: AppManifest = {
+  id: 'safari',
+  name: 'Safari',
+  icon: icons.safari,
+  defaultSize: { w: 620, h: 480 },
+  minSize: { w: 340, h: 260 },
+  resizable: true,
+  shells: ['aqua', 'iphoneos'],
+  inDock: true,
+  load: () => import('./safari/index'),
+};
+
+export const terminalManifest: AppManifest = {
+  id: 'terminal',
+  name: 'Terminal',
+  icon: icons.terminal,
+  defaultSize: { w: 560, h: 380 },
+  minSize: { w: 320, h: 200 },
+  resizable: true,
+  // iPhone OS 1.0 had no Terminal, so it simply does not exist on that shell.
+  shells: ['aqua'],
+  inDock: true,
+  load: () => import('./terminal/index'),
+};
+
+export const sysprefsManifest: AppManifest = {
+  id: 'sysprefs',
+  name: 'System Preferences',
+  icon: icons.sysprefs,
+  defaultSize: { w: 460, h: 460 },
+  minSize: { w: 320, h: 280 },
+  resizable: true,
+  shells: ['aqua', 'iphoneos'],
+  inDock: true,
+  load: () => import('./sysprefs/index'),
+};
+
+export const itunesManifest: AppManifest = {
+  id: 'itunes',
+  name: 'iTunes',
+  icon: icons.itunes,
+  defaultSize: { w: 540, h: 400 },
+  minSize: { w: 320, h: 240 },
+  resizable: true,
+  shells: ['aqua', 'iphoneos'],
+  inDock: true,
+  load: () => import('./itunes/index'),
+};
+
 export const coreApps: AppManifest[] = [
   finderManifest,
   aboutManifest,
@@ -80,4 +129,8 @@ export const coreApps: AppManifest[] = [
   projectsManifest,
   contactManifest,
   previewManifest,
+  safariManifest,
+  terminalManifest,
+  itunesManifest,
+  sysprefsManifest,
 ];

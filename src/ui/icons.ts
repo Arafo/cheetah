@@ -84,6 +84,48 @@ export const icons = {
       `<text x="62" y="84" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#c2483c" text-anchor="middle">PDF</text>`,
   }),
 
+  safari: render({
+    light: '#dfe9f4',
+    dark: '#7d94ad',
+    stroke: '#5b7086',
+    glyph:
+      `<circle cx="64" cy="64" r="34" fill="${W}" stroke="#5b7086" stroke-width="2"/>` +
+      `<circle cx="64" cy="64" r="27" fill="#eaf1f8"/>` +
+      `<path d="M84 44L58 58 44 84l26-14z" fill="#d94f45"/>` +
+      `<path d="M58 58l12 12-26 14z" fill="#c9ccd1"/>`,
+  }),
+
+  terminal: render({
+    light: '#6a6a6a',
+    dark: '#1e1e1e',
+    stroke: '#0d0d0d',
+    glyph:
+      `<rect x="28" y="34" width="72" height="60" rx="5" fill="#111" stroke="#4a4a4a" stroke-width="2"/>` +
+      `<path d="M38 50l12 10-12 10" fill="none" stroke="#8fe08f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M56 74h22" stroke="#8fe08f" stroke-width="4" stroke-linecap="round"/>`,
+  }),
+
+  sysprefs: render({
+    light: '#d8d8d8',
+    dark: '#8a8a8a',
+    stroke: '#6a6a6a',
+    glyph:
+      `<circle cx="64" cy="64" r="26" fill="none" stroke="${W}" stroke-width="9"/>` +
+      `<g stroke="${W}" stroke-width="8" stroke-linecap="round">` +
+      `<path d="M64 26v12"/><path d="M64 90v12"/><path d="M26 64h12"/><path d="M90 64h12"/>` +
+      `<path d="M37 37l9 9"/><path d="M82 82l9 9"/><path d="M91 37l-9 9"/><path d="M46 82l-9 9"/></g>`,
+  }),
+
+  itunes: render({
+    light: '#c9b4ea',
+    dark: '#6b4fa8',
+    stroke: '#4e3880',
+    glyph:
+      `<circle cx="64" cy="64" r="32" fill="${W}"/>` +
+      `<circle cx="64" cy="64" r="7" fill="#6b4fa8"/>` +
+      `<path d="M74 44v26a9 8 0 1 1-5-7V50l-16 4v22a9 8 0 1 1-5-7V48z" fill="#4e3880"/>`,
+  }),
+
   finder: render({
     light: '#cfe3f7',
     dark: '#5a8fc4',

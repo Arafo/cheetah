@@ -4,6 +4,7 @@ import './styles/menubar.css';
 import './styles/dock.css';
 import './styles/content.css';
 import './styles/iphoneos.css';
+import './styles/extras.css';
 
 import { createAquaShell } from './shells/aqua/AquaShell';
 import { createIPhoneOSShell } from './shells/iphoneos/IPhoneOSShell';

@@ -5,19 +5,25 @@ import { mount as mountProjects } from './projects/index';
 import { mount as mountContact } from './contact/index';
 import { mount as mountPreview } from './preview/index';
 import { mount as mountFinder } from './finder/index';
+import { mount as mountTerminal } from './terminal/index';
+import { mount as mountSysprefs } from './sysprefs/index';
+import { mount as mountSafari } from './safari/index';
+import { mount as mountItunes } from './itunes/index';
 import { coreApps } from './manifests';
 import { createRegistry } from './registry';
 import { cv } from '../content/cv';
 import { projects } from '../content/projects';
 import type { AppContext } from './types';
+import { createPrefs } from '../system/prefs';
 
 let container: HTMLElement;
 let ctx: AppContext;
 
 beforeEach(() => {
+  localStorage.clear();
   container = document.createElement('div');
   document.body.replaceChildren(container);
-  ctx = { openApp: vi.fn(), closeSelf: vi.fn() };
+  ctx = { openApp: vi.fn(), closeSelf: vi.fn(), prefs: createPrefs() };
 });
 
 describe('About', () => {
@@ -162,6 +168,144 @@ describe('Finder', () => {
     const row = container.querySelector<HTMLElement>('.finder-row')!;
     row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     expect(ctx.openApp).toHaveBeenCalledWith('about');
+  });
+});
+
+describe('Terminal', () => {
+  const type = (value: string) => {
+    const input = container.querySelector<HTMLInputElement>('.term__input')!;
+    input.value = value;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  };
+
+  it('prints command output', () => {
+    mountTerminal(container, ctx);
+    type('whoami');
+    expect(container.querySelector('.term__output')!.textContent).toContain('arafo');
+  });
+
+  it('echoes the command that was run', () => {
+    mountTerminal(container, ctx);
+    type('whoami');
+    expect(container.querySelector('.term__row--echo')!.textContent).toContain('whoami');
+  });
+
+  it('clears the scrollback', () => {
+    mountTerminal(container, ctx);
+    type('whoami');
+    type('clear');
+    expect(container.querySelector('.term__output')!.textContent).toBe('');
+  });
+
+  it('opens an app through the shell', () => {
+    mountTerminal(container, ctx);
+    type('open projects');
+    expect(ctx.openApp).toHaveBeenCalledWith('projects');
+  });
+
+  it('recalls history with the up arrow', () => {
+    mountTerminal(container, ctx);
+    type('whoami');
+    const input = container.querySelector<HTMLInputElement>('.term__input')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(input.value).toBe('whoami');
+  });
+});
+
+describe('System Preferences', () => {
+  it('reflects the stored appearance', () => {
+    ctx.prefs.set({ appearance: 'graphite' });
+    mountSysprefs(container, ctx);
+    expect(container.querySelector<HTMLSelectElement>('[data-pref="appearance"]')!.value)
+      .toBe('graphite');
+  });
+
+  it('writes the appearance back to preferences', () => {
+    mountSysprefs(container, ctx);
+    const el = container.querySelector<HTMLSelectElement>('[data-pref="appearance"]')!;
+    el.value = 'graphite';
+    el.dispatchEvent(new Event('change'));
+    expect(ctx.prefs.get().appearance).toBe('graphite');
+  });
+
+  it('toggles the Public Beta Apple menu', () => {
+    mountSysprefs(container, ctx);
+    const box = container.querySelector<HTMLInputElement>('[data-pref="centeredAppleMenu"]')!;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    expect(ctx.prefs.get().centeredAppleMenu).toBe(true);
+  });
+
+  it('exposes the shell override', () => {
+    mountSysprefs(container, ctx);
+    const el = container.querySelector<HTMLSelectElement>('[data-pref="shellOverride"]')!;
+    el.value = 'iphoneos';
+    el.dispatchEvent(new Event('change'));
+    expect(ctx.prefs.get().shellOverride).toBe('iphoneos');
+  });
+});
+
+describe('Safari', () => {
+  it('opens on the home page', () => {
+    mountSafari(container, ctx);
+    expect(container.querySelector<HTMLInputElement>('.safari__address')!.value)
+      .toContain('home');
+  });
+
+  it('navigates between local pages via bookmarks', () => {
+    mountSafari(container, ctx);
+    const bookmarks = container.querySelectorAll<HTMLButtonElement>('.safari__bookmark');
+    bookmarks[1]!.click();
+    expect(container.querySelector('.safari__body')!.textContent).toContain('Photon Mapping');
+  });
+
+  it('refuses to frame an external site and offers a real link instead', () => {
+    mountSafari(container, ctx);
+    const address = container.querySelector<HTMLInputElement>('.safari__address')!;
+    address.value = 'https://example.com';
+    address.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const link = container.querySelector<HTMLAnchorElement>('.safari__external')!;
+    expect(link.getAttribute('href')).toBe('https://example.com');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('reports an unknown local page', () => {
+    mountSafari(container, ctx);
+    const address = container.querySelector<HTMLInputElement>('.safari__address')!;
+    address.value = 'local://rafa/nowhere';
+    address.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(container.querySelector('.safari__body')!.textContent).toContain('can’t find');
+  });
+
+  it('goes back to the previous page', () => {
+    mountSafari(container, ctx);
+    container.querySelectorAll<HTMLButtonElement>('.safari__bookmark')[1]!.click();
+    container.querySelector<HTMLButtonElement>('.safari__btn')!.click();
+    expect(container.querySelector('.safari__body')!.textContent).toContain(cv.headline);
+  });
+});
+
+describe('iTunes', () => {
+  it('renders the playlist', () => {
+    mountItunes(container, ctx);
+    expect(container.querySelectorAll('.itunes__row').length).toBeGreaterThan(3);
+  });
+
+  it('selects a track on click', () => {
+    mountItunes(container, ctx);
+    const rows = container.querySelectorAll<HTMLButtonElement>('.itunes__row');
+    rows[2]!.click();
+    expect(rows[2]!.getAttribute('aria-current')).toBe('true');
+    expect(rows[0]!.getAttribute('aria-current')).toBe('false');
+  });
+
+  it('toggles play and pause', () => {
+    const instance = mountItunes(container, ctx);
+    const btn = container.querySelector<HTMLButtonElement>('.itunes__btn')!;
+    expect(btn.getAttribute('aria-label')).toBe('Play');
+    btn.click();
+    expect(btn.getAttribute('aria-label')).toBe('Pause');
+    instance.unmount();
   });
 });
 

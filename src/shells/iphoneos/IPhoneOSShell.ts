@@ -70,6 +70,7 @@ export function createIPhoneOSShell(opts: IPhoneOSShellOptions): IPhoneOSShell {
     const app = mod.mount(body, {
       openApp: (next) => void openApp(next),
       closeSelf: goHome,
+      prefs,
     });
 
     current = { view, app };
