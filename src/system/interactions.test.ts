@@ -47,6 +47,24 @@ describe('attachDrag', () => {
     expect(handle.setPointerCapture).toHaveBeenCalledWith(1);
   });
 
+  it('does not start a drag from a control inside the handle', () => {
+    attachDrag(handle, wm, id);
+    const button = document.createElement('button');
+    handle.append(button);
+    button.dispatchEvent(pointer('pointerdown', 200, 200));
+    handle.dispatchEvent(pointer('pointermove', 400, 400));
+    expect(wm.get(id)!.rect).toMatchObject({ x: 100, y: 100 });
+  });
+
+  it('leaves the default action intact for controls so their click still fires', () => {
+    attachDrag(handle, wm, id);
+    const button = document.createElement('button');
+    handle.append(button);
+    const ev = pointer('pointerdown', 200, 200);
+    button.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(false);
+  });
+
   it('does not preserve size drift across a drag', () => {
     attachDrag(handle, wm, id);
     handle.dispatchEvent(pointer('pointerdown', 200, 200));

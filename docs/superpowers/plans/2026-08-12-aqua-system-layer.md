@@ -2384,7 +2384,19 @@ test('a dock tile reopens the app', async ({ page }) => {
 - [ ] **Step 5: Run the end-to-end tests**
 
 Run: `npm run test:e2e`
-Expected: PASS, 4 tests.
+Expected: PASS, 6 tests.
+
+These tests earned their place immediately. They caught a bug all 10 window-chrome unit
+tests missed: `attachDrag` called `preventDefault()` on `pointerdown`, and because the
+traffic lights sit inside the title bar, that suppressed the compatibility `click` event —
+**the close, minimize and zoom buttons were dead in a real browser.** jsdom's `.click()`
+synthesizes a click directly and never runs the real event sequence, so the unit tests
+passed against broken code. The gesture handler now ignores pointerdowns that originate on
+a `button` (Task 8), and two unit tests pin the behaviour so it cannot regress.
+
+Watch for two API traps when writing these: Playwright's `boundingBox()` returns
+`width`/`height` (not `w`/`h`), and a drag must be measured from the grab point, not the
+window origin — computing the target from the origin drags the opposite way.
 
 - [ ] **Step 6: Commit**
 
