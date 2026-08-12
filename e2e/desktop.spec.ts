@@ -48,6 +48,6 @@ test('the close light removes the window', async ({ page }) => {
 test('a dock tile reopens the app', async ({ page }) => {
   await page.goto('/');
   await page.locator('.window__light--close').click();
-  await page.locator('.dock__tile').click();
+  await page.locator('.dock__tile[aria-label="Résumé"]').click();
   await expect(page.locator('.window')).toHaveCount(1);
 });

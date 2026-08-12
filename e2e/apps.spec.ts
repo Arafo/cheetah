@@ -1,0 +1,59 @@
+import { test, expect } from '@playwright/test';
+
+test('boots straight into the résumé with real content', async ({ page }) => {
+  await page.goto('/');
+  const win = page.locator('.window');
+  await expect(win).toContainText('Rafael Marcén');
+  await expect(win).toContainText('adidas');
+  await expect(page.locator('.menubar__app')).toHaveText('Résumé');
+});
+
+test('the dock opens each core app', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.dock__tile')).toHaveCount(6);
+
+  await page.locator('.dock__tile[aria-label="Projects"]').click();
+  await expect(page.locator('.window[data-focused="true"]')).toContainText('Photon Mapping');
+
+  // Contact shows handles, not URLs — assert on the href that actually navigates.
+  await page.locator('.dock__tile[aria-label="Contact"]').click();
+  const focused = page.locator('.window[data-focused="true"]');
+  await expect(focused).toContainText('rafa.marcen@gmail.com');
+  await expect(focused.locator('a[href="https://github.com/arafo"]')).toBeVisible();
+});
+
+test('projects show six tiles and switch detail on click', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.dock__tile[aria-label="Projects"]').click();
+  await expect(page.locator('.proj-tile')).toHaveCount(6);
+
+  await page.locator('.proj-tile', { hasText: 'Syncopia' }).click();
+  await expect(page.locator('.proj-detail__name')).toHaveText('Syncopia');
+});
+
+test('the generated PDF and plain-text résumé are reachable', async ({ page }) => {
+  const pdf = await page.request.get('/rafa-marcen-cv.pdf');
+  expect(pdf.status()).toBe(200);
+  expect(Number(pdf.headers()['content-length'] ?? 0)).toBeGreaterThan(1000);
+
+  const text = await page.request.get('/resume.txt');
+  expect(text.status()).toBe(200);
+  expect(await text.text()).toContain('Rafael Marcén');
+});
+
+test('keyboard cycling moves focus between windows', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.dock__tile[aria-label="Contact"]').click();
+  await expect(page.locator('.menubar__app')).toHaveText('Contact');
+
+  await page.keyboard.press('Control+`');
+  await expect(page.locator('.menubar__app')).toHaveText('Résumé');
+});
+
+test('external project links are hardened against tab-nabbing', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.dock__tile[aria-label="Projects"]').click();
+  const link = page.locator('.proj-detail a').first();
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(link).toHaveAttribute('target', '_blank');
+});

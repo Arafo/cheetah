@@ -4,3 +4,8 @@ dist
 *.local
 test-results
 playwright-report
+
+# Generated at build time from src/content/cv.ts
+public/rafa-marcen-cv.pdf
+public/resume.html
+public/resume.txt

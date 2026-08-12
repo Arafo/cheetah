@@ -124,6 +124,18 @@ export class WindowManager {
     this.emit();
   }
 
+  /**
+   * Sends the focused window to the back, bringing the next one forward —
+   * the behaviour of Cmd+` in Aqua. Minimized windows are not candidates.
+   */
+  cycle(): void {
+    const visible = this.order.filter((id) => !this.windows.get(id)!.minimized);
+    if (visible.length < 2) return;
+    const top = visible.at(-1)!;
+    this.order = [top, ...this.order.filter((id) => id !== top)];
+    this.emit();
+  }
+
   setRect(id: string, rect: Rect): void {
     const w = this.windows.get(id);
     if (!w) return;

@@ -2,6 +2,7 @@ import { WindowManager } from '../../system/WindowManager';
 import { createWindowElement, getWindowBody } from '../../system/Window';
 import { createMenuBar } from '../../system/MenuBar';
 import { createDock } from '../../system/Dock';
+import { attachWindowCycling } from '../../system/keyboard';
 import type { Registry } from '../../apps/registry';
 import type { AppInstance } from '../../apps/types';
 import type { PrefsStore } from '../../system/prefs';
@@ -101,12 +102,14 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
     typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onResize);
   observer?.observe(desktop);
   window.addEventListener('resize', onResize);
+  const offCycling = attachWindowCycling(wm);
 
   return {
     openApp,
     destroy() {
       offWm();
       offPrefs();
+      offCycling();
       observer?.disconnect();
       window.removeEventListener('resize', onResize);
       menuBar.destroy();

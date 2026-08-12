@@ -6,6 +6,8 @@
   "private": true,
   "scripts": {
     "dev": "vite",
+    "generate:pdf": "node scripts/generate-pdf.ts",
+    "prebuild": "npm run generate:pdf",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
