@@ -92,7 +92,9 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
     });
 
     instances.set(id, { el, app });
-    el.focus();
+    // preventScroll: focusing the window otherwise scrolls its body to the first
+    // focusable child, so apps opened mid-content rather than at the top.
+    el.focus({ preventScroll: true });
   }
 
   const syncWindows = () => {

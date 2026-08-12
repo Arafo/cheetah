@@ -72,63 +72,37 @@ html, body {
 }
 
 /* ---------------------------------------------------------- traffic lights
-   The signature detail: saturated candy colour, a hard specular highlight in
-   the upper left, and a warm bounce along the lower rim. */
+   Real Aqua orbs from the GPL-3.0 Cheetah GTK theme — see public/aqua/NOTICE.md.
+   The glyphs stay CSS text so they can appear on title-bar hover, as in 10.0. */
 
 .window__light {
-  position: relative;
   width: 13px;
   height: 13px;
-  border-radius: 50%;
   border: none;
-  padding: 0;
-  font: 9px/1 var(--font-ui);
-  color: transparent;
-  cursor: default;
-  flex-shrink: 0;
-  text-align: center;
-}
-
-.window__light::after {
-  /* The specular dot. */
-  content: "";
-  position: absolute;
-  top: 1.5px;
-  left: 2.5px;
-  width: 6px;
-  height: 4px;
   border-radius: 50%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.15));
-  pointer-events: none;
+  padding: 0;
+  flex-shrink: 0;
+  font: 9px/13px var(--font-ui);
+  color: transparent;
+  text-align: center;
+  cursor: default;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
 }
 
-.window__light--close {
-  background:
-    radial-gradient(circle at 50% 118%, rgba(255, 230, 150, 0.9) 0 18%, transparent 45%),
-    linear-gradient(180deg, #ff8a80 0%, #f2564a 45%, #d8352c 100%);
-  box-shadow: inset 0 0 0 1px rgba(120, 20, 15, 0.55), 0 1px 1px rgba(0, 0, 0, 0.28);
-}
-.window__light--min {
-  background:
-    radial-gradient(circle at 50% 118%, rgba(255, 245, 190, 0.9) 0 18%, transparent 45%),
-    linear-gradient(180deg, #ffd977 0%, #f5b333 45%, #d99017 100%);
-  box-shadow: inset 0 0 0 1px rgba(130, 85, 10, 0.5), 0 1px 1px rgba(0, 0, 0, 0.28);
-}
-.window__light--zoom {
-  background:
-    radial-gradient(circle at 50% 118%, rgba(225, 255, 170, 0.9) 0 18%, transparent 45%),
-    linear-gradient(180deg, #b6ee7c 0%, #6dc63f 45%, #45a021 100%);
-  box-shadow: inset 0 0 0 1px rgba(35, 95, 15, 0.5), 0 1px 1px rgba(0, 0, 0, 0.28);
-}
+.window__light--close { background-image: url("aqua/light-close.png"); }
+.window__light--min   { background-image: url("aqua/light-min.png"); }
+.window__light--zoom  { background-image: url("aqua/light-zoom.png"); }
+
+.window__light:active { background-image: url("aqua/light-close-down.png"); }
 
 .window[data-focused="false"] .window__light {
-  background: linear-gradient(180deg, #e2e2e2, #cfcfcf);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+  background-image: url("aqua/light-off.png");
 }
-.window[data-focused="false"] .window__light::after { opacity: 0.5; }
 
 /* Symbols appear only when the pointer is over the title bar, as in 10.0. */
-.window__titlebar:hover .window__light { color: rgba(0, 0, 0, 0.62); }
+.window__titlebar:hover .window__light { color: rgba(0, 0, 0, 0.6); }
 .window__light:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
 
 .window__title {
@@ -187,85 +161,102 @@ html, body {
 .resize-edge--sw { bottom: -3px; left: -3px; width: 11px; height: 11px; cursor: nesw-resize; }
 
 /* ===========================================================================
-   Gel scrollbars
-   The single most recognisable Aqua control, and the biggest reason a
-   recreation reads as flat when it is missing.
+   Scrollbars
+
+   Aqua's gel scrollbar is its most recognisable control, and its absence was
+   the main reason this read as flat. The thumb is a 9-slice of the real asset
+   so it stretches without distorting its rounded caps.
    =========================================================================== */
 
-.window ::-webkit-scrollbar,
-.window__body::-webkit-scrollbar { width: 15px; height: 15px; }
+.window ::-webkit-scrollbar { width: 15px; height: 15px; }
 
-.window ::-webkit-scrollbar-track,
-.window__body::-webkit-scrollbar-track {
-  background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 2px),
-    linear-gradient(90deg, #dcdcdc, #efefef 40%, #e6e6e6);
-  border-left: 1px solid #b4b4b4;
+.window ::-webkit-scrollbar-track {
+  background-image: url("aqua/scroll-track-v.png");
+  background-repeat: repeat-y;
+  background-size: 15px auto;
+}
+.window ::-webkit-scrollbar-track:horizontal {
+  background-image: url("aqua/scroll-track-h.png");
+  background-repeat: repeat-x;
+  background-size: auto 15px;
 }
 
-.window ::-webkit-scrollbar-thumb,
-.window__body::-webkit-scrollbar-thumb {
-  border-radius: 8px;
-  border: 1px solid #3d6a9c;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.15) 46%, rgba(255, 255, 255, 0) 47%),
-    linear-gradient(90deg, #6fa8dd 0%, #9cc8ec 30%, #5d94cc 100%);
-  box-shadow: inset 0 -3px 5px -2px rgba(255, 255, 255, 0.7);
-  background-clip: padding-box;
+.window ::-webkit-scrollbar-thumb {
+  border-style: solid;
+  border-width: 9px 0;
+  border-image: url("aqua/scroll-thumb-v.png") 9 0 fill stretch;
+  min-height: 24px;
+}
+.window ::-webkit-scrollbar-thumb:horizontal {
+  border-width: 0 9px;
+  border-image: url("aqua/scroll-thumb-h.png") 0 9 fill stretch;
+  min-width: 24px;
 }
 
-.window ::-webkit-scrollbar-thumb:hover,
-.window__body::-webkit-scrollbar-thumb:hover {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.2) 46%, rgba(255, 255, 255, 0) 47%),
-    linear-gradient(90deg, #7fb6e6 0%, #aed6f4 30%, #6a9fd6 100%);
+.window ::-webkit-scrollbar-button:vertical:start {
+  display: block;
+  height: 15px;
+  background: url("aqua/scroll-up.png") no-repeat center / 100% 100%;
+}
+.window ::-webkit-scrollbar-button:vertical:end {
+  display: block;
+  height: 15px;
+  background: url("aqua/scroll-down.png") no-repeat center / 100% 100%;
+}
+.window ::-webkit-scrollbar-button:horizontal:start {
+  display: block;
+  width: 15px;
+  background: url("aqua/scroll-left.png") no-repeat center / 100% 100%;
+}
+.window ::-webkit-scrollbar-button:horizontal:end {
+  display: block;
+  width: 15px;
+  background: url("aqua/scroll-right.png") no-repeat center / 100% 100%;
 }
 
-.window ::-webkit-scrollbar-corner,
-.window__body::-webkit-scrollbar-corner { background: #e6e6e6; }
+.window ::-webkit-scrollbar-corner { background: #e6e6e6; }
 
-:root[data-appearance="graphite"] .window ::-webkit-scrollbar-thumb,
-:root[data-appearance="graphite"] .window__body::-webkit-scrollbar-thumb {
-  border-color: #6f6f6f;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.14) 46%, rgba(255, 255, 255, 0) 47%),
-    linear-gradient(90deg, #9a9a9a 0%, #c4c4c4 30%, #8c8c8c 100%);
+/* Firefox has no ::-webkit-scrollbar; give it the closest it supports. */
+@supports (scrollbar-color: auto) {
+  .window * { scrollbar-color: #6fa8dd #e6e6e6; scrollbar-width: auto; }
 }
 
 /* ===========================================================================
-   Gel buttons
+   Gel buttons — 9-sliced from the real lozenge so the caps keep their shape.
    =========================================================================== */
 
 .btn-aqua {
   position: relative;
-  padding: 3px 17px;
-  border: none;
-  border-radius: 13px;
-  font: 12px var(--font-ui);
+  height: 26px;
+  padding: 0;
+  font: 12px/26px var(--font-ui);
   color: #2b2b2b;
   cursor: default;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.25) 48%, rgba(255, 255, 255, 0) 49%),
-    linear-gradient(180deg, #fbfbfb 0%, #e4e4e4 48%, #d2d2d2 52%, #ededed 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.28),
-    0 1px 2px rgba(0, 0, 0, 0.22);
+  background: none;
+  /* Only the left and right caps are curved, so only the sides are sliced. The
+     button is kept at the asset's own 26px height so nothing stretches
+     vertically; slicing top and bottom would collapse the text box to 2px. */
+  border-style: solid;
+  border-width: 0 14px;
+  border-image: url("aqua/button.png") 0 14 fill stretch;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  vertical-align: middle;
 }
 
-.btn-aqua:active {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0) 49%),
-    linear-gradient(180deg, #cfcfcf 0%, #e2e2e2 100%);
-}
+.btn-aqua:hover { border-image-source: url("aqua/button-hover.png"); }
+.btn-aqua:active { border-image-source: url("aqua/button-pressed.png"); }
+.btn-aqua:focus-visible { outline: 2px solid #1f6feb; outline-offset: 2px; }
 
-/* The default button pulses, roughly every two seconds, as 10.0's did. */
+/* The default button pulses, roughly every two seconds, as 10.0's did. Drawn in
+   CSS rather than sliced: the theme ships no blue default-button asset. */
 .btn-aqua--default {
+  border: none;
+  border-radius: 13px;
+  height: 26px;
+  padding: 0 17px;
   color: #ffffff;
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
-  box-shadow:
-    inset 0 0 0 1px rgba(20, 60, 110, 0.75),
-    0 1px 3px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(20, 60, 110, 0.75), 0 1px 3px rgba(0, 0, 0, 0.3);
   animation: aqua-throb 2.1s ease-in-out infinite;
 }
 
@@ -290,8 +281,6 @@ html, body {
   box-shadow: inset 0 0 0 1px rgba(60, 60, 60, 0.75), 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.btn-aqua:focus-visible { outline: 2px solid #1f6feb; outline-offset: 2px; }
-
 /* ===========================================================================
    Form controls
    =========================================================================== */
@@ -312,28 +301,13 @@ select {
 
 input[type="checkbox"] {
   appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
+  width: 15px;
+  height: 15px;
+  border: none;
   cursor: default;
-  background: linear-gradient(180deg, #ffffff, #e2e2e2);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.32);
+  background: url("aqua/check-off.png") no-repeat center / 100% 100%;
 }
-input[type="checkbox"]:checked {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0) 49%),
-    linear-gradient(180deg, #8dc2f2, #2c69b8);
-  box-shadow: inset 0 0 0 1px rgba(20, 60, 110, 0.8);
-}
-input[type="checkbox"]:checked::after {
-  content: "✓";
-  display: block;
-  color: #fff;
-  font-size: 10px;
-  line-height: 14px;
-  text-align: center;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
-}
+input[type="checkbox"]:checked { background-image: url("aqua/check-on.png"); }
 input[type="checkbox"]:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
 
 /* ===========================================================================
