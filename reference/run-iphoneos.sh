@@ -15,7 +15,8 @@ FW="${IT_FIRMWARE:-$HERE/firmware}"
 MONITOR="${IT_MONITOR:-$HERE/monitor-ios.sock}"
 
 BOOTROM="${IT_BOOTROM:-$FW/bootrom_s5l8900}"
-NOR="${IT_NOR:-$FW/nor.bin}"
+IBOOT="${IT_IBOOT:-$FW/iboot_204_n45ap.bin}"
+NOR="${IT_NOR:-$FW/nor_n45ap.bin}"
 NAND="${IT_NAND:-$FW/nand}"
 
 if [[ ! -x "$QEMU" ]]; then
@@ -25,7 +26,7 @@ if [[ ! -x "$QEMU" ]]; then
 fi
 
 missing=0
-for f in "$BOOTROM" "$NOR"; do
+for f in "$BOOTROM" "$IBOOT" "$NOR"; do
   [[ -f "$f" ]] || { echo "error: missing $f" >&2; missing=1; }
 done
 [[ -d "$NAND" ]] || { echo "error: missing NAND directory $NAND" >&2; missing=1; }
@@ -43,9 +44,11 @@ fi
 rm -f "$MONITOR"
 
 exec "$QEMU" \
-  -M iPod-Touch,bootrom="$BOOTROM",nand="$NAND" \
+  -M iPod-Touch,bootrom="$BOOTROM",iboot="$IBOOT",nand="$NAND" \
+  -cpu max \
+  -m 1G \
   -pflash "$NOR" \
-  -serial mon:stdio \
   -monitor "unix:$MONITOR,server,nowait" \
+  -serial null \
   -d unimp \
   "$@"

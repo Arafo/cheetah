@@ -74,6 +74,29 @@ devos50 documents extraction here:
 The launcher checks for each file and names what is missing rather than failing
 obscurely.
 
+## Current state: boots, but SpringBoard does not draw
+
+The emulator builds, runs, and boots iPhone OS 1.1 far enough that SpringBoard
+starts and renders the status bar — "iPod", the clock, the battery — at a genuine
+320x480. Below that the screen stays black indefinitely.
+
+The log shows it spinning on repeated SDIO reads and writes, which is the WiFi
+controller, with no panic or error. So the OS is alive and something is polling
+hardware the emulator does not fully implement.
+
+That makes it **not yet useful for measurement**. The one thing on screen, the
+status bar, cannot be measured reliably either: it reads pure black, but since
+nothing drew below it there is no way to tell whether that is the bar's own
+background or the undrawn screen behind it.
+
+Worth trying next, roughly in order of effort:
+
+- Leave it running much longer. The poll may eventually time out.
+- The `ipod_touch_2g` branch, which is the repository default and the more actively
+  maintained target. It runs iPhone OS 2.x, so it is further from 1.0 in content but
+  the chrome is closer than nothing.
+- Ask upstream. devos50's issue tracker is active.
+
 ## Measuring
 
 Same tools as the desktop rig:
