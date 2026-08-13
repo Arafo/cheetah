@@ -74,7 +74,6 @@ all downstream of one wrong flag.
   matching *changed* between versions — the Finder sidebar arrived in 10.3, brushed
   metal spread, the Apple menu moved. A later release is a fine reference for a
   gradient ramp and a misleading one for layout.
-- `via=pmu` is not optional. 10.0 expects the PMU rather than CUDA and hangs without it.
 - Sound generally does not work. It does not matter here.
 - Expect single-digit frame rates. That is the point at which you stop and take a
   screenshot.
@@ -96,10 +95,12 @@ rather than a thousand identical lines. Feed those into `src/styles/tokens.css`.
 
 ### Measured so far
 
-Taken from the installer and the Setup Assistant, which are real Aqua even before
-the OS itself is up. Each one confirmed what the site already ships rather than
-correcting it, which is worth recording — a measurement that agrees is still
-evidence, and re-measuring these is now wasted effort.
+The chrome rows were taken from the installer and Setup Assistant, which are real
+Aqua before the OS is even up; the Dock rows from the running desktop.
+
+Agreements are recorded alongside corrections on purpose. A measurement that
+confirms what is already shipped is still evidence, and without writing it down
+someone re-measures it later looking for a bug that is not there.
 
 | What | Measured | Site | |
 | --- | --- | --- | --- |
@@ -109,6 +110,12 @@ evidence, and re-measuring these is now wasted effort.
 | Scrollbar track width | 15 px (x 753–767) | `::-webkit-scrollbar { width: 15px }` | ✓ exact |
 | Push button height | 21 px, borders `#838383` top / `#959595` bottom | 9-slice from the real asset | ✓ |
 | Push button ramp | rise to `#dddddd`, waist `#cbcbcb`, lower lobe to `#fdfdfd` | ditto, from the asset | ✓ |
+| Dock icon size | 52 px at the default slider position | 52 px | ✓ exact |
+| Dock tile pitch | 64 px (from the running-app triangles) | was 6 px gap → **now 12 px** | fixed |
+| Dock shelf height | 74 px, flush to the screen bottom | 74 px | ✓ exact |
+| Dock padding | 16 px above the icons, 5 px below | was 5/7 → **now 16/5** | fixed |
+| Dock shelf fill | 4 px pinstripe over a ramp that darkens then lifts at the very bottom | was a plain white wash → **now pinstriped** | fixed |
+| Dock border | 1 px `#ced6e6` | was `rgba(255,255,255,.6)` → **now `#ced6e6`** | fixed |
 
 The button ramp is worth knowing explicitly even though the asset carries it: the
 lower lobe is *brighter* than the top one, which is the thing hand-drawn Aqua
@@ -120,7 +127,6 @@ Needs the desktop, so it needs the rig past Setup Assistant.
 
 | What | Why |
 | --- | --- |
-| Dock tile size, spacing and shelf ramp | Built from photographs |
 | Finder window chrome and column widths | Approximated |
 | Menu highlight blue | Appears in every menu and list |
 | Default button pulse period | Currently 2.1 s, chosen from memory |
@@ -128,12 +134,19 @@ Needs the desktop, so it needs the rig past Setup Assistant.
 
 ## Where the rig is now
 
-10.0 is **installed and boots from the disk** — `./reference/run-cheetah.sh` with no
-arguments. First boot builds the Java shared archive, which takes several minutes.
+Installed, set up, and sitting on the desktop. `./reference/run-cheetah.sh` boots it.
 
-It then stops at **Setup Assistant**, which is as far as this can be driven from
-here: it requires creating a user account with a password, and registration screens
-asking for name and address. Those are the machine owner's to enter, not something to
-automate. Work through it in the QEMU window — the country list, then registration
-(which can be skipped), then the account — and the desktop follows. The Dock and
-Finder measurements above become available at that point.
+The display sleeps. A black `screendump` means the screen blanked, not that the VM
+died — wake it and re-capture:
+
+```bash
+printf 'sendkey shift\n' | nc -U reference/monitor.sock
+./reference/capture.sh desktop
+```
+
+### The Dock separator
+
+The real Dock has a 1 px `#d3dbe8` divider (measured at x=640) between applications
+and the documents/Trash section. The site has no Trash, so there is nothing for a
+divider to divide and none is drawn. If a Trash is ever added, the divider goes with
+it.

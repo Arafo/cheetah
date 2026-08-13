@@ -125,8 +125,12 @@ function main(): void {
   const png = decodePng(file);
   const column = flag('column');
   const row = flag('row');
-  const from = flag('from') ?? 0;
-  const to = flag('to') ?? (column !== undefined ? png.height : png.width) - 1;
+  // Clamp rather than trust --to. Asking for `--to 768` on a 768-tall shot is the
+  // natural thing to type, and walking one past the end read undefined and crashed
+  // after printing a screenful of good output — the worst moment to lose it.
+  const limit = (column !== undefined ? png.height : png.width) - 1;
+  const from = Math.max(0, flag('from') ?? 0);
+  const to = Math.min(limit, flag('to') ?? limit);
 
   console.log(`${file} — ${png.width}x${png.height}`);
 

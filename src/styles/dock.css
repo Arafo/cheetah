@@ -3,11 +3,29 @@
   z-index: 8000;
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  padding: 5px 10px 7px;
+  /* Measured off the real 10.0 Dock at the default size (reference/README.md):
+     52px icons on a 64px pitch, so a 12px gap — this was 6px, which packed the
+     tiles half as far apart as the real thing. The padding is deliberately
+     lopsided: 16px above the icons and 5px below, because the headroom is what
+     a magnified tile grows into. */
+  gap: 12px;
+  padding: 16px 8px 5px;
+  /* The shelf is pinstriped, which the plain white wash here was missing
+     entirely. 4px beat, same period as every other Aqua surface, riding a ramp
+     that darkens down the shelf and then lifts again over the last few pixels.
+     The white-overlay figures come from solving the measured shelf colours
+     against the desktop blue showing through underneath. */
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.3) 42%, rgba(255, 255, 255, 0.16) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+    repeating-linear-gradient(180deg,
+      rgba(255, 255, 255, 0.00) 0px, rgba(255, 255, 255, 0.00) 1px,
+      rgba(255, 255, 255, 0.03) 1px, rgba(255, 255, 255, 0.03) 2px,
+      rgba(255, 255, 255, 0.07) 2px, rgba(255, 255, 255, 0.07) 3px,
+      rgba(255, 255, 255, 0.03) 3px, rgba(255, 255, 255, 0.03) 4px),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.48) 0%,
+      rgba(255, 255, 255, 0.38) 68%,
+      rgba(255, 255, 255, 0.45) 100%);
+  border: 1px solid #ced6e6;
   border-bottom: none;
   border-radius: 10px 10px 0 0;
   backdrop-filter: blur(9px) saturate(1.25);
