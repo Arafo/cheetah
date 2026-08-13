@@ -49,6 +49,6 @@ exec "$QEMU" \
   -m 1G \
   -pflash "$NOR" \
   -monitor "unix:$MONITOR,server,nowait" \
-  -serial null \
+  -serial "file:$HERE/ios-console.log" \
   -d unimp \
   "$@"

@@ -74,28 +74,57 @@ devos50 documents extraction here:
 The launcher checks for each file and names what is missing rather than failing
 obscurely.
 
-## Current state: boots, but SpringBoard does not draw
+## Current state: boots, black screen — cause identified
 
-The emulator builds, runs, and boots iPhone OS 1.1 far enough that SpringBoard
-starts and renders the status bar — "iPod", the clock, the battery — at a genuine
-320x480. Below that the screen stays black indefinitely.
+iPhone OS 1.1 boots. SpringBoard starts, configures for N45AP, passes lockdown and
+draws its status bar at a genuine 320x480. Nothing else appears.
 
-The log shows it spinning on repeated SDIO reads and writes, which is the WiFi
-controller, with no panic or error. So the OS is alive and something is polling
-hardware the emulator does not fully implement.
+The cause is not a timeout or a missing file. From the guest console:
 
-That makes it **not yet useful for measurement**. The one thing on screen, the
-status bar, cannot be measured reliably either: it reads pure black, but since
-nothing drew below it there is no way to tell whether that is the bar's own
-background or the undrawn screen behind it.
+```
+SpringBoard: Standard Out/Error: MBX is non-VGP, framework compiled for VGP
+SpringBoard: Standard Out/Error: LayerKit: OpenGLES can't init: 0x3003.
+```
 
-Worth trying next, roughly in order of effort:
+LayerKit tries to initialise OpenGL ES on the MBX — the PowerVR GPU in the 1G —
+which the emulator does not implement, and compositing fails with EGL_BAD_ALLOC.
+The status bar survives because it is drawn straight to the framebuffer; everything
+else on the home screen goes through LayerKit.
 
-- Leave it running much longer. The poll may eventually time out.
-- The `ipod_touch_2g` branch, which is the repository default and the more actively
-  maintained target. It runs iPhone OS 2.x, so it is further from 1.0 in content but
-  the chrome is closer than nothing.
-- Ask upstream. devos50's issue tracker is active.
+This is upstream issue #29, word for word. devos50's answer there: SpringBoard must
+be started with `LK_ENABLE_MBX2D=0` so LayerKit renders in software.
+
+**Capture the guest console.** The launcher writes it to `reference/ios-console.log`.
+Without it this looks like an unexplained hang; with it the cause is one grep away.
+devos50's documented command uses `-serial mon:stdio` for the same reason.
+
+### Applying the fix is not straightforward
+
+`LK_ENABLE_MBX2D` is an environment variable inside the guest, so it has to go into
+SpringBoard's launchd plist in the NAND — and the NAND is a page-level dump, eight
+banks of ~16,600 2112-byte `.page` files, not a mountable volume.
+
+The strings are stored in the clear, so the relevant pages are findable:
+
+```bash
+grep -rl "LK_ENABLE_MBX2D" reference/firmware/nand
+```
+
+That turns up the SpringBoard launchd plist in `bank1` and `bank5`, and LayerKit's
+own string table in `bank7`. Curiously `bank1` already reads `LK_ENABLE_MBX2DQ0` —
+in binary-plist encoding `0x51` introduces a one-character string, so that copy
+already carries the value `"0"`. NAND retains multiple versions of a page, so the
+live filesystem is evidently reading a different one.
+
+Editing in place would need to preserve page length exactly, and may run into ECC or
+checksums in the 64-byte spare area of each 2112-byte page. Worth asking upstream
+before attempting it.
+
+### Also seen, and harmless
+
+- `Apple80211GetIfListCopy failed` — WiFi polling against an unimplemented SDIO
+  controller. Noisy, not fatal.
+- `pmu go hib` at the end — the device putting itself to sleep, upstream issue #19.
 
 ## Measuring
 
