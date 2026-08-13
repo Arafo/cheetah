@@ -34,6 +34,14 @@ COMMON=(
   -monitor "unix:$MONITOR,server,nowait"
 )
 
+# Pointer. The mac99 default is an ADB mouse, which is *relative*: QEMU has to grab
+# the pointer and the guest cursor drifts out of sync with the host one. A USB
+# tablet reports absolute coordinates instead, so the two stay locked together and
+# no grabbing is needed. Set CHEETAH_MOUSE=adb to fall back if 10.0 refuses it.
+if [[ "${CHEETAH_MOUSE:-tablet}" == "tablet" ]]; then
+  COMMON+=(-device usb-tablet)
+fi
+
 MODE=("${1:---boot}")
 if [[ "${1:-}" == "--headless" || "${2:-}" == "--headless" ]]; then
   COMMON+=(-display none -vnc :1)
