@@ -21,9 +21,16 @@ if ! command -v "$QEMU" >/dev/null 2>&1; then
 fi
 
 # mac99 emulates a Power Macintosh G4, the machine 10.0 actually ran on.
-# via=pmu matters: 10.0 expects the PMU rather than CUDA and will hang without it.
+#
+# NOT via=pmu. That flag is the reason the pointer does not work under 10.0 — the
+# emaculation moderators are explicit that "mac99,via=pmu will not allow the mouse to
+# work with OSX 10.0". Plain mac99 uses CUDA, whose ADB mouse 10.0 drives correctly.
+# via=pmu is advice for later releases, and applying it here cost several rounds of
+# chasing symptoms with USB tablets and input routing.
+#
+# CHEETAH_VIA=pmu restores it if a later release ever needs it.
 COMMON=(
-  -M mac99,via=pmu
+  -M "mac99${CHEETAH_VIA:+,via=$CHEETAH_VIA}"
   -cpu g4
   -m 1024
   -g 1024x768x32
@@ -36,18 +43,12 @@ COMMON=(
 
 # Pointer.
 #
-# mac99 always creates its own relative USB mouse, and QEMU routes to that by
-# default — a relative pointer needs grabbing and drifts out of sync with the host
-# cursor. Adding a tablet is necessary but not sufficient: `info mice` showed the
-# tablet attached while the '*' stayed on the relative mouse.
+# With plain mac99 the guest drives the ADB mouse and nothing extra is needed. A USB
+# tablet is deliberately NOT attached by default: 10.0 predates absolute USB HID, so
+# it cannot drive one, and having two pointing devices only confuses QEMU's routing.
 #
-# `usb=off` is not a way out; it removes the whole USB bus, so the tablet then has
-# nothing to attach to ("No 'usb-bus' bus found"). The fix is to attach the tablet
-# and then explicitly switch QEMU's routing to it, which select-tablet.sh does once
-# the monitor is up.
-#
-# Set CHEETAH_MOUSE=relative to keep the stock behaviour.
-if [[ "${CHEETAH_MOUSE:-tablet}" == "tablet" ]]; then
+# CHEETAH_MOUSE=tablet adds one anyway, for experimenting with later releases.
+if [[ "${CHEETAH_MOUSE:-adb}" == "tablet" ]]; then
   COMMON+=(-device usb-tablet)
 fi
 
