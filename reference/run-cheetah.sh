@@ -66,14 +66,26 @@ if [[ "${1:-}" == "--install" ]]; then
     exit 1
   fi
   if [[ ! -f "$DISK" ]]; then
-    echo "Creating a blank 6 GB disk at $DISK"
-    qemu-img create -f qcow2 "$DISK" 6G >/dev/null
+    # Not a bare qemu-img create. A raw, unpartitioned image has no volume on it,
+    # and 10.0's Select Destination lists volumes — so a blank disk shows up as no
+    # destination at all. Give it an Apple Partition Map and an HFS+ volume first;
+    # the installer can then see it and reformat it itself if it wants to.
+    echo "Creating a 6 GB disk with an Apple Partition Map at $DISK"
+    tmp="$(mktemp -d)"
+    hdiutil create -size 6g -fs "HFS+" -layout SPUD -volname "Macintosh HD" \
+      "$tmp/blank" >/dev/null
+    hdiutil convert "$tmp/blank.dmg" -format UDTO -o "$tmp/blank" >/dev/null
+    qemu-img convert -f raw -O qcow2 "$tmp/blank.cdr" "$DISK"
+    rm -rf "$tmp"
   fi
   # OpenBIOS needs telling which blessed partition to boot; an Apple install CD
   # will not boot from a bare `-boot d`.
+  # Separate IDE channels. With index=, QEMU puts the disk and the CD on the same
+  # channel as master and slave, and the installer then does not offer the disk as a
+  # destination at all. Explicit bus/unit gives the disk ide0 and the CD ide1.
   exec "$QEMU" "${COMMON[@]}" \
-    -drive file="$DISK",format=qcow2,media=disk,index=0 \
-    -drive file="$CD",format=raw,media=cdrom,index=1 \
+    -drive file="$DISK",format=qcow2,if=ide,bus=0,unit=0,media=disk \
+    -drive file="$CD",format=raw,if=ide,bus=1,unit=0,media=cdrom \
     -boot d \
     -prom-env 'auto-boot?=true' \
     -prom-env 'boot-device=cd:,\\:tbxi' \
@@ -87,7 +99,7 @@ if [[ ! -f "$DISK" ]]; then
 fi
 
 exec "$QEMU" "${COMMON[@]}" \
-  -drive file="$DISK",format=qcow2,media=disk \
+  -drive file="$DISK",format=qcow2,if=ide,bus=0,unit=0,media=disk \
   -boot c \
   -prom-env 'auto-boot?=true' \
   -prom-env 'boot-device=hd:,\\:tbxi'
