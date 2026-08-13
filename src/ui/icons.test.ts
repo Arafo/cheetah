@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { coreApps } from '../apps/manifests';
 import {
-  icons, drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
+  iosIcons, icons, drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
   drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnMinesweeper,
   drawnChess,
 } from './icons';
@@ -90,6 +91,51 @@ describe('icons', () => {
   it('percent-encodes drawn payloads so they survive inside an attribute', () => {
     for (const [, uri] of drawn) {
       expect(uri).not.toContain('"');
+    }
+  });
+});
+
+describe('iosIcons', () => {
+  const iosDrawn = Object.entries(iosIcons).filter(([, u]) => u.startsWith('data:'));
+
+  it('covers every app the Springboard can show', () => {
+    // A missing plate is not fatal — the shell falls back to the desktop icon —
+    // but an Aqua icon among the plates is exactly the thing this set exists to
+    // stop, so it should fail here rather than be noticed in a screenshot.
+    for (const m of coreApps.filter((a) => a.shells.includes('iphoneos'))) {
+      expect(iosIcons[m.id], `${m.id} has no Springboard icon`).toBeTruthy();
+      expect(m.iconIOS).toBe(iosIcons[m.id]);
+    }
+  });
+
+  it('gives each app a distinct plate', () => {
+    const v = Object.values(iosIcons);
+    expect(new Set(v).size).toBe(v.length);
+  });
+
+  it('resolves carved assets to a path under icons/ipod/', () => {
+    for (const [id, uri] of Object.entries(iosIcons)) {
+      if (uri.startsWith('data:')) continue;
+      expect(uri, id).toMatch(/^icons\/ipod\/[a-z0-9-]+\.png$/);
+    }
+  });
+
+  it('draws only well-formed colours and valid XML', () => {
+    for (const [id, uri] of iosDrawn) {
+      const src = source(uri);
+      for (const m of src.matchAll(/(?:fill|stroke|stop-color)="(#[^"]*)"/g)) {
+        expect(m[1], `${id} has a malformed colour ${m[1]}`).toMatch(
+          /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i,
+        );
+      }
+      const doc = new DOMParser().parseFromString(src, 'image/svg+xml');
+      expect(doc.querySelector('parsererror'), `${id} is not valid SVG`).toBeNull();
+    }
+  });
+
+  it('draws plates on the 57px grid, not the 128px desktop one', () => {
+    for (const [id, uri] of iosDrawn) {
+      expect(source(uri), id).toContain('viewBox="0 0 57 57"');
     }
   });
 });

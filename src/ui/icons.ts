@@ -211,6 +211,94 @@ export const icons = {
 
 export type IconId = keyof typeof icons;
 
+/* ------------------------------------------------------------- iPhone OS set
+
+   Springboard artwork is not Aqua artwork. A 10.0 icon is a free-floating object
+   with a drop shadow; a 1.0 icon is a glyph on a rounded plate with one specular
+   sweep across the top. Showing the desktop icons on the Springboard was the
+   single most obviously wrong thing about the mobile shell.
+
+   Five of these are the real thing, carved out of the iPod Touch NAND — see
+   public/icons/ipod/NOTICE.md. The rest are drawn, because iPhone OS 1.1 has no
+   counterpart to a CV or to Minesweeper and borrowing an unrelated app's icon
+   would be worse than drawing an honest one. */
+
+const IOS_ASSET = {
+  safari: 'icons/ipod/safari.png',
+  contact: 'icons/ipod/contact.png',
+  itunes: 'icons/ipod/itunes.png',
+  sysprefs: 'icons/ipod/sysprefs.png',
+  preview: 'icons/ipod/preview.png',
+} as const;
+
+/** A 1.0 plate: flat rounded rect, saturated ramp, gloss over the top third. */
+function iosIcon(top: string, bottom: string, glyph: string): string {
+  const doc =
+    `<svg xmlns="${NS}" viewBox="0 0 57 57">` +
+    `<defs>` +
+    `<linearGradient id="p" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/>` +
+    `</linearGradient>` +
+    `<linearGradient id="s" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="#fff" stop-opacity=".55"/>` +
+    `<stop offset="1" stop-color="#fff" stop-opacity=".06"/>` +
+    `</linearGradient>` +
+    `</defs>` +
+    `<rect width="57" height="57" rx="10" fill="url(#p)"/>` +
+    glyph +
+    // The sweep: full width at the top, curving away by the halfway line.
+    `<path d="M0 0h57v18c-9.5 8-19 12-28.5 12S9.5 26 0 18z" fill="url(#s)"/>` +
+    `<rect x=".5" y=".5" width="56" height="56" rx="9.5" fill="none" stroke="#000" stroke-opacity=".22"/>` +
+    `</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(doc)}`;
+}
+
+export const iosAbout = iosIcon('#8fb4d8', '#2f5f93',
+  `<circle cx="28.5" cy="22" r="8" fill="#fff"/>` +
+  `<path d="M13 47c0-9 7-14 15.5-14S44 38 44 47z" fill="#fff"/>`);
+
+export const iosResume = iosIcon('#f6dd8e', '#d9a636',
+  `<rect x="14" y="10" width="29" height="37" rx="2" fill="#fffdf4"/>` +
+  `<g stroke="#8a6a1e" stroke-width="2" stroke-linecap="round">` +
+  `<path d="M19 19h19"/><path d="M19 26h19"/><path d="M19 33h19"/><path d="M19 40h11"/></g>`);
+
+export const iosProjects = iosIcon('#7fb9ea', '#28629f',
+  `<path d="M11 18a3 3 0 0 1 3-3h9l4 5h16a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" fill="#fff"/>` +
+  `<path d="M11 26h35v15a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" fill="#dce9f5"/>`);
+
+// A pawn rather than a knight: at 57 px a knight's head turns to mush, and the
+// silhouette has to carry the whole icon.
+export const iosChess = iosIcon('#a8cf92', '#3d7a37',
+  `<circle cx="28.5" cy="16" r="6.5" fill="#fff"/>` +
+  `<path d="M22 23h13l-2.5 4c2.5 3 4 7 4.5 12h-17c.5-5 2-9 4.5-12z" fill="#fff"/>` +
+  `<rect x="15" y="41" width="27" height="5" rx="2.5" fill="#fff"/>`);
+
+export const iosMinesweeper = iosIcon('#c2c9d0', '#5f6a74',
+  `<circle cx="27" cy="33" r="12" fill="#1b1f23"/>` +
+  `<g stroke="#1b1f23" stroke-width="3.5" stroke-linecap="round">` +
+  `<path d="M27 15v5"/><path d="M12 33h-4"/><path d="M46 33h-4"/>` +
+  `<path d="M17 23l-3-3"/><path d="M37 23l3-3"/></g>` +
+  `<path d="M27 18c4-5 9-4 11-1" fill="none" stroke="#d94f45" stroke-width="3" stroke-linecap="round"/>` +
+  `<circle cx="22" cy="28" r="3" fill="#59636c"/>`);
+
+/**
+ * What the Springboard shows. Anything absent here falls back to the desktop
+ * icon, so a new app is never iconless — it just looks out of place until it
+ * gets a plate.
+ */
+export const iosIcons: Record<string, string> = {
+  safari: IOS_ASSET.safari,
+  contact: IOS_ASSET.contact,
+  itunes: IOS_ASSET.itunes,
+  sysprefs: IOS_ASSET.sysprefs,
+  preview: IOS_ASSET.preview,
+  about: iosAbout,
+  resume: iosResume,
+  projects: iosProjects,
+  chess: iosChess,
+  minesweeper: iosMinesweeper,
+};
+
 /** Document icons used by Finder for non-application leaves. */
 export const documentIcons = {
   pdf: ASSET.pdf,

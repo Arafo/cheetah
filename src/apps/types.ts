@@ -22,6 +22,12 @@ export interface AppManifest {
   id: string;
   name: string;
   icon: string;
+  /**
+   * Springboard artwork, when the app has any. Apps still know nothing about
+   * which shell mounted them — they declare both renditions and each shell takes
+   * the one it wants, the same way a bundle carries several icon sizes.
+   */
+  iconIOS?: string;
   defaultSize: Size;
   minSize: Size;
   resizable: boolean;

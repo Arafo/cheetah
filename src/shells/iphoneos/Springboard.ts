@@ -15,7 +15,8 @@ function appButton(manifest: AppManifest, onOpen: (id: string) => void): HTMLBut
   });
   btn.dataset.appId = manifest.id;
   btn.append(
-    h('img', { attrs: { src: manifest.icon, alt: '' } }),
+    // Falls back to the desktop icon so a new app is never iconless.
+    h('img', { attrs: { src: manifest.iconIOS ?? manifest.icon, alt: '' } }),
     h('span', { text: manifest.name }),
   );
   btn.addEventListener('click', () => onOpen(manifest.id));
