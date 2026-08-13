@@ -19,3 +19,8 @@ reference/*.iso
 reference/*.img
 reference/*.dmg
 reference/shots/
+
+# External emulator checkout, built locally
+reference/qemu-ios/
+reference/firmware/
+reference/monitor-ios.sock
