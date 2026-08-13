@@ -45,6 +45,21 @@ CHEETAH_CD=/path/to/cheetah.iso ./reference/run-cheetah.sh --install
 
 Both `cheetah.qcow2` and any ISO in this directory are gitignored.
 
+## The pointer
+
+If the guest cursor drifts away from yours, QEMU is routing input to `mac99`'s own
+*relative* mouse rather than the absolute tablet. Fix it without restarting:
+
+```bash
+./reference/select-tablet.sh
+```
+
+Attaching `-device usb-tablet` alone is not enough — the machine always creates a
+relative USB mouse as well, and QEMU keeps routing to that one. `info mice` over the
+monitor marks the active device with a `*`; the script moves it to the tablet. There
+is no way to suppress the default mouse: `usb=off` removes the entire USB bus, so
+the tablet then has nothing to attach to.
+
 ## Known rough edges
 
 - **10.0 is the fussiest release to virtualise.** 10.2–10.4 boot far more reliably on

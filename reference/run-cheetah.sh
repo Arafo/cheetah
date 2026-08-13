@@ -34,10 +34,19 @@ COMMON=(
   -monitor "unix:$MONITOR,server,nowait"
 )
 
-# Pointer. The mac99 default is an ADB mouse, which is *relative*: QEMU has to grab
-# the pointer and the guest cursor drifts out of sync with the host one. A USB
-# tablet reports absolute coordinates instead, so the two stay locked together and
-# no grabbing is needed. Set CHEETAH_MOUSE=adb to fall back if 10.0 refuses it.
+# Pointer.
+#
+# mac99 always creates its own relative USB mouse, and QEMU routes to that by
+# default — a relative pointer needs grabbing and drifts out of sync with the host
+# cursor. Adding a tablet is necessary but not sufficient: `info mice` showed the
+# tablet attached while the '*' stayed on the relative mouse.
+#
+# `usb=off` is not a way out; it removes the whole USB bus, so the tablet then has
+# nothing to attach to ("No 'usb-bus' bus found"). The fix is to attach the tablet
+# and then explicitly switch QEMU's routing to it, which select-tablet.sh does once
+# the monitor is up.
+#
+# Set CHEETAH_MOUSE=relative to keep the stock behaviour.
 if [[ "${CHEETAH_MOUSE:-tablet}" == "tablet" ]]; then
   COMMON+=(-device usb-tablet)
 fi
