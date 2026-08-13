@@ -8,6 +8,7 @@
  * which defeats the point of looking at the real thing.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { inflateSync, deflateSync } from 'node:zlib';
 
 interface Image {
@@ -172,4 +173,7 @@ function main(): void {
   console.log(`${output} — ${out.width}x${out.height} (${w}x${h} at ${scale}x)`);
 }
 
-main();
+// Only run as a CLI; the decoder is importable by the measurement scripts.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}

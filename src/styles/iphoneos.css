@@ -21,8 +21,16 @@
   font-size: 11px;
   font-weight: 500;
   color: #fff;
-  background: linear-gradient(180deg, #5c5c5c, #2b2b2b);
+  /* Measured on a real device: on the Springboard the status bar is black, not the
+     grey gradient. That gradient belongs *inside* apps. Drawing it on the home
+     screen was wrong. */
+  background: #000000;
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+/* Inside an app the grey bar is correct. */
+.ios-appview .ios-status,
+.ios-status--app {
+  background: linear-gradient(180deg, #5c5c5c, #2b2b2b);
 }
 .ios-status__carrier { display: flex; align-items: center; gap: 4px; }
 .ios-status__clock { position: absolute; left: 50%; transform: translateX(-50%); }
@@ -40,8 +48,11 @@
 
 .ios-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px 8px;
+  grid-template-columns: repeat(4, 57px);
+  justify-content: center;
+  /* Measured: icons are 57px on a 76px horizontal pitch, so a 19px gap. */
+  column-gap: 19px;
+  row-gap: 17px;
   align-content: start;
   flex: 1;
 }
@@ -64,7 +75,8 @@
 .ios-app img {
   width: 57px;
   height: 57px;
-  border-radius: 13px;
+  /* Measured from the corner falloff on a real icon: ~10px, not 13. */
+  border-radius: 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
   display: block;
 }
@@ -78,8 +90,12 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   padding: 10px 12px 14px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.07));
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  /* Measured down the shelf: a dark ramp from about #1e1e1e to #484848, with a fine
+     alternating scanline. Previously a white wash, which was far too light. */
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #1e1e1e 0%, #303030 40%, #484848 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .ios-appview {
