@@ -14,6 +14,9 @@ DISK="${CHEETAH_DISK:-$HERE/cheetah.qcow2}"
 CD="${CHEETAH_CD:-$HERE/cheetah-install.iso}"
 QEMU="${QEMU:-qemu-system-ppc}"
 MONITOR="${CHEETAH_MONITOR:-$HERE/monitor.sock}"
+# 1024x768 is cramped for measuring a Finder window next to a Dock. Any mode the
+# guest's display driver accepts works; 10.0 on mac99 is happy at 1280x1024.
+RES="${CHEETAH_RES:-1280x1024}"
 
 if ! command -v "$QEMU" >/dev/null 2>&1; then
   echo "error: $QEMU not found. Install it with: brew install qemu" >&2
@@ -33,7 +36,7 @@ COMMON=(
   -M "mac99${CHEETAH_VIA:+,via=$CHEETAH_VIA}"
   -cpu g4
   -m 1024
-  -g 1024x768x32
+  -g "${RES}x32"
   -rtc base=localtime
   -name "Mac OS X 10.0 (reference)"
   # A monitor socket makes screenshots scriptable: `screendump` over this beats

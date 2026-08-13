@@ -146,3 +146,57 @@ export function poof(x: number, y: number): void {
     { duration: 420, easing: 'ease-out' },
   ).finished.catch(() => undefined).then(done);
 }
+
+/* ------------------------------------------------------------- launch bounce */
+
+/** One hop, in ms. */
+export const BOUNCE_PERIOD = 620;
+/** How far the icon leaves the shelf, in px. */
+export const BOUNCE_HEIGHT = 44;
+
+/**
+ * The hop a Dock icon makes while its application starts.
+ *
+ * The shape matters more than the numbers: it is ballistic, not sinusoidal. An icon
+ * leaves the shelf fast, hangs at the top, and drops back — `4h·t(1-t)`, a parabola,
+ * whose velocity is zero exactly at the apex. Easing a sine (or worse, ease-in-out)
+ * between two keyframes gives a floaty, weightless bounce that reads as wrong even
+ * to someone who could not say why.
+ *
+ * Runs until stopped, because the real one runs until the app is up.
+ */
+export function bounceFrames(height = BOUNCE_HEIGHT, steps = 24): Keyframe[] {
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    return { transform: `translateY(${-(4 * height * t * (1 - t)).toFixed(2)}px)` };
+  });
+}
+
+/**
+ * Bounces `el` indefinitely. The caller stops it — `stopBounce` waits for the
+ * current hop to land first, so the icon never freezes in mid-air.
+ *
+ * `el` should be the icon *inside* the tile, not the tile: the tile's own transform
+ * carries Dock magnification, and animating it here would fight that.
+ */
+export function startBounce(el: HTMLElement): Animation | null {
+  if (!canAnimate(el)) return null;
+  return el.animate(bounceFrames(), {
+    duration: BOUNCE_PERIOD,
+    iterations: Infinity,
+    easing: 'linear',
+  });
+}
+
+/** Lets the hop in progress finish, then stops. Resolves once the icon has landed. */
+export function stopBounce(animation: Animation | null): Promise<void> {
+  if (!animation) return Promise.resolve();
+  const elapsed = Number(animation.currentTime ?? 0);
+  const remaining = BOUNCE_PERIOD - (elapsed % BOUNCE_PERIOD);
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      animation.cancel();
+      resolve();
+    }, remaining);
+  });
+}

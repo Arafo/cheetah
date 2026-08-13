@@ -131,6 +131,18 @@ Needs the desktop, so it needs the rig past Setup Assistant.
 | Menu highlight blue | Appears in every menu and list |
 | Default button pulse period | Currently 2.1 s, chosen from memory |
 | Genie duration and easing | Currently 340 ms, an approximation |
+| **Dock magnification curve** | Boost and falloff are still from judgement, not measurement |
+| **Launch bounce height and period** | Currently 44 px every 620 ms, from judgement |
+
+The two Dock rows need something done *inside* the guest first, because
+magnification is switched off there: System Preferences → Dock, tick
+**Magnification**, push the slider to **Max**. With it off, a hovered tile is
+byte-for-byte identical to an unhovered one — which is how we established it was off
+rather than that the capture was stale.
+
+Then hover a middle tile and capture. Icon widths across the row give the falloff
+directly: the hovered tile gives the maximum boost, and its neighbours give the shape
+of the curve.
 
 ## Where the rig is now
 
@@ -143,6 +155,26 @@ died — wake it and re-capture:
 printf 'sendkey shift\n' | nc -U reference/monitor.sock
 ./reference/capture.sh desktop
 ```
+
+### Two things that bite when driving it
+
+**The pointer cannot be placed accurately.** The ADB mouse is *relative* and the guest
+applies pointer acceleration, so `mouse_move 368 730` does not land at (368, 730) —
+one large jump overshot by better than 2x. Sending the same distance as 1px steps
+does not fix it either. Hovering a *particular* tile from the monitor socket is
+therefore unreliable; the hovered tile's name label is the only feedback that says
+where the pointer actually ended up.
+
+**It sleeps, and nothing here wakes it.** Once the guest sleeps, `sendkey` and
+`mouse_move` over the monitor socket do not bring it back — every capture is pure
+black while `info status` still says running. Wake is a PMU job, and the rig runs
+CUDA deliberately (see the pointer section), so this is the price of a working mouse.
+The only way back is `quit` and reboot. Capture what you need in one sitting.
+
+**`-g` does not set the resolution the OS uses.** It sizes the OpenBIOS framebuffer;
+Mac OS X then switches to its own stored mode. `CHEETAH_RES=1280x1024` shows a
+1280x1024 boot screen and a 1024x768 desktop. Changing it for real means System
+Preferences → Displays inside the guest.
 
 ### The Dock separator
 

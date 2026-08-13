@@ -3,6 +3,7 @@ import type { AppManifest, ShellId } from '../apps/types';
 import type { WindowManager } from './WindowManager';
 import type { PrefsStore } from './prefs';
 import { tileScale, tileLift } from './magnify';
+import { startBounce, stopBounce } from './effects';
 
 export interface DockOptions {
   registry: Registry;
@@ -34,11 +35,34 @@ export function createDock(opts: DockOptions): Dock {
     img.alt = '';
     tile.append(img);
 
-    tile.addEventListener('click', () => opts.onOpen(manifest.id));
+    tile.addEventListener('click', () => {
+      // Only a launch bounces. Clicking a running app just brings it forward, and
+      // the real Dock stays still for that.
+      if (!opts.wm.stack.some((w) => w.appId === manifest.id)) beginBounce(manifest.id, img);
+      opts.onOpen(manifest.id);
+    });
     tile.addEventListener('contextmenu', (e) => opts.onContextMenu?.(e, manifest));
     el.append(tile);
     return tile;
   });
+
+  /**
+   * A tile hops while its app starts. Keyed by app id so a second click cannot
+   * stack two animations on one icon.
+   */
+  const bounces = new Map<string, Animation | null>();
+
+  const beginBounce = (appId: string, img: HTMLElement) => {
+    if (bounces.has(appId)) return;
+    bounces.set(appId, startBounce(img));
+  };
+
+  const endBounce = (appId: string) => {
+    if (!bounces.has(appId)) return;
+    const animation = bounces.get(appId)!;
+    bounces.delete(appId);
+    void stopBounce(animation);
+  };
 
   /**
    * Aqua magnifies neighbours too, in a falloff curve, so the row bulges like a
@@ -69,7 +93,10 @@ export function createDock(opts: DockOptions): Dock {
   const syncRunning = () => {
     const running = new Set(opts.wm.stack.map((w) => w.appId));
     for (const tile of tiles) {
-      tile.dataset.running = String(running.has(tile.dataset.appId!));
+      const id = tile.dataset.appId!;
+      tile.dataset.running = String(running.has(id));
+      // The window exists, so the launch is over — but let the hop land first.
+      if (running.has(id)) endBounce(id);
     }
   };
 
@@ -94,6 +121,8 @@ export function createDock(opts: DockOptions): Dock {
     destroy() {
       offWm();
       offPrefs();
+      for (const animation of bounces.values()) animation?.cancel();
+      bounces.clear();
       resetMagnification();
     },
   };
