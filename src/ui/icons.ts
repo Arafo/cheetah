@@ -1,10 +1,12 @@
 /**
  * Application icons.
  *
- * Most are bitmaps recovered from Mac OS X 10.0 sources at the repository owner's
- * direction — see `public/icons/NOTICE.md` for provenance, licensing and how to
- * remove them. Every one of those keeps a hand-drawn `drawn*` counterpart below, so
- * the bitmaps can be dropped at any time without leaving a hole.
+ * Most are bitmaps. The majority now come straight out of the repository owner's own
+ * Mac OS X 10.0 install media, so they are Apple's shipping artwork rather than a
+ * recreation of it; a few still come from third-party sources where the media could
+ * not supply a usable file. See `public/icons/NOTICE.md` for provenance, licensing
+ * and how to remove them. Every bitmap keeps a hand-drawn `drawn*` counterpart below,
+ * so they can be dropped at any time without leaving a hole.
  *
  * The drawn icons follow the rule that makes Aqua icons read as Aqua: an icon is an
  * *object*, not a glyph on a rounded rect. They share a treatment — saturated
@@ -58,6 +60,7 @@ const ASSET = {
   safari: 'icons/safari.png',
   home: 'icons/home.png',
   minesweeper: 'icons/minesweeper.png',
+  chess: 'icons/chess.png',
 } as const;
 
 /* ------------------------------------------------------------------ drawn set */
@@ -161,6 +164,15 @@ export const drawnMinesweeper = svg(
     `<rect x="14" y="22" width="100" height="30" rx="9" fill="url(#gloss)"/>`,
 );
 
+export const drawnChess = svg(
+  `<defs>${ramp('bd', '#f0e2c6', '#b9925f')}</defs>` +
+    `<rect x="16" y="24" width="96" height="80" rx="8" fill="url(#bd)" stroke="#7d6238" stroke-width="2"/>` +
+    `<g fill="#3a2a17">` +
+    `<path d="M56 40c-12 6-20 18-20 32h12c0-8 4-14 10-18l-4 10 10-4-2 10h22V62c0-12-8-20-18-22z"/>` +
+    `<rect x="38" y="76" width="46" height="8" rx="3"/><rect x="32" y="86" width="58" height="9" rx="4"/></g>` +
+    `<rect x="16" y="24" width="96" height="30" rx="8" fill="url(#gloss)"/>`,
+);
+
 /* ------------------------------------------------------------- resolved icons */
 
 export const icons = {
@@ -174,8 +186,9 @@ export const icons = {
   contact: ASSET.contact,
   safari: ASSET.safari,
   minesweeper: ASSET.minesweeper,
+  chess: ASSET.chess,
 
-  /* No bitmap available for these three; the drawn versions are the shipping art. */
+  /* No bitmap available for these two; the drawn versions are the shipping art. */
   about: svg(
     `<defs>${ramp('ab', '#a8c8ea', '#3f6fa8')}</defs>` +
       `<rect x="18" y="26" width="92" height="76" rx="9" fill="url(#ab)" stroke="#2b527d" stroke-width="2"/>` +
@@ -184,15 +197,6 @@ export const icons = {
       `<g fill="#fff" opacity=".92"><rect x="74" y="50" width="26" height="5" rx="2.5"/>` +
       `<rect x="74" y="62" width="26" height="5" rx="2.5"/><rect x="74" y="74" width="18" height="5" rx="2.5"/></g>` +
       `<path d="M18 35a9 9 0 0 1 9-9h74a9 9 0 0 1 9 9v22H18z" fill="url(#gloss)"/>`,
-  ),
-
-  chess: svg(
-    `<defs>${ramp('bd', '#f0e2c6', '#b9925f')}</defs>` +
-      `<rect x="16" y="24" width="96" height="80" rx="8" fill="url(#bd)" stroke="#7d6238" stroke-width="2"/>` +
-      `<g fill="#3a2a17">` +
-      `<path d="M56 40c-12 6-20 18-20 32h12c0-8 4-14 10-18l-4 10 10-4-2 10h22V62c0-12-8-20-18-22z"/>` +
-      `<rect x="38" y="76" width="46" height="8" rx="3"/><rect x="32" y="86" width="58" height="9" rx="4"/></g>` +
-      `<rect x="16" y="24" width="96" height="30" rx="8" fill="url(#gloss)"/>`,
   ),
 
   doom: svg(

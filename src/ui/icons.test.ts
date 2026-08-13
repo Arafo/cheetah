@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   icons, drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
   drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnMinesweeper,
+  drawnChess,
 } from './icons';
 
 /** Icons are either an inline drawn SVG or a path to an Apple asset (see NOTICE.md). */
@@ -33,20 +34,34 @@ describe('icons', () => {
 
   it('keeps a drawn fallback for every bitmap asset', () => {
     // So the artwork can be dropped without leaving a hole. See NOTICE.md.
-    expect(assets.map(([id]) => id).sort()).toEqual([
-      'contact', 'finder', 'itunes', 'minesweeper', 'preview',
-      'projects', 'resume', 'safari', 'sysprefs', 'terminal',
-    ]);
-    for (const fallback of [
-      drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
-      drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnMinesweeper,
-    ]) {
-      expect(fallback.startsWith('data:image/svg+xml,')).toBe(true);
+    // Keyed by icon id rather than listed loosely, so adding a bitmap without a
+    // counterpart fails here instead of silently leaving a hole to find later.
+    const fallbacks: Record<string, string> = {
+      finder: drawnFinder,
+      sysprefs: drawnSysprefs,
+      itunes: drawnItunes,
+      projects: drawnFolder,
+      resume: drawnResume,
+      contact: drawnContact,
+      preview: drawnPreview,
+      safari: drawnSafari,
+      terminal: drawnTerminal,
+      minesweeper: drawnMinesweeper,
+      chess: drawnChess,
+    };
+
+    for (const [id] of assets) {
+      const fallback = fallbacks[id];
+      expect(fallback, `${id} ships a bitmap with no drawn counterpart`).toBeDefined();
+      expect(fallback!.startsWith('data:image/svg+xml,')).toBe(true);
     }
+    // And nothing listed here has quietly stopped being a bitmap.
+    expect(Object.keys(fallbacks).sort()).toEqual(assets.map(([id]) => id).sort());
   });
 
   it('inlines every drawn icon so nothing extra is fetched', () => {
-    expect(drawn.length).toBeGreaterThan(2);
+    // These two have no counterpart on the install media, so the drawn art ships.
+    expect(drawn.map(([id]) => id).sort()).toEqual(['about', 'doom']);
     for (const [, uri] of drawn) {
       expect(uri.startsWith('data:image/svg+xml,')).toBe(true);
     }

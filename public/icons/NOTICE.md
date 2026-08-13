@@ -1,36 +1,65 @@
 # Third-party icon assets
 
-The PNG files in this directory are **not original work**. They were retrieved at the
-repository owner's direction from two sources.
+The PNG files in this directory are **not original work**. They come from three
+sources, retrieved at the repository owner's direction.
 
-## Source 1 — Gettysburg icon archive
+## Source 1 — the Mac OS X 10.0 install media (preferred)
+
+Extracted from the repository owner's own copy of `Mac OS X Install CD.dmg`. These are
+Apple's shipping 10.0 icons, taken from the OS itself rather than from a recreation or
+a third-party archive, so they are correct by construction.
+
+| File | Original `.icns` |
+| --- | --- |
+| `finder.png` | `System/Library/CoreServices/Finder.app/…/Finder.icns` |
+| `sysprefs.png` | `Applications/System Preferences.app/…/SystemPrefApp.icns` |
+| `preview.png` | `Applications/Preview.app/…/Preview.icns` |
+| `contact.png` | `Applications/Mail.app/…/Mail.icns` — the 10.0 postage stamp |
+| `chess.png` | `Applications/Chess.app/…/Chess.icns` |
+| `terminal.png` | `Applications/Utilities/Terminal.app/…/Terminal.icns` |
+| `document.png` | `…/GenericDocumentIcon.icns` |
+| `pdf.png` | `…/PDF.icns` |
+| `safari.png` | `…/GenericInternetLocation.icns` — the network globe |
+
+Safari did not exist in 10.0 (the browser was Internet Explorer 5), so its Dock tile is
+a stand-in either way; the globe at least comes from the same OS.
+
+How they were extracted, if it needs repeating: mount the ISO read-only, then
+
+```bash
+lsbom -s "…/Essentials.pkg/Contents/Resources/Essentials.bom" | grep '\.icns$'
+gzcat "…/Essentials.pax.gz" | pax -r -s ',.*,,' …
+sips -s format png -Z 96 in.icns --out out.png
+```
+
+**Six extracted icons were rejected**, not shipped: `folder`, and the Finder toolbar
+glyphs `computer`, `home`, `favorites`, `applications`, `docs`. Those are stored in
+old mask-only `.icns` formats that `sips` flattens to a two-colour silhouette. A check
+across every converted file — distinct colour count, via `reference/crop.ts` — caught
+them before any reached the site; each came out with exactly 2 colours against
+2,000–8,000 for the ones above. The previous assets are kept for those.
+
+## Source 2 — Gettysburg icon archive
 
     https://cs.gettysburg.edu/~duncjo01/archive/icons/OEM/macintosh/OS X 10.0 Icons/
 
 | File | Original | What it is |
 | --- | --- | --- |
-| `finder.png` | `Finder.png` | The Mac OS X 10.0 Finder face |
-| `sysprefs.png` | `PrefApp.icns` | The System Preferences panel — the 10.0/10.1 switch-and-Apple design, not the later gears |
 | `itunes.png` | `iTunes.icns` | The iTunes disc-and-notes icon |
 
-These are Apple's own artwork. `.icns` files were converted with `sips`, which ships
-with macOS.
+Also Apple's artwork. iTunes 1.0 was a separate download, not on the install CD, so it
+cannot come from Source 1.
 
-## Source 2 — B00merang-Artwork/Mac-OS-X-Cheetah
+## Source 3 — B00merang-Artwork/Mac-OS-X-Cheetah
 
     https://github.com/B00merang-Artwork/Mac-OS-X-Cheetah
 
-A GTK icon theme recreating Cheetah, using freedesktop naming.
+A GTK icon theme recreating Cheetah, using freedesktop naming. Now used only where
+Source 1 could not supply a usable file.
 
 | File | Original | Used for |
 | --- | --- | --- |
 | `folder.png` | `places/folder.png` | Folders — the ruled blue 10.0 folder |
-| `terminal.png` | `apps/gnome-terminal.png` | Terminal |
-| `preview.png` | `apps/image-viewer.png` | Preview |
-| `document.png` | `mimetypes/text-x-generic.png` | Résumé, text documents |
-| `pdf.png` | `mimetypes/application-pdf.png` | The CV in Finder |
-| `contact.png` | `apps/email.png` | Contact |
-| `safari.png` | `apps/web-browser.png` | Safari |
 | `home.png` | `places/user-home.png` | Finder's Home toolbar item |
 | `minesweeper.png` | `apps/gnome-mines.png` | Minesweeper |
 
@@ -38,16 +67,17 @@ Several icons in that theme were rejected as wrong-era: its `computer` is a mode
 Cinema Display, its `rhythmbox` is the iTunes 10 circle, and its `preferences-system`
 is the later gears rather than the 10.0 panel.
 
-All files were downscaled to 96 px, which keeps them sharp at the Dock's 52 px tiles
-while cutting the icon payload from 232 KB to 143 KB.
+All files are downscaled to 96 px, which keeps them sharp at the Dock's 52 px tiles.
 
 ## Licensing
 
-**Neither source grants redistribution rights.**
+**No source grants redistribution rights.**
 
-Source 1 is Apple's copyrighted artwork, not licensed for redistribution.
+Sources 1 and 2 are Apple's copyrighted artwork. Extracting icons from media you own
+is not the same as being licensed to redistribute them, and Source 1 does not improve
+the licensing position over Source 2 — only the accuracy.
 
-Source 2 **carries no licence file at all**. On GitHub that means all rights reserved
+Source 3 **carries no licence file at all**. On GitHub that means all rights reserved
 by default — the absence of a licence is not permission — and it is a derivative of
 Apple's artwork regardless.
 
@@ -58,9 +88,9 @@ not permission. This was the repository owner's informed decision.
 ## Removing them
 
 Every icon resolves through one map in `src/ui/icons.ts`. Each bitmap has a hand-drawn
-original exported alongside it — `drawnFinder`, `drawnFolder`, `drawnTerminal` and so
+original exported alongside it — `drawnFinder`, `drawnFolder`, `drawnChess` and so
 on — and a test asserts those fallbacks exist. To drop the bitmaps entirely, point the
 `icons` entries at their `drawn*` equivalents and delete this directory. Nothing else
 in the codebase references these files.
 
-`about`, `chess` and `doom` have no bitmap and are original work already.
+`about` and `doom` have no bitmap and are original work already.

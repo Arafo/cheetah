@@ -42,11 +42,12 @@ export function decodePng(path: string): Image {
     pos += 12 + length;
   }
 
-  if (bitDepth !== 8 || (colourType !== 2 && colourType !== 6)) {
+  // 0 = grey, 2 = RGB, 4 = grey+alpha, 6 = RGBA. Icon conversions produce all four.
+  const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 4: 2, 6: 4 };
+  const channels = CHANNELS[colourType];
+  if (bitDepth !== 8 || channels === undefined) {
     throw new Error(`unsupported PNG (depth ${bitDepth}, colour ${colourType})`);
   }
-
-  const channels = colourType === 6 ? 4 : 3;
   const raw = inflateSync(Buffer.concat(idat));
   const stride = width * channels;
   const out = new Uint8Array(width * height * 4);
@@ -80,8 +81,12 @@ export function decodePng(path: string): Image {
     src += stride;
     for (let x = 0; x < width; x++) {
       const s = x * channels, d = (y * width + x) * 4;
-      out[d] = line[s]!; out[d + 1] = line[s + 1]!; out[d + 2] = line[s + 2]!;
-      out[d + 3] = channels === 4 ? line[s + 3]! : 255;
+      const grey = channels <= 2;
+      out[d] = line[s]!;
+      out[d + 1] = grey ? line[s]! : line[s + 1]!;
+      out[d + 2] = grey ? line[s]! : line[s + 2]!;
+      out[d + 3] =
+        channels === 4 ? line[s + 3]! : channels === 2 ? line[s + 1]! : 255;
     }
     prior.set(line);
   }
