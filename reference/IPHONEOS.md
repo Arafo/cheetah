@@ -116,9 +116,30 @@ in binary-plist encoding `0x51` introduces a one-character string, so that copy
 already carries the value `"0"`. NAND retains multiple versions of a page, so the
 live filesystem is evidently reading a different one.
 
-Editing in place would need to preserve page length exactly, and may run into ECC or
-checksums in the 64-byte spare area of each 2112-byte page. Worth asking upstream
-before attempting it.
+The emulator does no ECC or checksum validation — `itnand` just `fread`s 2048 data
+bytes plus a 64-byte spare — so a length-preserving edit is mechanically safe.
+
+**Attempted, and it does not work.** `patch-nand-mbx.sh` copies the 2048 data bytes
+from the page that carries the value over the page that does not, keeping each page's
+own spare area. The result was worse: the status bar stopped drawing too, and the
+guest console filled with kernel thread continuations. Reverting the page restored
+the previous behaviour exactly.
+
+So the two pages are not simply old and new copies of one logical page with
+interchangeable contents. Either they are different logical pages, or the spare area
+carries FTL metadata that has to correspond to the data it accompanies. Overwriting
+one with the other's bytes breaks something the filesystem depends on.
+
+The script is kept because it is reversible, self-verifying, and documents the
+approach — but it should not be run expecting a fix. Reverting is:
+
+```bash
+find reference/firmware/nand -name '*.page.orig' -exec sh -c 'mv "$1" "${1%.orig}"' _ {} \;
+```
+
+Getting further probably needs upstream: the finding that one plist copy already
+carries `LK_ENABLE_MBX2D=0` while the live one does not is worth reporting on
+issue #29.
 
 ### Also seen, and harmless
 
