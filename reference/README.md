@@ -94,13 +94,46 @@ node reference/sample.ts shot.png --row 300 --from 100 --to 220
 It prints only where the colour *changes*, so a gradient comes out as its stops
 rather than a thousand identical lines. Feed those into `src/styles/tokens.css`.
 
-Worth measuring, in rough order of payoff:
+### Measured so far
+
+Taken from the installer and the Setup Assistant, which are real Aqua even before
+the OS itself is up. Each one confirmed what the site already ships rather than
+correcting it, which is worth recording — a measurement that agrees is still
+evidence, and re-measuring these is now wasted effort.
+
+| What | Measured | Site | |
+| --- | --- | --- | --- |
+| Window title bar | 21 px + 1 px `#7f7f7f` separator | 22 px, `--titlebar-border: #7f7f7f` | ✓ |
+| Title bar fill | 4 px pinstripe beat over a ramp, base ≈ `#f8f8f8` → `#dedede` | pinstripe over `#f4f4f4` → `#dcdcdc` | ✓ within 1.5% |
+| Body pinstripe | `#ffffff, #f1f1f1, #eaeaea, #f1f1f1`, 4 px period | `--pinstripe-light`, identical | ✓ exact |
+| Scrollbar track width | 15 px (x 753–767) | `::-webkit-scrollbar { width: 15px }` | ✓ exact |
+| Push button height | 21 px, borders `#838383` top / `#959595` bottom | 9-slice from the real asset | ✓ |
+| Push button ramp | rise to `#dddddd`, waist `#cbcbcb`, lower lobe to `#fdfdfd` | ditto, from the asset | ✓ |
+
+The button ramp is worth knowing explicitly even though the asset carries it: the
+lower lobe is *brighter* than the top one, which is the thing hand-drawn Aqua
+imitations usually get backwards.
+
+### Still worth measuring
+
+Needs the desktop, so it needs the rig past Setup Assistant.
 
 | What | Why |
 | --- | --- |
-| Title bar gradient, focused and unfocused | Sets the tone of every window |
-| Pinstripe contrast and pitch | Currently judged by eye |
-| Scrollbar track and gel ramp | Already using real assets; confirms the surround |
+| Dock tile size, spacing and shelf ramp | Built from photographs |
+| Finder window chrome and column widths | Approximated |
 | Menu highlight blue | Appears in every menu and list |
 | Default button pulse period | Currently 2.1 s, chosen from memory |
 | Genie duration and easing | Currently 340 ms, an approximation |
+
+## Where the rig is now
+
+10.0 is **installed and boots from the disk** — `./reference/run-cheetah.sh` with no
+arguments. First boot builds the Java shared archive, which takes several minutes.
+
+It then stops at **Setup Assistant**, which is as far as this can be driven from
+here: it requires creating a user account with a password, and registration screens
+asking for name and address. Those are the machine owner's to enter, not something to
+automate. Work through it in the QEMU window — the country list, then registration
+(which can be skipped), then the account — and the desktop follows. The Dock and
+Finder measurements above become available at that point.
