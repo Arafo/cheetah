@@ -3,7 +3,7 @@ import { coreApps } from '../apps/manifests';
 import {
   iosIcons, icons, drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
   drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnMinesweeper,
-  drawnChess, drawnPalabro,
+  drawnChess, drawnPalabro, drawnDoom,
 } from './icons';
 
 /** Icons are either an inline drawn SVG or a path to an Apple asset (see NOTICE.md). */
@@ -50,6 +50,7 @@ describe('icons', () => {
       minesweeper: drawnMinesweeper,
       chess: drawnChess,
       palabro: drawnPalabro,
+      doom: drawnDoom,
     };
 
     for (const [id] of assets) {
@@ -62,8 +63,8 @@ describe('icons', () => {
   });
 
   it('inlines every drawn icon so nothing extra is fetched', () => {
-    // These two have no counterpart on the install media, so the drawn art ships.
-    expect(drawn.map(([id]) => id).sort()).toEqual(['about', 'doom']);
+    // Only About is still drawn: it is the one app here with no artwork anywhere.
+    expect(drawn.map(([id]) => id).sort()).toEqual(['about']);
     for (const [, uri] of drawn) {
       expect(uri.startsWith('data:image/svg+xml,')).toBe(true);
     }

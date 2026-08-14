@@ -95,6 +95,15 @@ is the honest label for it — a drawn stand-in would misrepresent whose app it 
 one: a single green tile rather than the icon's three, because at Dock size one
 letter reads where three turn to mush.
 
+## doom.png
+
+The classic Doom cover art as a square icon, from SteamGridDB, downscaled to
+96 px. id Software's artwork, community-uploaded there; same position as
+everything else in this directory.
+
+`drawnDoom` in `src/ui/icons.ts` remains its counterpart — a helmeted face,
+which is what stays legible once the cover art is down at a 52 px Dock tile.
+
 ## Licensing
 
 **No source grants redistribution rights.**

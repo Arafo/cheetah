@@ -61,6 +61,7 @@ const ASSET = {
   minesweeper: 'icons/minesweeper.png',
   chess: 'icons/chess.png',
   palabro: 'icons/palabro.png',
+  doom: 'icons/doom.png',
 } as const;
 
 /* ------------------------------------------------------------------ drawn set */
@@ -187,6 +188,16 @@ export const drawnPalabro = svg(
     `<path d="M26 104h76" stroke="url(#bounce)" stroke-width="7"/>`,
 );
 
+/** The drawn counterpart to Doom's box art: a helmeted face, legible at 52px. */
+export const drawnDoom = svg(
+  `<defs>${ramp('dm', '#d5584a', '#7a1c14')}</defs>` +
+    `<rect x="14" y="22" width="100" height="84" rx="10" fill="url(#dm)" stroke="#521009" stroke-width="2"/>` +
+    `<path d="M40 44c0-9 11-16 24-16s24 7 24 16v24c0 15-11 26-24 33-13-7-24-18-24-33z" fill="#f0d9a8"/>` +
+    `<g fill="#3a1008"><path d="M50 58l13 6-13 6z"/><path d="M78 58l-13 6 13 6z"/></g>` +
+    `<path d="M52 84c8 6 16 6 24 0" fill="none" stroke="#3a1008" stroke-width="5" stroke-linecap="round"/>` +
+    `<rect x="14" y="22" width="100" height="30" rx="10" fill="url(#gloss)"/>`,
+);
+
 /* ------------------------------------------------------------- resolved icons */
 
 export const icons = {
@@ -202,8 +213,9 @@ export const icons = {
   minesweeper: ASSET.minesweeper,
   chess: ASSET.chess,
   palabro: ASSET.palabro,
+  doom: ASSET.doom,
 
-  /* No bitmap available for these two; the drawn versions are the shipping art. */
+  /* No bitmap available for this one; the drawn version is the shipping art. */
   about: svg(
     `<defs>${ramp('ab', '#a8c8ea', '#3f6fa8')}</defs>` +
       `<rect x="18" y="26" width="92" height="76" rx="9" fill="url(#ab)" stroke="#2b527d" stroke-width="2"/>` +
@@ -214,14 +226,6 @@ export const icons = {
       `<path d="M18 35a9 9 0 0 1 9-9h74a9 9 0 0 1 9 9v22H18z" fill="url(#gloss)"/>`,
   ),
 
-  doom: svg(
-    `<defs>${ramp('dm', '#d5584a', '#7a1c14')}</defs>` +
-      `<rect x="14" y="22" width="100" height="84" rx="10" fill="url(#dm)" stroke="#521009" stroke-width="2"/>` +
-      `<path d="M40 44c0-9 11-16 24-16s24 7 24 16v24c0 15-11 26-24 33-13-7-24-18-24-33z" fill="#f0d9a8"/>` +
-      `<g fill="#3a1008"><path d="M50 58l13 6-13 6z"/><path d="M78 58l-13 6 13 6z"/></g>` +
-      `<path d="M52 84c8 6 16 6 24 0" fill="none" stroke="#3a1008" stroke-width="5" stroke-linecap="round"/>` +
-      `<rect x="14" y="22" width="100" height="30" rx="10" fill="url(#gloss)"/>`,
-  ),
 } as const;
 
 export type IconId = keyof typeof icons;
@@ -317,6 +321,7 @@ export const iosIcons: Record<string, string> = {
   chess: iosChess,
   minesweeper: iosMinesweeper,
   palabro: ASSET.palabro,
+  doom: ASSET.doom,
 };
 
 /** Document icons used by Finder for non-application leaves. */
