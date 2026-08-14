@@ -217,24 +217,28 @@ html, body {
 .window ::-webkit-scrollbar-track {
   background-image: url("aqua/scroll-track-v.png");
   background-repeat: repeat-y;
-  background-size: 15px auto;
+  background-size: 15px 8px;
 }
 .window ::-webkit-scrollbar-track:horizontal {
   background-image: url("aqua/scroll-track-h.png");
   background-repeat: repeat-x;
-  background-size: auto 15px;
+  background-size: 8px 15px;
 }
 
 .window ::-webkit-scrollbar-thumb {
   border-style: solid;
-  border-width: 9px 0;
-  border-image: url("aqua/scroll-thumb-v.png") 9 0 fill stretch;
-  min-height: 24px;
+  /* The thumb is Apple's own blue gel, composed from "V Scroll Thumb Caps -
+     Active" and "V Scroll Thumb Fill - Active": 13px of cap at each end with a
+     single tile row stretched between them. The GTK theme's grey thumb was the
+     most obviously wrong thing left on screen. */
+  border-width: 13px 0;
+  border-image: url("aqua/scroll-thumb-v.png") 13 0 fill stretch;
+  min-height: 28px;
 }
 .window ::-webkit-scrollbar-thumb:horizontal {
-  border-width: 0 9px;
-  border-image: url("aqua/scroll-thumb-h.png") 0 9 fill stretch;
-  min-width: 24px;
+  border-width: 0 13px;
+  border-image: url("aqua/scroll-thumb-h.png") 0 13 fill stretch;
+  min-width: 28px;
 }
 
 .window ::-webkit-scrollbar-button:vertical:start {

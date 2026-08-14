@@ -67,3 +67,26 @@ all along.
 
 Same licensing position as everything else here: Apple's artwork, extracted from
 media the repository owner has, not licensed for redistribution.
+
+
+## The scrollbars are Apple's too
+
+`scroll-thumb-{v,h}.png`, `scroll-track-{v,h}.png` and `scroll-{up,down,left,right}.png`
+come from the same `Extras.rsrc`, out of these named resources:
+
+| Resource | Size | Used for |
+| --- | --- | --- |
+| `V/H Scroll Thumb Caps - Active` | 15x26 | The gel thumb's two ends |
+| `V/H Scroll Thumb Fill - Active` | 15x16 | One tile row stretched between them |
+| `V/H Scroll Track Fill` | 15x8 | The track, repeated |
+| `ScrollArrowsStd{Up,Down,Left,Right}` | 15x28 | 15px of button plus a 13px cap of its neighbour |
+
+Composed into 9-sliceable images: 13px of cap at each end with a single stretched
+tile row between, which is what `border-image: ... 13 0 fill stretch` wants.
+
+The scrollbar is 15px wide, which is what measuring the real Finder window gave
+before any of this was extracted — a useful confirmation that the pieces were
+assembled the right way round.
+
+The GTK theme's grey thumb is gone. Apple's is blue gel, and that difference is
+not subtle.

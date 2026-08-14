@@ -85,24 +85,42 @@ export function readResources(path: string, type = 'pxm#'): Resource[] {
   return out;
 }
 
-const SIDE = 19;
-const FRAME = SIDE * SIDE * 4;
-
-/** The frames sit at the end of the resource, so count back from there. */
-export function frames(resource: Resource): Uint8Array[] {
-  const count = Math.floor(resource.data.length / FRAME);
-  const start = resource.data.length - count * FRAME;
-  return Array.from({ length: count }, (_, k) =>
-    new Uint8Array(resource.data.subarray(start + k * FRAME, start + (k + 1) * FRAME)),
-  );
+/**
+ * The `pxm#` header, which is what says how big the frames are.
+ *
+ * `>HHIHHHH`: a count, a second small number, a zero, then **height, width**,
+ * then the depth twice. Height before width, which is the classic QuickDraw
+ * `Rect` order and the opposite of what you would guess.
+ */
+export function header(resource: Resource): { width: number; height: number } {
+  return { height: resource.data.readUInt16BE(8), width: resource.data.readUInt16BE(10) };
 }
 
-/** Crops away the fully transparent border, which is most of a 19x19 frame. */
-export function trim(pixels: Uint8Array): { width: number; height: number; pixels: Uint8Array } {
-  let x0 = SIDE, y0 = SIDE, x1 = -1, y1 = -1;
-  for (let y = 0; y < SIDE; y++) {
-    for (let x = 0; x < SIDE; x++) {
-      if (pixels[(y * SIDE + x) * 4 + 3]! > 4) {
+/** The frames sit at the end of the resource, so count back from there. */
+export function frames(resource: Resource): { width: number; height: number; pixels: Uint8Array }[] {
+  const { width, height } = header(resource);
+  const size = width * height * 4;
+  if (size === 0) return [];
+  const count = Math.floor(resource.data.length / size);
+  const start = resource.data.length - count * size;
+  return Array.from({ length: count }, (_, k) => ({
+    width,
+    height,
+    pixels: new Uint8Array(resource.data.subarray(start + k * size, start + (k + 1) * size)),
+  }));
+}
+
+/** Crops away a fully transparent border, which is most of a window-button frame. */
+export function trim(img: { width: number; height: number; pixels: Uint8Array }): {
+  width: number;
+  height: number;
+  pixels: Uint8Array;
+} {
+  const { width: SIDE_W, height: SIDE_H, pixels } = img;
+  let x0 = SIDE_W, y0 = SIDE_H, x1 = -1, y1 = -1;
+  for (let y = 0; y < SIDE_H; y++) {
+    for (let x = 0; x < SIDE_W; x++) {
+      if (pixels[(y * SIDE_W + x) * 4 + 3]! > 4) {
         if (x < x0) x0 = x;
         if (x > x1) x1 = x;
         if (y < y0) y0 = y;
@@ -110,13 +128,13 @@ export function trim(pixels: Uint8Array): { width: number; height: number; pixel
       }
     }
   }
-  if (x1 < 0) return { width: SIDE, height: SIDE, pixels };
+  if (x1 < 0) return img;
   const w = x1 - x0 + 1;
   const h = y1 - y0 + 1;
   const out = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const s = ((y + y0) * SIDE + (x + x0)) * 4;
+      const s = ((y + y0) * SIDE_W + (x + x0)) * 4;
       const d = (y * w + x) * 4;
       out[d] = pixels[s]!;
       out[d + 1] = pixels[s + 1]!;
@@ -148,7 +166,11 @@ function main(): void {
     const q = flag('list');
     for (const r of all) {
       if (q && !r.name.toLowerCase().includes(q.toLowerCase())) continue;
-      console.log(`  id=${String(r.id).padEnd(7)} ${String(r.data.length).padStart(7)} bytes  ${r.name}`);
+      const { width, height } = header(r);
+      console.log(
+        `  id=${String(r.id).padEnd(7)} ${String(width).padStart(3)}x${String(height).padEnd(3)}` +
+          ` ${String(r.data.length).padStart(7)} bytes  ${r.name}`,
+      );
     }
     return;
   }
@@ -166,8 +188,9 @@ function main(): void {
     process.exit(1);
   }
   mkdirSync(dirname(out), { recursive: true });
+  const raw = argv.includes('--raw');
   frames(res).forEach((frame, k) => {
-    const img = trim(frame);
+    const img = raw ? frame : trim(frame);
     writeFileSync(`${out}-${k}.png`, encodePng(img));
     console.log(`  ${out}-${k}.png  ${img.width}x${img.height}`);
   });
