@@ -1,4 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
+
+/** Each tile's icon size as a multiple of the resting 52px. */
+const iconScales = (tiles: Locator): Promise<number[]> =>
+  tiles.evaluateAll((els) =>
+    els.map((el) => (el.querySelector('img') as HTMLElement).getBoundingClientRect().width / 52),
+  );
 
 test('the dock magnifies neighbours, not only the hovered tile', async ({ page }) => {
   await page.goto('/');
@@ -7,9 +13,10 @@ test('the dock magnifies neighbours, not only the hovered tile', async ({ page }
   const hovered = tiles.nth(5);
   await hovered.hover();
 
-  const scales = await tiles.evaluateAll((els) =>
-    els.map((el) => Number(getComputedStyle(el).getPropertyValue('--tile-scale') || 1)),
-  );
+  // Measure the icons themselves. The Dock reflows rather than transforming, so
+  // there is no scale property to read — and a test that reads a missing custom
+  // property gets 1 back and passes no matter what the Dock does.
+  const scales = await iconScales(tiles);
 
   expect(scales[5]!).toBeGreaterThan(1.5);
   // Immediate neighbours swell too — this is what makes it a lens rather than a pop.
@@ -25,9 +32,7 @@ test('magnification settles when the pointer leaves the dock', async ({ page }) 
   await page.locator('.dock__tile').nth(4).hover();
   await page.locator('.desktop').hover({ position: { x: 950, y: 300 } });
 
-  const scales = await page.locator('.dock__tile').evaluateAll((els) =>
-    els.map((el) => Number(getComputedStyle(el).getPropertyValue('--tile-scale') || 1)),
-  );
+  const scales = await iconScales(page.locator('.dock__tile'));
   expect(Math.max(...scales)).toBeLessThan(1.05);
 });
 
@@ -41,9 +46,7 @@ test('magnification is off when the preference is off', async ({ page }) => {
     .click();
 
   await page.locator('.dock__tile').nth(5).hover();
-  const scales = await page.locator('.dock__tile').evaluateAll((els) =>
-    els.map((el) => Number(getComputedStyle(el).getPropertyValue('--tile-scale') || 1)),
-  );
+  const scales = await iconScales(page.locator('.dock__tile'));
   expect(Math.max(...scales)).toBeLessThan(1.05);
 });
 

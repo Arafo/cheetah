@@ -2,7 +2,7 @@ import type { Registry } from '../apps/registry';
 import type { AppManifest, ShellId } from '../apps/types';
 import type { WindowManager } from './WindowManager';
 import type { PrefsStore } from './prefs';
-import { tileScale, tileLift } from './magnify';
+import { tileScale, baseCentre } from './magnify';
 import { startBounce, stopBounce } from './effects';
 
 export interface DockOptions {
@@ -69,21 +69,55 @@ export function createDock(opts: DockOptions): Dock {
    * lens. Written to CSS custom properties so the transform itself stays in CSS.
    */
   const TILE = 52;
+  /** Measured on the real Dock: 52px icons on a 64px pitch. */
+  const PITCH = 64;
 
+  /**
+   * Widen tiles rather than transform them, because the real Dock reflows: a
+   * magnified tile pushes its neighbours aside and the shelf itself grows. A CSS
+   * transform leaves layout alone, so the tile just overlaps the ones beside it.
+   */
   const magnify = (clientX: number) => {
     if (!opts.prefs.get().dockMagnification) return;
-    for (const tile of tiles) {
-      const box = tile.getBoundingClientRect();
-      const scale = tileScale(clientX - (box.left + box.width / 2));
-      tile.style.setProperty('--tile-scale', scale.toFixed(3));
-      tile.style.setProperty('--tile-lift', `${tileLift(scale, TILE).toFixed(2)}px`);
+    const rect = el.getBoundingClientRect();
+    const centre = rect.left + rect.width / 2;
+    const n = tiles.length;
+
+    const widths = tiles.map((tile, i) => {
+      const scale = tileScale(clientX - (centre + baseCentre(i, n, PITCH)));
+      // The whole 64px cell scales, not just the 52px icon inside it. The real
+      // Dock's spacing grows to 123px between adjacent centres, which is only
+      // reachable if the gap scales with the tiles — a fixed gap tops out at 112.
+      tile.style.setProperty('--cell', `${(PITCH * scale).toFixed(2)}px`);
+      tile.style.setProperty('--icon', `${(TILE * scale).toFixed(2)}px`);
+      return PITCH * scale;
+    });
+
+    /**
+     * Slide the row so whatever is under the pointer stays under the pointer.
+     *
+     * Without this the Dock grows symmetrically about its centre, which drags
+     * tiles out from beneath the cursor — hover Doom and the tile that ends up
+     * under the pointer is its neighbour, so the click opens the wrong app. It
+     * looks like a rendering quirk and is really a hit-testing bug.
+     */
+    const restingLeft = centre - (n * PITCH) / 2;
+    const fromLeft = clientX - restingLeft;
+    const index = Math.floor(fromLeft / PITCH);
+    let ahead = 0;
+    for (let j = 0; j < Math.min(Math.max(index, 0), n); j++) ahead += widths[j]!;
+    if (index >= 0 && index < n) {
+      ahead += widths[index]! * ((fromLeft - index * PITCH) / PITCH);
     }
+    const grownLeft = centre - widths.reduce((a, b) => a + b, 0) / 2;
+    el.style.setProperty('--dock-shift', `${(clientX - (grownLeft + ahead)).toFixed(2)}px`);
   };
 
   const resetMagnification = () => {
+    el.style.removeProperty('--dock-shift');
     for (const tile of tiles) {
-      tile.style.removeProperty('--tile-scale');
-      tile.style.removeProperty('--tile-lift');
+      tile.style.removeProperty('--cell');
+      tile.style.removeProperty('--icon');
     }
   };
 

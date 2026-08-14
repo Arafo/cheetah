@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tileScale, tileLift, MAX_BOOST, FALLOFF } from './magnify';
+import { tileScale, baseCentre, MAX_BOOST, FALLOFF } from './magnify';
 
 describe('tileScale', () => {
   it('peaks directly under the pointer', () => {
@@ -23,7 +23,21 @@ describe('tileScale', () => {
   });
 
   it('settles back to unscaled far away', () => {
-    expect(tileScale(400)).toBeCloseTo(1, 4);
+    // The measured lens is wide — 208px of falloff — so "far" is most of the Dock.
+    expect(tileScale(1000)).toBeCloseTo(1, 4);
+  });
+
+  it('matches the real Dock at the pointer and one tile out', () => {
+    // Measured at maximum magnification: the hovered icon doubles, and adjacent
+    // centres go from 64px to 123px apart, where spacing is 64*(sa+sb)/2.
+    //
+    // The neighbour is sampled at its *undeformed* distance of 64px, which is
+    // where the Dock evaluates the curve — not at the 123px it is pushed out to.
+    // Sampling at 123 is what produced a too-flat curve and 115px of spacing.
+    expect(tileScale(0)).toBeCloseTo(2.0, 2);
+    const spacing = (64 * (tileScale(0) + tileScale(64))) / 2;
+    expect(spacing).toBeGreaterThan(120);
+    expect(spacing).toBeLessThan(126);
   });
 
   it('never shrinks a tile', () => {
@@ -41,16 +55,20 @@ describe('tileScale', () => {
   });
 });
 
-describe('tileLift', () => {
-  it('does not move an unscaled tile', () => {
-    expect(tileLift(1, 52)).toBe(0);
+describe('baseCentre', () => {
+  it('centres a row on the Dock centre', () => {
+    expect(baseCentre(0, 1, 64)).toBe(0);
+    expect(baseCentre(0, 2, 64)).toBe(-32);
+    expect(baseCentre(1, 2, 64)).toBe(32);
   });
 
-  it('raises a grown tile by half the height it gained', () => {
-    expect(tileLift(1.5, 52)).toBeCloseTo(13, 5);
+  it('spaces tiles by the pitch', () => {
+    const a = baseCentre(3, 9, 64);
+    const b = baseCentre(4, 9, 64);
+    expect(b - a).toBe(64);
   });
 
-  it('scales with tile size', () => {
-    expect(tileLift(1.5, 104)).toBeCloseTo(26, 5);
+  it('is symmetric about the middle', () => {
+    expect(baseCentre(0, 5, 64)).toBe(-baseCentre(4, 5, 64));
   });
 });

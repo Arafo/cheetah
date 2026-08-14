@@ -42,12 +42,22 @@ test('doom loads and renders real frames', async ({ page }) => {
   // 6.8 MB of WASM has to arrive and the engine has to reach its attract loop.
   await expect(page.locator('.doom__status')).toContainText('Click the screen', { timeout: 60000 });
 
-  const lit = await canvas.evaluate((el) => {
-    const c = el as HTMLCanvasElement;
-    const data = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
-    let n = 0;
-    for (let i = 0; i < data.length; i += 4) if (data[i]! + data[i + 1]! + data[i + 2]! > 40) n++;
-    return n;
-  });
-  expect(lit).toBeGreaterThan(1000);
+  // Poll rather than sample once. The status text flips when the engine is ready,
+  // which is a moment or two before it has actually painted anything — reading
+  // straight after it is a race, and it reads an all-black canvas when it loses.
+  await expect
+    .poll(
+      () =>
+        canvas.evaluate((el) => {
+          const c = el as HTMLCanvasElement;
+          const data = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+          let n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i]! + data[i + 1]! + data[i + 2]! > 40) n++;
+          }
+          return n;
+        }),
+      { timeout: 15000 },
+    )
+    .toBeGreaterThan(1000);
 });

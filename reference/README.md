@@ -131,18 +131,31 @@ Needs the desktop, so it needs the rig past Setup Assistant.
 | Menu highlight blue | Appears in every menu and list |
 | Default button pulse period | Currently 2.1 s, chosen from memory |
 | Genie duration and easing | Currently 340 ms, an approximation |
-| **Dock magnification curve** | Boost and falloff are still from judgement, not measurement |
 | **Launch bounce height and period** | Currently 44 px every 620 ms, from judgement |
 
-The two Dock rows need something done *inside* the guest first, because
-magnification is switched off there: System Preferences → Dock, tick
-**Magnification**, push the slider to **Max**. With it off, a hovered tile is
-byte-for-byte identical to an unhovered one — which is how we established it was off
-rather than that the capture was stale.
+### Driving the guest
 
-Then hover a middle tile and capture. Icon widths across the row give the falloff
-directly: the hovered tile gives the maximum boost, and its neighbours give the shape
-of the curve.
+`point.sh` places the pointer at an absolute position and can click. It exists
+because the ADB mouse is relative and three things get in the way — acceleration, nc
+closing the socket at EOF, and ADB's 7-bit delta clamping coalesced moves. The header
+of that script documents each with its measurement. `find-cursor.ts` reads the
+pointer back out of the framebuffer, which is what turns aiming into a closed loop.
+
+Two rules learned the hard way:
+
+- **Seek over plain desktop.** The cursor is found by its black-under-white outline,
+  and menu text, window text and Dock tile labels all match that too.
+- **Move down before across in a menu.** Travelling x first slides along the menu bar
+  and opens the neighbouring menu instead.
+- **Click in one connection.** Press and release sent as two `nc` calls land ~1.2s
+  apart, which reads as press-hold-release and closes a menu instead of opening it.
+
+Magnification was measured this way: Apple menu → Dock → Dock Preferences, slider to
+Max, then hover a middle tile.
+
+**Magnification at the stock setting does nothing.** The slider ships around 38% and
+a hovered tile is then byte-for-byte identical to an unhovered one. At Max it is
+dramatic. Unexplained, and worth knowing before concluding the feature is broken.
 
 ## Where the rig is now
 
