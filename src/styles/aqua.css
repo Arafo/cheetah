@@ -35,17 +35,27 @@ html, body {
   border-radius: var(--window-radius) var(--window-radius) 5px 5px;
   background: var(--pinstripe-light);
   overflow: hidden;
+  /* Measured off two real windows: the shadow reaches about #22 directly under
+     the bottom edge over a #f1 background and fades over ~19px, while at the sides
+     it only reaches #73 over white and fades over ~16px. So it is strong and
+     offset downwards, not the broad even haze that was here — that read about
+     0.25 alpha under the edge where the real thing is nearer 0.85, which is why
+     the windows looked like they were printed on the desktop rather than floating
+     above it. */
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 14px 34px rgba(0, 0, 0, 0.42),
-    0 4px 10px rgba(0, 0, 0, 0.26);
+    0 4px 9px rgba(0, 0, 0, 0.6),
+    0 10px 22px rgba(0, 0, 0, 0.45);
 }
 
 .window[data-focused="false"] {
+  /* A background window keeps a shadow but a markedly smaller one, which is part
+     of how the stack reads as a stack. */
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.26),
-    0 6px 16px rgba(0, 0, 0, 0.2);
+    0 2px 5px rgba(0, 0, 0, 0.28),
+    0 6px 14px rgba(0, 0, 0, 0.22);
 }
 
 .window[data-minimized="true"] { display: none; }
@@ -103,24 +113,38 @@ html, body {
   text-align: center;
   cursor: default;
   background:
+    /* The specular: a tight, near-white band tucked just under the top edge, gone
+       again by a third of the way down. Measured #f3e6e6 two rows into a 13px orb,
+       and #c4554a two rows after that. Spread it any wider and the orb turns
+       matte. */
     radial-gradient(
-      ellipse 62% 34% at 50% 13%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.5) 48%,
-      rgba(255, 255, 255, 0) 78%
+      ellipse 56% 24% at 50% 16%,
+      rgba(255, 255, 255, 0.97) 0%,
+      rgba(255, 255, 255, 0.72) 42%,
+      rgba(255, 255, 255, 0) 74%
     ),
     linear-gradient(
       180deg,
-      var(--orb-dark) 10%,
-      var(--orb-mid) 52%,
-      var(--orb-bright) 88%
+      var(--orb-dark) 14%,
+      var(--orb-mid) 55%,
+      var(--orb-bright) 86%,
+      var(--orb-edge) 100%
     );
-  box-shadow: inset 0 0 0 1px var(--orb-rim);
+  box-shadow:
+    /* The ring is shaded, not uniform: measured near-black (#090909) across the
+       top, tinted at the sides, and a neutral #424242 underneath. Ringing it in
+       one flat colour is what stops it reading as glass. */
+    inset 0 0 0 1px var(--orb-rim),
+    inset 0 2px 2px -1px rgba(0, 0, 0, 0.8),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.28),
+    /* And it sits *on* the title bar rather than in it — #777 immediately below,
+       fading back to the bar over about four pixels. */
+    0 1px 3px rgba(0, 0, 0, 0.42);
 }
 
-.window__light--close { --orb-rim: #7a1717; --orb-dark: #c4554a; --orb-mid: #f8877c; --orb-bright: #fdbcaf; }
-.window__light--min   { --orb-rim: #a54717; --orb-dark: #e0a032; --orb-mid: #fdd260; --orb-bright: #fdfd8e; }
-.window__light--zoom  { --orb-rim: #175917; --orb-dark: #70ad38; --orb-mid: #a3e167; --orb-bright: #d4fd95; }
+.window__light--close { --orb-rim: #7a1717; --orb-dark: #c4554a; --orb-mid: #f8877c; --orb-bright: #fdbcaf; --orb-edge: #e9836f; }
+.window__light--min   { --orb-rim: #a54717; --orb-dark: #e0a032; --orb-mid: #fdd260; --orb-bright: #fdfd8e; --orb-edge: #cdcd3f; }
+.window__light--zoom  { --orb-rim: #175917; --orb-dark: #70ad38; --orb-mid: #a3e167; --orb-bright: #d4fd95; --orb-edge: #91cd47; }
 
 .window__light:active { filter: brightness(0.82); }
 
@@ -131,6 +155,7 @@ html, body {
 .window[data-focused="false"] .window__light {
   background: none;
   box-shadow: inset 0 0 0 1px #a7acb4;
+  /* No fill means no gel, and an unfocused window's rings sit flat in the bar. */
 }
 
 /* Symbols appear only when the pointer is over the title bar, as in 10.0. */
