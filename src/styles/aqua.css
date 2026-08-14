@@ -110,31 +110,31 @@ html, body {
   padding: 0;
   flex-shrink: 0;
   cursor: default;
-  background: center / 17px 17px no-repeat url("aqua/light-close.png");
+  background: center / 17px 17px no-repeat url("../aqua/light-close.png");
 }
 
-.window__light--close { background-image: url("aqua/light-close.png"); }
-.window__light--min   { background-image: url("aqua/light-min.png"); }
-.window__light--zoom  { background-image: url("aqua/light-zoom.png"); }
+.window__light--close { background-image: url("../aqua/light-close.png"); }
+.window__light--min   { background-image: url("../aqua/light-min.png"); }
+.window__light--zoom  { background-image: url("../aqua/light-zoom.png"); }
 
 /* Symbols appear only when the pointer is over the title bar, as in 10.0. */
-.window__titlebar:hover .window__light--close { background-image: url("aqua/light-close-over.png"); }
-.window__titlebar:hover .window__light--min   { background-image: url("aqua/light-min-over.png"); }
-.window__titlebar:hover .window__light--zoom  { background-image: url("aqua/light-zoom-over.png"); }
+.window__titlebar:hover .window__light--close { background-image: url("../aqua/light-close-over.png"); }
+.window__titlebar:hover .window__light--min   { background-image: url("../aqua/light-min-over.png"); }
+.window__titlebar:hover .window__light--zoom  { background-image: url("../aqua/light-zoom-over.png"); }
 
-.window__light--close:active { background-image: url("aqua/light-close-down.png"); }
-.window__light--min:active   { background-image: url("aqua/light-min-down.png"); }
-.window__light--zoom:active  { background-image: url("aqua/light-zoom-down.png"); }
+.window__light--close:active { background-image: url("../aqua/light-close-down.png"); }
+.window__light--min:active   { background-image: url("../aqua/light-min-down.png"); }
+.window__light--zoom:active  { background-image: url("../aqua/light-zoom-down.png"); }
 
 /* A background window's orbs go pale - near-white with only their edge left, so
    they read as hollow rings against the title bar. Apple shipped that as its own
    frame rather than dimming the colour. */
 .window[data-focused="false"] .window__light--close,
-.window[data-focused="false"] .window__titlebar:hover .window__light--close { background-image: url("aqua/light-close-off.png"); }
+.window[data-focused="false"] .window__titlebar:hover .window__light--close { background-image: url("../aqua/light-close-off.png"); }
 .window[data-focused="false"] .window__light--min,
-.window[data-focused="false"] .window__titlebar:hover .window__light--min { background-image: url("aqua/light-min-off.png"); }
+.window[data-focused="false"] .window__titlebar:hover .window__light--min { background-image: url("../aqua/light-min-off.png"); }
 .window[data-focused="false"] .window__light--zoom,
-.window[data-focused="false"] .window__titlebar:hover .window__light--zoom { background-image: url("aqua/light-zoom-off.png"); }
+.window[data-focused="false"] .window__titlebar:hover .window__light--zoom { background-image: url("../aqua/light-zoom-off.png"); }
 
 .window__light:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
 
@@ -215,12 +215,12 @@ html, body {
 .window ::-webkit-scrollbar { width: 15px; height: 15px; }
 
 .window ::-webkit-scrollbar-track {
-  background-image: url("aqua/scroll-track-v.png");
+  background-image: url("../aqua/scroll-track-v.png");
   background-repeat: repeat-y;
   background-size: 15px 8px;
 }
 .window ::-webkit-scrollbar-track:horizontal {
-  background-image: url("aqua/scroll-track-h.png");
+  background-image: url("../aqua/scroll-track-h.png");
   background-repeat: repeat-x;
   background-size: 8px 15px;
 }
@@ -232,34 +232,34 @@ html, body {
      single tile row stretched between them. The GTK theme's grey thumb was the
      most obviously wrong thing left on screen. */
   border-width: 13px 0;
-  border-image: url("aqua/scroll-thumb-v.png") 13 0 fill stretch;
+  border-image: url("../aqua/scroll-thumb-v.png") 13 0 fill stretch;
   min-height: 28px;
 }
 .window ::-webkit-scrollbar-thumb:horizontal {
   border-width: 0 13px;
-  border-image: url("aqua/scroll-thumb-h.png") 0 13 fill stretch;
+  border-image: url("../aqua/scroll-thumb-h.png") 0 13 fill stretch;
   min-width: 28px;
 }
 
 .window ::-webkit-scrollbar-button:vertical:start {
   display: block;
   height: 15px;
-  background: url("aqua/scroll-up.png") no-repeat center / 100% 100%;
+  background: url("../aqua/scroll-up.png") no-repeat center / 100% 100%;
 }
 .window ::-webkit-scrollbar-button:vertical:end {
   display: block;
   height: 15px;
-  background: url("aqua/scroll-down.png") no-repeat center / 100% 100%;
+  background: url("../aqua/scroll-down.png") no-repeat center / 100% 100%;
 }
 .window ::-webkit-scrollbar-button:horizontal:start {
   display: block;
   width: 15px;
-  background: url("aqua/scroll-left.png") no-repeat center / 100% 100%;
+  background: url("../aqua/scroll-left.png") no-repeat center / 100% 100%;
 }
 .window ::-webkit-scrollbar-button:horizontal:end {
   display: block;
   width: 15px;
-  background: url("aqua/scroll-right.png") no-repeat center / 100% 100%;
+  background: url("../aqua/scroll-right.png") no-repeat center / 100% 100%;
 }
 
 .window ::-webkit-scrollbar-corner { background: #e6e6e6; }
@@ -290,7 +290,7 @@ html, body {
      sliced; slicing top and bottom would collapse the text box to nothing. */
   border-style: solid;
   border-width: 0 20px;
-  border-image: url("aqua/button.png") 0 20 fill stretch;
+  border-image: url("../aqua/button.png") 0 20 fill stretch;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
   vertical-align: middle;
   /* The artwork's own drop shadow is cropped off rather than sliced, because
@@ -303,7 +303,7 @@ html, body {
 
 /* No hover state: 10.0 push buttons do not react to the pointer at all, and the
    GTK theme's hover asset was inventing behaviour the original never had. */
-.btn-aqua:active { border-image-source: url("aqua/button-pressed.png"); }
+.btn-aqua:active { border-image-source: url("../aqua/button-pressed.png"); }
 .btn-aqua:focus-visible { outline: 2px solid #1f6feb; outline-offset: 2px; }
 
 /* The default button is Apple's blue asset rather than a CSS approximation -
@@ -312,14 +312,14 @@ html, body {
    two seconds, as 10.0's did, but now by breathing the real artwork rather than
    by cross-fading two hand-mixed gradients. */
 .btn-aqua--default {
-  border-image-source: url("aqua/button-default.png");
+  border-image-source: url("../aqua/button-default.png");
   color: #ffffff;
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
   animation: aqua-throb 2.1s ease-in-out infinite;
 }
 
 .btn-aqua--default:active {
-  border-image-source: url("aqua/button-default-pressed.png");
+  border-image-source: url("../aqua/button-default-pressed.png");
   animation: none;
 }
 
@@ -360,10 +360,10 @@ input[type="checkbox"] {
   height: 15px;
   border: none;
   cursor: default;
-  background: url("aqua/check-off.png") no-repeat center / 100% 100%;
+  background: url("../aqua/check-off.png") no-repeat center / 100% 100%;
 }
-input[type="checkbox"]:checked { background-image: url("aqua/check-on.png"); }
-input[type="checkbox"]:indeterminate { background-image: url("aqua/check-mixed.png"); }
+input[type="checkbox"]:checked { background-image: url("../aqua/check-on.png"); }
+input[type="checkbox"]:indeterminate { background-image: url("../aqua/check-mixed.png"); }
 input[type="checkbox"]:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
 
 /* ===========================================================================
@@ -396,7 +396,7 @@ textarea:focus {
   width: 64px;
   height: 64px;
   pointer-events: none;
-  background: url("aqua/poof.png") 0 0 / 64px 320px no-repeat;
+  background: url("../aqua/poof.png") 0 0 / 64px 320px no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {

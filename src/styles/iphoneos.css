@@ -174,7 +174,7 @@
      globe off at both sides. Full width keeps it whole and about as large as it
      sits on the device, and the letterboxing is invisible because the photo is
      already on black. */
-  background: #000 url("wallpapers/iphoneos-earth.jpg") center / 100% auto no-repeat;
+  background: #000 url("../wallpapers/iphoneos-earth.jpg") center / 100% auto no-repeat;
   text-align: center;
 }
 .ios-lock__time { font-size: 62px; font-weight: 300; margin: 0; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
