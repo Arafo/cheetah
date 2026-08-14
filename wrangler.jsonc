@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cheetah",
+  "compatibility_date": "2026-08-14",
+
+  // An assets-only Worker: there is no server code here, just the built site.
+  // Providing this file is also what stops `wrangler deploy` trying to scaffold
+  // a config of its own — that scaffolder assumes a Vite plugin setup and fails
+  // on a config with no `plugins` array, which is what broke the first deploy.
+  "assets": {
+    "directory": "./dist",
+
+    // The desktop is one page with no client-side routes, so any miss should
+    // still land on it rather than a bare 404.
+    "not_found_handling": "single-page-application"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}
