@@ -32,12 +32,15 @@ gzcat "…/Essentials.pax.gz" | pax -r -s ',.*,,' …
 sips -s format png -Z 96 in.icns --out out.png
 ```
 
-**Six extracted icons were rejected**, not shipped: `folder`, and the Finder toolbar
-glyphs `computer`, `home`, `favorites`, `applications`, `docs`. Those are stored in
-old mask-only `.icns` formats that `sips` flattens to a two-colour silhouette. A check
-across every converted file — distinct colour count, via `reference/crop.ts` — caught
-them before any reached the site; each came out with exactly 2 colours against
-2,000–8,000 for the ones above. The previous assets are kept for those.
+Six of these came out blank at first — `folder` and the toolbar glyphs `computer`,
+`home`, `favorites`, `applications`, `docs` — each with exactly 2 distinct colours
+against 2,000–8,000 for the ones above. A colour-count check caught them before any
+reached the site.
+
+**That diagnosis was half right.** The cause was not that the icons were empty but
+that `sips` cannot read them: they carry no PNG and no large size, so it renders the
+1-bit `ICN#` and returns a silhouette. Five of the six are recovered and shipped —
+see "Finder's toolbar icons" below. Only `folder` is still third-party.
 
 ## Source 2 — Gettysburg icon archive
 
