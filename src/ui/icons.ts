@@ -58,7 +58,6 @@ const ASSET = {
   pdf: 'icons/pdf.png',
   contact: 'icons/contact.png',
   safari: 'icons/safari.png',
-  home: 'icons/home.png',
   minesweeper: 'icons/minesweeper.png',
   chess: 'icons/chess.png',
 } as const;
@@ -305,24 +304,18 @@ export const documentIcons = {
   text: ASSET.document,
 } as const;
 
-/** Toolbar glyphs for Finder's Computer/Home/Favorites/Applications shortcuts. */
+/**
+ * Finder's toolbar icons — Apple's own, out of Finder.app/Contents/Resources.
+ *
+ * These were written off as blank when the install media was first mined: they
+ * carry no PNG and no large size, only `ICN#`, `icl8`, `il32` and `l8mk`, so
+ * `sips` renders the 1-bit `ICN#` and hands back a two-colour silhouette. The
+ * artwork was always there, run-length packed in `il32`. reference/icns.ts
+ * unpacks it.
+ */
 export const toolbarIcons = {
-  computer: svg(
-    `<defs>${ramp('mon', '#e8ebee', '#9aa1a8')}</defs>` +
-      `<rect x="20" y="26" width="88" height="62" rx="7" fill="url(#mon)" stroke="#6f767d" stroke-width="3"/>` +
-      `<rect x="29" y="35" width="70" height="44" rx="3" fill="#4f83b8"/>` +
-      `<path d="M50 88h28l6 14H44z" fill="#b8bfc6" stroke="#6f767d" stroke-width="3" stroke-linejoin="round"/>` +
-      `<rect x="20" y="26" width="88" height="24" rx="7" fill="url(#gloss)"/>`,
-  ),
-  home: ASSET.home,
-  favorites: svg(
-    `<defs>${ramp('hv', '#f07d86', '#c2202f')}</defs>` +
-      `<path d="M64 102S22 76 22 50a20 20 0 0 1 42-10 20 20 0 0 1 42 10c0 26-42 52-42 52z" fill="url(#hv)" stroke="#8f1520" stroke-width="3" stroke-linejoin="round"/>` +
-      `<path d="M40 40a14 14 0 0 1 18 4c-6 6-16 8-22 2z" fill="#fff" opacity=".45"/>`,
-  ),
-  applications: svg(
-    `<defs>${ramp('ap', '#d8dde2', '#9aa1a8')}</defs>` +
-      `<path d="M64 18l40 86H24z" fill="url(#ap)" stroke="#6f767d" stroke-width="3" stroke-linejoin="round"/>` +
-      `<path d="M44 78h40" stroke="#6f767d" stroke-width="5" stroke-linecap="round"/>`,
-  ),
+  computer: 'icons/tb-computer.png',
+  home: 'icons/tb-home.png',
+  favorites: 'icons/tb-favorites.png',
+  applications: 'icons/tb-apps.png',
 } as const;

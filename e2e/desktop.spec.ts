@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { settledBox } from './helpers';
 
 test('desktop boots with menu bar, dock and a window', async ({ page }) => {
   await page.goto('/');
@@ -9,28 +10,30 @@ test('desktop boots with menu bar, dock and a window', async ({ page }) => {
 
 test('the window opens fully on screen', async ({ page }) => {
   await page.goto('/');
-  const box = await page.locator('.window').boundingBox();
-  expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.y).toBeGreaterThanOrEqual(22);
+  const box = await settledBox(page.locator('.window'));
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(22);
 });
 
 test('a window can be dragged', async ({ page }) => {
   await page.goto('/');
   const win = page.locator('.window');
-  const before = await win.boundingBox();
+  // Measure only once the open animation has finished, or the grab point is
+  // computed from a window that is still growing.
+  const before = await settledBox(win);
 
   // Grab a bare patch of title bar, clear of the traffic lights, and move relative to
   // that grab point — not to the window origin.
-  const grabX = before!.x + before!.width / 2;
-  const grabY = before!.y + 10;
+  const grabX = before.x + before.width / 2;
+  const grabY = before.y + 10;
   await page.mouse.move(grabX, grabY);
   await page.mouse.down();
   await page.mouse.move(grabX + 160, grabY + 120, { steps: 10 });
   await page.mouse.up();
 
-  const after = await win.boundingBox();
-  expect(Math.round(after!.x - before!.x)).toBe(160);
-  expect(Math.round(after!.y - before!.y)).toBe(120);
+  const after = await settledBox(win);
+  expect(Math.round(after.x - before.x)).toBe(160);
+  expect(Math.round(after.y - before.y)).toBe(120);
 });
 
 test('the traffic lights respond to a real click, not just a synthetic one', async ({ page }) => {

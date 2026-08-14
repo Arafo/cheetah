@@ -60,7 +60,6 @@ Source 1 could not supply a usable file.
 | File | Original | Used for |
 | --- | --- | --- |
 | `folder.png` | `places/folder.png` | Folders — the ruled blue 10.0 folder |
-| `home.png` | `places/user-home.png` | Finder's Home toolbar item |
 | `minesweeper.png` | `apps/gnome-mines.png` | Minesweeper |
 
 Several icons in that theme were rejected as wrong-era: its `computer` is a modern
@@ -68,6 +67,20 @@ Cinema Display, its `rhythmbox` is the iTunes 10 circle, and its `preferences-sy
 is the later gears rather than the 10.0 panel.
 
 All files are downscaled to 96 px, which keeps them sharp at the Dock's 52 px tiles.
+
+## Finder's toolbar icons
+
+`tb-home.png`, `tb-computer.png`, `tb-favorites.png`, `tb-apps.png` and
+`tb-docs.png` are Apple's, from `Finder.app/Contents/Resources/*.icns`.
+
+These were written off as blank the first time the media was mined. They carry no
+PNG and no large size — only `ICN#`, `icl8`, `il32` and `l8mk` — so `sips` renders
+the 1-bit `ICN#` and returns a two-colour silhouette. The artwork was there all
+along, run-length packed in `il32`; `reference/icns.ts` unpacks it.
+
+`new_folder.icns` decodes fine too but carries a **+** badge, being the toolbar's
+New Folder button rather than the generic folder, so `folder.png` is still the
+B00merang one.
 
 ## Licensing
 
