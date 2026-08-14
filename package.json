@@ -8,13 +8,13 @@
     "dev": "vite",
     "generate:pdf": "node scripts/generate-pdf.ts",
     "prepare:assets": "node scripts/prepare-assets.ts",
-    "prebuild": "npm run prepare:assets && npm run ensure:browser && npm run generate:pdf",
+    "prebuild": "npm run prepare:assets && npm run render:cv",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "ensure:browser": "node scripts/ensure-browser.ts"
+    "render:cv": "node scripts/render-cv.ts"
   },
   "license": "ISC",
   "devDependencies": {

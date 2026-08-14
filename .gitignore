@@ -5,10 +5,13 @@ dist
 test-results
 playwright-report
 
-# Generated at build time from src/content/cv.ts
-public/rafa-marcen-cv.pdf
+# Regenerated on every build from src/content/cv.ts — no browser needed.
 public/resume.html
 public/resume.txt
+
+# The PDF is NOT ignored. Printing it needs Chromium, which a hosted builder
+# cannot run, so it is generated locally by `npm run generate:pdf` and committed.
+# scripts/cv-pdf.hash records what it was printed from and the build checks it.
 
 # Copied from node_modules at build time (6.8 MB)
 public/doom/
