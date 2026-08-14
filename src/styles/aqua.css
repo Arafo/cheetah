@@ -69,11 +69,26 @@ html, body {
 }
 
 .window[data-focused="false"] .window__titlebar {
-  background: linear-gradient(180deg, #f2f2f2, #e8e8e8);
+  /* Measured behind a front window: the same 4px pinstripe, but on a markedly
+     darker and distinctly blue ramp (b - r is about 20). The near-white flat
+     gradient that was here read as another active window. */
+  background:
+    var(--pinstripe-overlay),
+    linear-gradient(180deg, #c4cbd6 0%, #b9c3d2 100%);
 }
 
 /* ---------------------------------------------------------- traffic lights
-   Real Aqua orbs from the GPL-3.0 Cheetah GTK theme — see public/aqua/NOTICE.md.
+
+   Drawn from measurements of the real 10.0 orbs rather than bitmaps, because the
+   GTK theme's versions were visibly wrong beside them.
+
+   13px across on a 22px pitch. Each orb is a dark saturated rim, a near-white
+   specular crescent just under the top edge, and a body that gets *brighter
+   towards the bottom* — Aqua gel reads as lit from below, and getting that
+   backwards is what makes an imitation look flat. Measured down the centre of the
+   amber orb: rim #422626, specular #f4e9e4, body #e0a032 at the top through
+   #fdd260 to #fdfd8e just above the bottom rim.
+
    The glyphs stay CSS text so they can appear on title-bar hover, as in 10.0. */
 
 .window__light {
@@ -87,23 +102,40 @@ html, body {
   color: transparent;
   text-align: center;
   cursor: default;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
+  background:
+    radial-gradient(
+      ellipse 62% 34% at 50% 13%,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.5) 48%,
+      rgba(255, 255, 255, 0) 78%
+    ),
+    linear-gradient(
+      180deg,
+      var(--orb-dark) 10%,
+      var(--orb-mid) 52%,
+      var(--orb-bright) 88%
+    );
+  box-shadow: inset 0 0 0 1px var(--orb-rim);
 }
 
-.window__light--close { background-image: url("aqua/light-close.png"); }
-.window__light--min   { background-image: url("aqua/light-min.png"); }
-.window__light--zoom  { background-image: url("aqua/light-zoom.png"); }
+.window__light--close { --orb-rim: #7a1717; --orb-dark: #c4554a; --orb-mid: #f8877c; --orb-bright: #fdbcaf; }
+.window__light--min   { --orb-rim: #a54717; --orb-dark: #e0a032; --orb-mid: #fdd260; --orb-bright: #fdfd8e; }
+.window__light--zoom  { --orb-rim: #175917; --orb-dark: #70ad38; --orb-mid: #a3e167; --orb-bright: #d4fd95; }
 
-.window__light:active { background-image: url("aqua/light-close-down.png"); }
+.window__light:active { filter: brightness(0.82); }
 
+/* Background windows show hollow rings, not dimmed colour. Measured off a window
+   sitting behind another: the orbs lose their fill entirely and leave a grey-blue
+   outline over the title bar. This is most of what makes a 10.0 window read as
+   "behind" rather than merely unfocused. */
 .window[data-focused="false"] .window__light {
-  background-image: url("aqua/light-off.png");
+  background: none;
+  box-shadow: inset 0 0 0 1px #a7acb4;
 }
 
 /* Symbols appear only when the pointer is over the title bar, as in 10.0. */
 .window__titlebar:hover .window__light { color: rgba(0, 0, 0, 0.6); }
+.window[data-focused="false"] .window__titlebar:hover .window__light { color: transparent; }
 .window__light:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
 
 .window__title {
@@ -123,15 +155,26 @@ html, body {
 
 /* The toolbar-toggle lozenge at the right of a 10.0 title bar. */
 .window__lozenge {
-  width: 24px;
-  height: 13px;
+  /* Measured: 22x10, outlined #555 on top, #3c3c3c beneath and #929292 at the
+     sides, over a gel that is bright at the top *and* the bottom with a waist in
+     between — the same lozenge as an Aqua push button. */
+  width: 22px;
+  height: 10px;
   flex-shrink: 0;
-  border-radius: 7px;
-  border: none;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-color: #555555 #929292 #3c3c3c;
+  border-radius: 5px;
   padding: 0;
   cursor: default;
-  background: linear-gradient(180deg, #ffffff 0%, #ececec 45%, #d8d8d8 100%);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: linear-gradient(
+    180deg,
+    #f7f7f7 0%,
+    #f4f4f4 20%,
+    #cacaca 50%,
+    #e0e0e0 72%,
+    #ffffff 100%
+  );
 }
 .window__lozenge:active,
 .window__lozenge[aria-pressed="true"] {

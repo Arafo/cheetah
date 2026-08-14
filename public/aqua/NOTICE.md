@@ -42,3 +42,13 @@ reverting is a matter of restoring four blocks and deleting this directory.
 
 The default (blue, pulsing) button is still drawn in CSS regardless: the theme ships
 no blue default-button asset.
+
+
+## Removed: the traffic lights
+
+`light-close.png`, `light-min.png`, `light-zoom.png`, `light-off.png` and
+`light-close-down.png` are gone. Beside the real orbs, measured off 10.0 running
+under QEMU, the theme's versions were visibly wrong — flatter, duller, and lit from
+the wrong direction. They are drawn in `src/styles/aqua.css` now, from the measured
+rim, specular and body ramps, so five files of someone else's GPL-3.0 artwork left
+the repository with them.
