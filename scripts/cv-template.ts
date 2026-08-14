@@ -34,11 +34,11 @@ export function renderCvHtml(cv: CV, projects: Project[]): string {
     .join('');
 
   const education = cv.education
-    .map(
-      (e) =>
-        `<article class="role"><h3>${escape(e.qualification)}</h3>
-         <p class="meta">${escape(e.institution)}</p></article>`,
-    )
+    .map((e) => {
+      const meta = [e.institution, formatDateRange(e)].filter(Boolean).join(' · ');
+      return `<article class="role"><h3>${escape(e.qualification)}</h3>
+         <p class="meta">${escape(meta)}</p></article>`;
+    })
     .join('');
 
   const skills = cv.skills

@@ -31,7 +31,8 @@ export function renderCvText(cv: CV, projects: Project[]): string {
 
   out.push(rule('Education'));
   for (const entry of cv.education) {
-    out.push(`${entry.qualification} — ${entry.institution}`);
+    const dates = formatDateRange(entry);
+    out.push(`${entry.qualification} — ${entry.institution}${dates ? ` (${dates})` : ''}`);
   }
 
   out.push(rule('Skills'));

@@ -34,7 +34,10 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
       cv.education.map((entry) =>
         h('article', { className: 'cv-role' }, [
           h('h3', { className: 'cv-role__title', text: entry.qualification }),
-          h('p', { className: 'cv-role__meta', text: entry.institution }),
+          h('p', {
+            className: 'cv-role__meta',
+            text: [entry.institution, formatDateRange(entry)].filter(Boolean).join(' · '),
+          }),
         ]),
       ),
     ),

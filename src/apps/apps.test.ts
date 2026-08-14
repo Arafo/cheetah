@@ -65,10 +65,13 @@ describe('Résumé', () => {
     expect(container.textContent).toContain('adidas');
   });
 
-  it('omits the date separator entirely while dates are unknown', () => {
+  it('dates every role', () => {
     mountResume(container, ctx);
+    // The layout tolerates an undated role — formatDateRange returns '' and the
+    // separator goes with it — but the timeline is known now, so none should be.
+    for (const role of cv.roles) expect(role.start).toBeTruthy();
     const meta = container.querySelector('.cv-role__meta')!.textContent!;
-    expect(meta).not.toContain('–');
+    expect(meta).toContain('Jan 2024 – Present');
   });
 
   it('offers the PDF as a download', () => {
