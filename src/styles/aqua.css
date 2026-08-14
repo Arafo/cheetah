@@ -89,78 +89,53 @@ html, body {
 
 /* ---------------------------------------------------------- traffic lights
 
-   Drawn from measurements of the real 10.0 orbs rather than bitmaps, because the
-   GTK theme's versions were visibly wrong beside them.
+   Apple's own bitmaps, lifted out of HIToolbox's Extras.rsrc on the installed
+   system — the file that holds every Aqua control as a named `pxm#` resource
+   ("WindowLargeCloseBox" and friends). See reference/extras-rsrc.ts for the
+   format and public/aqua/NOTICE.md for provenance.
 
-   13px across on a 22px pitch. Each orb is a dark saturated rim, a near-white
-   specular crescent just under the top edge, and a body that gets *brighter
-   towards the bottom* — Aqua gel reads as lit from below, and getting that
-   backwards is what makes an imitation look flat. Measured down the centre of the
-   amber orb: rim #422626, specular #f4e9e4, body #e0a032 at the top through
-   #fdd260 to #fdfd8e just above the bottom rim.
+   17x17 assets around a 13px orb: the extra two pixels each side are the soft
+   halo the artwork carries, which is the shadow that shows up under each orb on
+   screen. 17 + the 5px gap gives the 22px centre spacing measured on the real
+   title bar.
 
-   The glyphs stay CSS text so they can appear on title-bar hover, as in 10.0. */
+   The glyphs are part of the artwork rather than CSS text, so the x/-/+ come out
+   exactly as drawn and only when a state that has them is showing. */
 
 .window__light {
-  width: 13px;
-  height: 13px;
+  width: 17px;
+  height: 17px;
   border: none;
   border-radius: 50%;
   padding: 0;
   flex-shrink: 0;
-  font: 9px/13px var(--font-ui);
-  color: transparent;
-  text-align: center;
   cursor: default;
-  background:
-    /* The specular: a tight, near-white band tucked just under the top edge, gone
-       again by a third of the way down. Measured #f3e6e6 two rows into a 13px orb,
-       and #c4554a two rows after that. Spread it any wider and the orb turns
-       matte. */
-    radial-gradient(
-      ellipse 56% 24% at 50% 16%,
-      rgba(255, 255, 255, 0.97) 0%,
-      rgba(255, 255, 255, 0.72) 42%,
-      rgba(255, 255, 255, 0) 74%
-    ),
-    linear-gradient(
-      180deg,
-      var(--orb-dark) 14%,
-      var(--orb-mid) 55%,
-      var(--orb-bright) 86%,
-      var(--orb-edge) 100%
-    );
-  box-shadow:
-    /* The ring is shaded, not uniform: measured near-black (#090909) across the
-       top, tinted at the sides, and a neutral #424242 underneath. Ringing it in
-       one flat colour is what stops it reading as glass. */
-    inset 0 0 0 1px var(--orb-rim),
-    inset 0 2px 2px -1px rgba(0, 0, 0, 0.8),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.28),
-    /* And it sits *on* the title bar rather than in it — #777 immediately below,
-       fading back to the bar over about four pixels. */
-    0 1px 3px rgba(0, 0, 0, 0.42);
+  background: center / 17px 17px no-repeat url("aqua/light-close.png");
 }
 
-.window__light--close { --orb-rim: #7a1717; --orb-dark: #c4554a; --orb-mid: #f8877c; --orb-bright: #fdbcaf; --orb-edge: #e9836f; }
-.window__light--min   { --orb-rim: #a54717; --orb-dark: #e0a032; --orb-mid: #fdd260; --orb-bright: #fdfd8e; --orb-edge: #cdcd3f; }
-.window__light--zoom  { --orb-rim: #175917; --orb-dark: #70ad38; --orb-mid: #a3e167; --orb-bright: #d4fd95; --orb-edge: #91cd47; }
-
-.window__light:active { filter: brightness(0.82); }
-
-/* Background windows show hollow rings, not dimmed colour. Measured off a window
-   sitting behind another: the orbs lose their fill entirely and leave a grey-blue
-   outline over the title bar. This is most of what makes a 10.0 window read as
-   "behind" rather than merely unfocused. */
-.window[data-focused="false"] .window__light {
-  background: none;
-  box-shadow: inset 0 0 0 1px #a7acb4;
-  /* No fill means no gel, and an unfocused window's rings sit flat in the bar. */
-}
+.window__light--close { background-image: url("aqua/light-close.png"); }
+.window__light--min   { background-image: url("aqua/light-min.png"); }
+.window__light--zoom  { background-image: url("aqua/light-zoom.png"); }
 
 /* Symbols appear only when the pointer is over the title bar, as in 10.0. */
-.window__titlebar:hover .window__light { color: rgba(0, 0, 0, 0.6); }
-.window[data-focused="false"] .window__titlebar:hover .window__light { color: transparent; }
+.window__titlebar:hover .window__light--close { background-image: url("aqua/light-close-over.png"); }
+.window__titlebar:hover .window__light--min   { background-image: url("aqua/light-min-over.png"); }
+.window__titlebar:hover .window__light--zoom  { background-image: url("aqua/light-zoom-over.png"); }
+
+.window__light--close:active { background-image: url("aqua/light-close-down.png"); }
+.window__light--min:active   { background-image: url("aqua/light-min-down.png"); }
+.window__light--zoom:active  { background-image: url("aqua/light-zoom-down.png"); }
+
+/* A background window's orbs go pale — near-white with only their edge left, so
+   they read as hollow rings against the title bar. Apple shipped that as its own
+   frame rather than dimming the colour. */
+.window[data-focused="false"] .window__light--close,
+.window[data-focused="false"] .window__titlebar:hover .window__light--close { background-image: url("aqua/light-close-off.png"); }
+.window[data-focused="false"] .window__light--min,
+.window[data-focused="false"] .window__titlebar:hover .window__light--min { background-image: url("aqua/light-min-off.png"); }
+.window[data-focused="false"] .window__light--zoom,
+.window[data-focused="false"] .window__titlebar:hover .window__light--zoom { background-image: url("aqua/light-zoom-off.png"); }
+
 .window__light:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
 
 .window__title {

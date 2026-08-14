@@ -44,11 +44,26 @@ The default (blue, pulsing) button is still drawn in CSS regardless: the theme s
 no blue default-button asset.
 
 
-## Removed: the traffic lights
+## The traffic lights are Apple's own
 
-`light-close.png`, `light-min.png`, `light-zoom.png`, `light-off.png` and
-`light-close-down.png` are gone. Beside the real orbs, measured off 10.0 running
-under QEMU, the theme's versions were visibly wrong — flatter, duller, and lit from
-the wrong direction. They are drawn in `src/styles/aqua.css` now, from the measured
-rim, specular and body ramps, so five files of someone else's GPL-3.0 artwork left
-the repository with them.
+`light-{close,min,zoom}[-over|-down|-off].png` are not from the GTK theme and are
+not drawings. They are Apple's bitmaps, read out of the installed system at
+
+    /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/
+      HIToolbox.framework/Versions/A/Resources/Extras.rsrc
+
+which holds every Aqua control as a named `pxm#` resource — "WindowLargeCloseBox",
+"WindowLargeCollapse", "WindowLargeZoom" among 593 others. `reference/extras-rsrc.ts`
+lists and extracts them and documents the format.
+
+Four states each: normal, with its glyph (shown on title-bar hover, as in 10.0),
+pressed, and the pale unfocused frame that reads as a hollow ring. 17x17 around a
+13px orb — the extra two pixels each side are the soft halo the artwork carries,
+which is the shadow that appears under each orb on screen.
+
+The GTK theme's versions went first, and so did the drawings that replaced them.
+Both were approximations of something that turned out to be sitting in the image
+all along.
+
+Same licensing position as everything else here: Apple's artwork, extracted from
+media the repository owner has, not licensed for redistribution.

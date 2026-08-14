@@ -166,6 +166,41 @@ Max, then hover a middle tile.
 a hovered tile is then byte-for-byte identical to an unhovered one. At Max it is
 dramatic. Unexplained, and worth knowing before concluding the feature is broken.
 
+## Aqua's widget artwork is inside the image
+
+Every Aqua control in 10.0 is a bitmap in one file on the *installed* system —
+not on the install CD:
+
+    /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/
+      HIToolbox.framework/Versions/A/Resources/Extras.rsrc
+
+3.5 MB, 593 `pxm#` resources, and every one of them is **named**:
+"WindowLargeCloseBox", "Bevel Button Corners", "Checkbox", "GrowBoxRight".
+`reference/extras-rsrc.ts --list` prints them; `--extract <id> --out <prefix>`
+writes PNGs.
+
+Getting at it means mounting the disk image on the host:
+
+```bash
+qemu-img convert -U -O raw reference/cheetah.qcow2 /tmp/cheetah.dmg
+hdiutil attach -readonly -nobrowse -imagekey diskimage-class=CRawDiskImage /tmp/cheetah.dmg
+```
+
+`-U` is needed to read the qcow2 while QEMU holds its write lock, and the
+`diskimage-class` hint is needed or hdiutil refuses the raw image outright.
+
+Two things about the payload that cost time:
+
+- The frames are **RGBA**, not the ARGB a QuickDraw-era format suggests. Reading
+  it as ARGB gives recognisable but blue-violet orbs, which is a useful signal:
+  geometry right, channel order wrong.
+- The frames sit at the **end** of the resource, after the header and the 1-bit
+  masks, so count back from the end rather than forward from a guessed offset.
+
+**Measure first, then look for the file.** The measurements were not wasted — they
+are what confirmed the extraction was correct, and what caught the channel order.
+But everything hand-drawn from them could have been the real bitmaps sooner.
+
 ## Where the rig is now
 
 Installed, set up, and sitting on the desktop. `./reference/run-cheetah.sh` boots it.

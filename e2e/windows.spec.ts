@@ -8,14 +8,13 @@ test('a background window shows hollow rings, not coloured orbs', async ({ page 
   const back = page.locator('.window[data-focused="false"]').first();
   const front = page.locator('.window[data-focused="true"]').first();
 
-  // Measured off 10.0: an unfocused window's orbs lose their fill entirely and
-  // leave a grey-blue outline. Dimming the colour is the usual wrong guess.
+  // Apple ships the unfocused state as its own frame in Extras.rsrc — a pale orb
+  // that reads as a hollow ring on the bar — rather than dimming the active one.
   const backLight = back.locator('.window__light').first();
-  await expect(backLight).toHaveCSS('background-image', 'none');
-  await expect(backLight).toHaveCSS('box-shadow', 'rgb(167, 172, 180) 0px 0px 0px 1px inset');
+  await expect(backLight).toHaveCSS('background-image', /light-close-off\.png/);
 
   const frontLight = front.locator('.window__light').first();
-  await expect(frontLight).not.toHaveCSS('background-image', 'none');
+  await expect(frontLight).toHaveCSS('background-image', /light-close\.png/);
 });
 
 test('a background title bar is darker and bluer than the active one', async ({ page }) => {
