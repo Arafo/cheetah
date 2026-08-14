@@ -1,0 +1,23 @@
+# Cloudflare Pages / Netlify header rules. Copied verbatim into the build output.
+
+# Vite fingerprints everything under /assets, so it can be cached forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# These are not fingerprinted, but they are Apple's 2001 artwork and the Doom
+# payload — none of it is going to change. A day is a compromise that keeps a
+# repeat visit cheap without pinning a mistake for a year.
+/aqua/*
+  Cache-Control: public, max-age=86400
+/icons/*
+  Cache-Control: public, max-age=86400
+/wallpapers/*
+  Cache-Control: public, max-age=86400
+/doom/*
+  Cache-Control: public, max-age=86400
+
+# The entry point must always be revalidated, or a deploy never reaches anyone.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
