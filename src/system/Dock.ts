@@ -87,8 +87,18 @@ export function createDock(opts: DockOptions): Dock {
   const magnify = (clientX: number) => {
     if (!opts.prefs.get().dockMagnification) return;
     const rect = el.getBoundingClientRect();
-    const centre = rect.left + rect.width / 2;
     const n = tiles.length;
+    /**
+     * The Dock's centre *before* the slide below moves it.
+     *
+     * Reading the live rect includes last frame's shift, so the curve gets
+     * evaluated against a centre it moved itself — the pointer never quite lands
+     * where the maths thinks it does, and the row hunts. `left: 50%` with
+     * `translateX(-50%)` keeps the resting centre fixed however wide the row
+     * grows, so undoing the shift recovers it exactly.
+     */
+    const shifted = Number.parseFloat(el.style.getPropertyValue('--dock-shift')) || 0;
+    const centre = rect.left + rect.width / 2 - shifted;
 
     const widths = tiles.map((tile, i) => {
       const scale = tileScale(clientX - (centre + baseCentre(i, n, PITCH)));
@@ -111,12 +121,23 @@ export function createDock(opts: DockOptions): Dock {
     const restingLeft = centre - (n * PITCH) / 2;
     const fromLeft = clientX - restingLeft;
     const index = Math.floor(fromLeft / PITCH);
-    let ahead = 0;
-    for (let j = 0; j < Math.min(Math.max(index, 0), n); j++) ahead += widths[j]!;
-    if (index >= 0 && index < n) {
+    const total = widths.reduce((a, b) => a + b, 0);
+
+    // Where the point under the pointer ends up once the cells have grown.
+    // Beyond either end the mapping has to keep going at 1:1 rather than stop at
+    // the last cell: clamping there makes the offset lurch the moment the pointer
+    // leaves the row — a 2px move produced a 226px jump just past the right edge.
+    let ahead: number;
+    if (index < 0) {
+      ahead = fromLeft;
+    } else if (index >= n) {
+      ahead = total + (fromLeft - n * PITCH);
+    } else {
+      ahead = 0;
+      for (let j = 0; j < index; j++) ahead += widths[j]!;
       ahead += widths[index]! * ((fromLeft - index * PITCH) / PITCH);
     }
-    const grownLeft = centre - widths.reduce((a, b) => a + b, 0) / 2;
+    const grownLeft = centre - total / 2;
     el.style.setProperty('--dock-shift', `${(clientX - (grownLeft + ahead)).toFixed(2)}px`);
   };
 

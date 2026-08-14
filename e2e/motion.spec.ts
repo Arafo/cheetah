@@ -115,3 +115,54 @@ test('the shelf keeps its height when a tile is magnified', async ({ page }) => 
     .evaluate((el) => el.querySelector('img')!.getBoundingClientRect().top);
   expect(iconTop).toBeLessThan(magnified.y);
 });
+
+test('magnification stays smooth across the ends of the dock', async ({ page }) => {
+  await page.goto('/');
+
+  const worst = await page.evaluate(() => {
+    const dock = document.querySelector('.dock') as HTMLElement;
+    const first = document.querySelector('.dock__tile') as HTMLElement;
+    const box = dock.getBoundingClientRect();
+    const y = box.top + 40;
+    let previous: number | null = null;
+    let biggest = 0;
+
+    // Sweep well past both ends: the discontinuity this guards against only shows
+    // up as the pointer crosses out of the row, where the position mapping used to
+    // stop instead of carrying on 1:1. A 2px step moved the Dock 226px.
+    for (let x = box.left - 140; x <= box.right + 140; x += 2) {
+      dock.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
+      const left = first.getBoundingClientRect().left;
+      if (previous !== null) biggest = Math.max(biggest, Math.abs(left - previous));
+      previous = left;
+    }
+    return biggest;
+  });
+
+  // A 2px pointer step can slide the row at most 2px. Anything beyond that is a jump.
+  expect(worst).toBeLessThan(4);
+});
+
+test('the tile under the pointer stays under the pointer', async ({ page }) => {
+  await page.goto('/');
+
+  const escaped = await page.evaluate(() => {
+    const dock = document.querySelector('.dock') as HTMLElement;
+    const box = dock.getBoundingClientRect();
+    const y = box.top + 40;
+    let worst = 0;
+    for (let x = box.left + 6; x <= box.right - 6; x += 3) {
+      dock.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
+      const tile = (document.elementFromPoint(x, y) as HTMLElement | null)?.closest('.dock__tile');
+      if (!tile) { worst = 999; continue; }
+      const r = tile.getBoundingClientRect();
+      if (x < r.left || x > r.right) {
+        worst = Math.max(worst, Math.min(Math.abs(x - r.left), Math.abs(x - r.right)));
+      }
+    }
+    return worst;
+  });
+
+  // Otherwise hovering one app and clicking opens its neighbour.
+  expect(escaped).toBeLessThan(1);
+});
