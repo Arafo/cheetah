@@ -63,26 +63,23 @@
   font: 11px var(--font-ui);
   background: linear-gradient(180deg, #f4f4f4, #fff);
 }
-.safari__bookmarks {
-  display: flex;
-  gap: 3px;
-  padding: 4px 9px;
-  background: linear-gradient(180deg, #dedede, #cccccc);
-  border-bottom: 1px solid #a5a5a5;
-}
-.safari__bookmark {
+.safari__frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
   border: none;
-  background: none;
-  font: 11px var(--font-ui);
-  padding: 2px 9px;
-  border-radius: 9px;
-  cursor: default;
+  display: block;
+  background: #fff;
 }
-.safari__bookmark:hover { background: rgba(0, 0, 0, 0.09); }
-.safari__body { flex: 1; overflow: auto; padding: 14px 16px; font-size: 12px; }
-.safari__external { color: #1f5fa8; word-break: break-all; }
+.safari__external { color: #1f5fa8; text-decoration: none; white-space: nowrap; }
+.safari__external:hover { text-decoration: underline; }
+.safari__status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .safari__status {
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   padding: 2px 9px;
   font-size: 10px;
   color: #555;
@@ -223,7 +220,7 @@
 }
 
 /* ===========================================================================
-   Palabro — a framed site, so the app is a frame plus a way out of it
+   Palabro - a framed site, so the app is a frame plus a way out of it
    =========================================================================== */
 
 .palabro {

@@ -4,13 +4,13 @@
  *   node reference/extras-rsrc.ts --list
  *   node reference/extras-rsrc.ts --extract 200 --out out/close
  *
- * Every Aqua control in 10.0 — buttons, scrollbars, checkboxes, the window
- * buttons — is a bitmap in one file:
+ * Every Aqua control in 10.0 - buttons, scrollbars, checkboxes, the window
+ * buttons - is a bitmap in one file:
  *
  *   /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/
  *     HIToolbox.framework/Versions/A/Resources/Extras.rsrc
  *
- * 3.5 MB, 593 `pxm#` resources, and — the part that makes this tractable — every
+ * 3.5 MB, 593 `pxm#` resources, and - the part that makes this tractable - every
  * one of them is *named*: "WindowLargeCloseBox", "Bevel Button Corners",
  * "Checkbox", and so on. It is not on the install CD; it only exists once the OS
  * is installed, so it has to come off the disk image.
@@ -24,14 +24,14 @@
  * ## The `pxm#` payload
  *
  * A short header, then one or more 1-bit masks, then the frames packed at the
- * *end* of the resource: 19x19 pixels, 8 bits per channel, **RGBA** — not the
+ * *end* of the resource: 19x19 pixels, 8 bits per channel, **RGBA** - not the
  * ARGB you would expect from a QuickDraw-era format. Reading it as ARGB produces
  * recognisable but blue-violet orbs, which is a good sign you have the geometry
  * right and the channel order wrong.
  *
  * Frames are laid out as: 0 normal, 1 with its glyph, 2 inactive, 3 pressed. The
  * remainder are further disabled variants. The orb occupies 13x13 inside the
- * 19x19 frame and carries no shadow — what looks like a shadow on screen is
+ * 19x19 frame and carries no shadow - what looks like a shadow on screen is
  * drawn by the window frame, not baked into the artwork.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -158,7 +158,7 @@ function main(): void {
     all = readResources(rsrc);
   } catch {
     console.error(`cannot read ${rsrc}`);
-    console.error('Mount the installed disk first — see reference/README.md.');
+    console.error('Mount the installed disk first - see reference/README.md.');
     process.exit(1);
   }
 

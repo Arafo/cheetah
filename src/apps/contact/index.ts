@@ -13,7 +13,7 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
       h('h1', { className: 'cv-hero__name', text: 'Get in touch' }),
       h('p', {
         className: 'cv-hero__headline',
-        text: `${cv.shortName} — ${cv.location}`,
+        text: `${cv.shortName} · ${cv.location}`,
       }),
     ]),
 

@@ -11,12 +11,12 @@ export interface CommandResult {
   action?: TerminalAction;
 }
 
-const OPENABLE = ['about', 'resume', 'projects', 'contact', 'preview', 'finder', 'safari', 'itunes', 'sysprefs'];
+const OPENABLE = ['resume', 'projects', 'contact', 'preview', 'finder', 'safari', 'itunes', 'sysprefs'];
 
 const FILES: Record<string, () => string[]> = {
   'resume.txt': () => [
     cv.name,
-    `${cv.headline} — ${cv.location}`,
+    `${cv.headline} · ${cv.location}`,
     '',
     ...cv.roles.flatMap((role) => {
       const dates = formatDateRange(role);
@@ -27,7 +27,7 @@ const FILES: Record<string, () => string[]> = {
       ];
     }),
     'Education',
-    ...cv.education.map((e) => `  ${e.qualification} — ${e.institution}`),
+    ...cv.education.map((e) => `  ${e.qualification} · ${e.institution}`),
     '',
     'Skills',
     ...cv.skills.map((g) => `  ${g.name}: ${g.items.join(', ')}`),

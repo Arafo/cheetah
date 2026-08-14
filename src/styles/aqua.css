@@ -38,7 +38,7 @@ html, body {
   /* Measured off two real windows: the shadow reaches about #22 directly under
      the bottom edge over a #f1 background and fades over ~19px, while at the sides
      it only reaches #73 over white and fades over ~16px. So it is strong and
-     offset downwards, not the broad even haze that was here — that read about
+     offset downwards, not the broad even haze that was here - that read about
      0.25 alpha under the edge where the real thing is nearer 0.85, which is why
      the windows looked like they were printed on the desktop rather than floating
      above it. */
@@ -90,7 +90,7 @@ html, body {
 /* ---------------------------------------------------------- traffic lights
 
    Apple's own bitmaps, lifted out of HIToolbox's Extras.rsrc on the installed
-   system — the file that holds every Aqua control as a named `pxm#` resource
+   system - the file that holds every Aqua control as a named `pxm#` resource
    ("WindowLargeCloseBox" and friends). See reference/extras-rsrc.ts for the
    format and public/aqua/NOTICE.md for provenance.
 
@@ -126,7 +126,7 @@ html, body {
 .window__light--min:active   { background-image: url("aqua/light-min-down.png"); }
 .window__light--zoom:active  { background-image: url("aqua/light-zoom-down.png"); }
 
-/* A background window's orbs go pale — near-white with only their edge left, so
+/* A background window's orbs go pale - near-white with only their edge left, so
    they read as hollow rings against the title bar. Apple shipped that as its own
    frame rather than dimming the colour. */
 .window[data-focused="false"] .window__light--close,
@@ -157,7 +157,7 @@ html, body {
 .window__lozenge {
   /* Measured: 22x10, outlined #555 on top, #3c3c3c beneath and #929292 at the
      sides, over a gel that is bright at the top *and* the bottom with a waist in
-     between — the same lozenge as an Aqua push button. */
+     between - the same lozenge as an Aqua push button. */
   width: 22px;
   height: 10px;
   flex-shrink: 0;
@@ -270,7 +270,7 @@ html, body {
 }
 
 /* ===========================================================================
-   Gel buttons — 9-sliced from the real lozenge so the caps keep their shape.
+   Gel buttons - 9-sliced from the real lozenge so the caps keep their shape.
    =========================================================================== */
 
 .btn-aqua {
@@ -306,7 +306,7 @@ html, body {
 .btn-aqua:active { border-image-source: url("aqua/button-pressed.png"); }
 .btn-aqua:focus-visible { outline: 2px solid #1f6feb; outline-offset: 2px; }
 
-/* The default button is Apple's blue asset rather than a CSS approximation —
+/* The default button is Apple's blue asset rather than a CSS approximation -
    the previous note here said the theme shipped no blue default button, which
    was true of the GTK theme and not of HIToolbox. It still pulses about every
    two seconds, as 10.0's did, but now by breathing the real artwork rather than
@@ -386,7 +386,7 @@ textarea:focus {
 
 /* The puff when something is dragged off the Dock.
 
-   Apple's own frames, from Dock.app/Contents/Resources/poof.pdf — five 128x128
+   Apple's own frames, from Dock.app/Contents/Resources/poof.pdf - five 128x128
    cells, each stored beside its mask, stacked here into one strip. It plays as a
    flipbook rather than a fade: the cloud bursts, breaks into pieces and thins
    out, which a scaling blob of gradients cannot imitate. */

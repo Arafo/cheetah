@@ -6,7 +6,7 @@
  * builder does not have: fetching one there gets as far as downloading and then
  * fails to launch, because the headless shell links against system libraries the
  * build image lacks and installing those needs root. The build verifies the
- * committed PDF instead — see render-cv.ts.
+ * committed PDF instead - see render-cv.ts.
  *
  * Playwright is already a devDependency for e2e, so this costs no new dependency
  * and gives full typographic control.

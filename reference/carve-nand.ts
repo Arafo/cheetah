@@ -4,15 +4,15 @@
  *   node reference/carve-nand.ts out/            everything it can find
  *   node reference/carve-nand.ts out/ --min 50   only images 50px and larger
  *
- * The NAND is a page-level dump — banks of 2112-byte `.page` files, 2048 bytes of
- * data plus a 64-byte spare area — not a mountable volume, so files have to be
+ * The NAND is a page-level dump - banks of 2112-byte `.page` files, 2048 bytes of
+ * data plus a 64-byte spare area - not a mountable volume, so files have to be
  * carved rather than read. Three things make that tractable:
  *
  *   1. File data is page-aligned, so a PNG signature at offset 0 of a page marks
  *      the start of a file.
  *   2. A PNG carries a CRC on every chunk. Reassembling pages in the wrong order
  *      cannot produce a file whose CRCs all check out, so the format validates the
- *      guess for us — no need to understand the FTL.
+ *      guess for us - no need to understand the FTL.
  *   3. Only two page orders occur in practice: consecutive pages within one bank
  *      for small files, and striped round-robin across banks for larger ones.
  *

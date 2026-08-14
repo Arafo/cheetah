@@ -6,10 +6,10 @@ measuring the mobile shell the way `run-cheetah.sh` is used for the desktop.
 ## Two things to know before relying on it
 
 **It is not the iPhone.** qemu-ios emulates the iPod Touch 1G and 2G. There is no
-iPhone target, so **iPhone OS 1.0 cannot be booted** — 1.0 shipped only on the
+iPhone target, so **iPhone OS 1.0 cannot be booted** - 1.0 shipped only on the
 original iPhone. The iPod Touch 1G shipped with **1.1**.
 
-That is still a good reference for *chrome* — status bar, Springboard grid, icon
+That is still a good reference for *chrome* - status bar, Springboard grid, icon
 geometry and spacing, nav bars, slide-to-unlock are all but identical between 1.0 and
 1.1. It is a **bad** reference for *content*: the iPod Touch home screen has no Phone,
 Mail or SMS, and the app arrangement differs. Measure pixels from it; ignore what is
@@ -42,13 +42,13 @@ compiler:
 
 - **OpenSSL headers.** macOS ships none; hence `openssl@3` and the explicit include path.
 - **`-Wno-int-conversion`.** Clang 15+ made implicit int-to-pointer conversion an error.
-  The instance that stopped the build (`ipod_touch_sha1.c:55`) is benign — `swapLong`
+  The instance that stopped the build (`ipod_touch_sha1.c:55`) is benign - `swapLong`
   takes a `void *` but immediately casts it back to `uint64_t` and never dereferences,
   so the value round-trips correctly on a 64-bit host. Relaxing the check was the
   proportionate fix rather than patching files one at a time, but it does mean any
   genuine pointer bug elsewhere would also be silenced.
 
-## Firmware — you supply this
+## Firmware - you supply this
 
 Not included, and cannot be. This is Apple's copyrighted software, extracted from an
 iPod Touch 1G IPSW you own.
@@ -74,7 +74,7 @@ devos50 documents extraction here:
 The launcher checks for each file and names what is missing rather than failing
 obscurely.
 
-## Current state: boots, black screen — cause identified
+## Current state: boots, black screen - cause identified
 
 iPhone OS 1.1 boots. SpringBoard starts, configures for N45AP, passes lockdown and
 draws its status bar at a genuine 320x480. Nothing else appears.
@@ -86,7 +86,7 @@ SpringBoard: Standard Out/Error: MBX is non-VGP, framework compiled for VGP
 SpringBoard: Standard Out/Error: LayerKit: OpenGLES can't init: 0x3003.
 ```
 
-LayerKit tries to initialise OpenGL ES on the MBX — the PowerVR GPU in the 1G —
+LayerKit tries to initialise OpenGL ES on the MBX - the PowerVR GPU in the 1G -
 which the emulator does not implement, and compositing fails with EGL_BAD_ALLOC.
 The status bar survives because it is drawn straight to the framebuffer; everything
 else on the home screen goes through LayerKit.
@@ -101,7 +101,7 @@ devos50's documented command uses `-serial mon:stdio` for the same reason.
 ### Applying the fix is not straightforward
 
 `LK_ENABLE_MBX2D` is an environment variable inside the guest, so it has to go into
-SpringBoard's launchd plist in the NAND — and the NAND is a page-level dump, eight
+SpringBoard's launchd plist in the NAND - and the NAND is a page-level dump, eight
 banks of ~16,600 2112-byte `.page` files, not a mountable volume.
 
 The strings are stored in the clear, so the relevant pages are findable:
@@ -111,13 +111,13 @@ grep -rl "LK_ENABLE_MBX2D" reference/firmware/nand
 ```
 
 That turns up the SpringBoard launchd plist in `bank1` and `bank5`, and LayerKit's
-own string table in `bank7`. Curiously `bank1` already reads `LK_ENABLE_MBX2DQ0` —
+own string table in `bank7`. Curiously `bank1` already reads `LK_ENABLE_MBX2DQ0` -
 in binary-plist encoding `0x51` introduces a one-character string, so that copy
 already carries the value `"0"`. NAND retains multiple versions of a page, so the
 live filesystem is evidently reading a different one.
 
-The emulator does no ECC or checksum validation — `itnand` just `fread`s 2048 data
-bytes plus a 64-byte spare — so a length-preserving edit is mechanically safe.
+The emulator does no ECC or checksum validation - `itnand` just `fread`s 2048 data
+bytes plus a 64-byte spare - so a length-preserving edit is mechanically safe.
 
 **Attempted, and it does not work.** `patch-nand-mbx.sh` copies the 2048 data bytes
 from the page that carries the value over the page that does not, keeping each page's
@@ -131,7 +131,7 @@ carries FTL metadata that has to correspond to the data it accompanies. Overwrit
 one with the other's bytes breaks something the filesystem depends on.
 
 The script is kept because it is reversible, self-verifying, and documents the
-approach — but it should not be run expecting a fix. Reverting is:
+approach - but it should not be run expecting a fix. Reverting is:
 
 ```bash
 find reference/firmware/nand -name '*.page.orig' -exec sh -c 'mv "$1" "${1%.orig}"' _ {} \;
@@ -143,9 +143,9 @@ issue #29.
 
 ### Also seen, and harmless
 
-- `Apple80211GetIfListCopy failed` — WiFi polling against an unimplemented SDIO
+- `Apple80211GetIfListCopy failed` - WiFi polling against an unimplemented SDIO
   controller. Noisy, not fatal.
-- `pmu go hib` at the end — the device putting itself to sleep, upstream issue #19.
+- `pmu go hib` at the end - the device putting itself to sleep, upstream issue #19.
 
 ## Measuring
 

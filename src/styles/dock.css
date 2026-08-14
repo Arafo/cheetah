@@ -5,7 +5,7 @@
   align-items: flex-end;
   overflow: visible;
   /* Measured off the real 10.0 Dock at the default size (reference/README.md):
-     52px icons on a 64px pitch, so a 12px gap — this was 6px, which packed the
+     52px icons on a 64px pitch, so a 12px gap - this was 6px, which packed the
      tiles half as far apart as the real thing. The padding is deliberately
      lopsided: 16px above the icons and 5px below, because the headroom is what
      a magnified tile grows into. */
@@ -36,13 +36,13 @@
      from its top border down, so there is no corner radius to round. */
   border-radius: 0;
   /* The shelf does not grow. Measured: its top border stays at the same y whether
-     a tile is magnified or not — magnified icons overflow above it rather than
+     a tile is magnified or not - magnified icons overflow above it rather than
      inflating the box. Letting the flex container size to its tallest child was
      what made magnification look like the whole Dock was swelling. */
   height: 74px;
   box-sizing: border-box;
   /* No backdrop blur and no outer glow. 10.0 alpha-blended the shelf straight
-     over the desktop — blurring what is behind a surface arrived with 10.10, and
+     over the desktop - blurring what is behind a surface arrived with 10.10, and
      the pixels just above the real shelf's border are plain desktop blue with no
      dark halo. Both were making it look glossier and softer than the original,
      which is flatter than it looks in memory. */
@@ -102,7 +102,7 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  /* No plaque in 10.0 — black type with a white glow, straight over whatever is
+  /* No plaque in 10.0 - black type with a white glow, straight over whatever is
      behind it. The rounded bubble belongs to a much later release. */
   text-shadow:
     0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff,

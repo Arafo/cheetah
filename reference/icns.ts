@@ -13,7 +13,7 @@
  *
  * `sips` picks `ICN#`, so converting one of these gives a two-colour silhouette
  * and nothing else. That is what made six icons look empty when they were first
- * pulled off the install media — the artwork was there the whole time, in `il32`.
+ * pulled off the install media - the artwork was there the whole time, in `il32`.
  *
  * The packing is PackBits with a twist: a length byte under 0x80 introduces
  * `n + 1` literal bytes, and one at or above 0x80 repeats the next byte

@@ -2,7 +2,7 @@
  * Desktop backgrounds.
  *
  * The bitmaps are the wallpapers Mac OS X 10.0 actually shipped with, retrieved at the
- * repository owner's direction — provenance and licensing in public/wallpapers/NOTICE.md.
+ * repository owner's direction - provenance and licensing in public/wallpapers/NOTICE.md.
  * Only the selected one is ever fetched, since a background-image that is never applied
  * is never requested.
  *

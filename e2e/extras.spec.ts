@@ -53,16 +53,22 @@ test('system preferences moves the dock', async ({ page }) => {
   await expect(page.locator('.dock')).toHaveAttribute('data-position', 'left');
 });
 
-test('safari browses local pages but refuses to frame the web', async ({ page }) => {
+test('safari opens on google.com and navigates', async ({ page }) => {
   await page.goto('/');
   await page.locator('.dock__tile[aria-label="Safari"]').click();
 
-  await page.locator('.safari__bookmark', { hasText: 'Projects' }).click();
-  await expect(page.locator('.safari__body')).toContainText('Photon Mapping');
+  const address = page.locator('.safari__address');
+  await expect(address).toHaveValue('https://www.google.com/');
+  // The frame gets Google's embeddable variant; the address bar shows the URL
+  // that was asked for, as a browser does.
+  await expect(page.locator('.safari__frame')).toHaveAttribute('src', /igu=1/);
 
-  await page.locator('.safari__address').fill('https://example.com');
-  await page.locator('.safari__address').press('Enter');
-  await expect(page.locator('.safari__external')).toHaveAttribute('href', 'https://example.com');
+  await address.fill('example.com');
+  await address.press('Enter');
+  await expect(address).toHaveValue('https://example.com');
+
+  await page.locator('[aria-label="Back"]').click();
+  await expect(address).toHaveValue('https://www.google.com/');
 });
 
 test('itunes plays and pauses', async ({ page }) => {

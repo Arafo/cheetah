@@ -21,7 +21,7 @@ let logoSeq = 0;
 
 /**
  * Drawn rather than typed. The Apple logo lives at U+F8FF, a private-use codepoint
- * that only resolves on Apple platforms — everywhere else it renders as a blank box.
+ * that only resolves on Apple platforms - everywhere else it renders as a blank box.
  *
  * It is blue, not black. Sampled down the middle of the real logo under QEMU: a
  * vivid #0d33ec core with a near-white specular band across the upper third, going
@@ -106,7 +106,7 @@ export function createMenuBar(opts: MenuBarOptions): MenuBar {
 
   /**
    * Once a menu is open, sliding across the bar switches menus without another
-   * click — the behaviour that makes a real menu bar feel right.
+   * click - the behaviour that makes a real menu bar feel right.
    */
   function attach(button: HTMLElement, items: () => MenuItem[]): void {
     const show = () => {

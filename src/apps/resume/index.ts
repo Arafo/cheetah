@@ -24,7 +24,7 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
   container.append(
     h('div', { className: 'cv-hero' }, [
       h('h1', { className: 'cv-hero__name', text: cv.name }),
-      h('p', { className: 'cv-hero__headline', text: `${cv.headline} — ${cv.location}` }),
+      h('p', { className: 'cv-hero__headline', text: `${cv.headline} · ${cv.location}` }),
     ]),
 
     section('Experience', cv.roles.map(roleBlock)),

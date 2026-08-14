@@ -14,7 +14,7 @@ test('the dock opens each core app', async ({ page }) => {
   await page.locator('.dock__tile[aria-label="Projects"]').click();
   await expect(page.locator('.window[data-focused="true"]')).toContainText('Photon Mapping');
 
-  // Contact shows handles, not URLs — assert on the href that actually navigates.
+  // Contact shows handles, not URLs - assert on the href that actually navigates.
   await page.locator('.dock__tile[aria-label="Contact"]').click();
   const focused = page.locator('.window[data-focused="true"]');
   await expect(focused).toContainText('rafa.marcen@gmail.com');

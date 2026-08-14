@@ -33,7 +33,7 @@ function mountShell(shell: ShellId): void {
   if (shell === 'aqua') {
     const aqua = createAquaShell({ root, registry, prefs });
     teardown = aqua.destroy;
-    // The résumé is the reason anyone is here — open it rather than making them hunt.
+    // The résumé is the reason anyone is here - open it rather than making them hunt.
     void aqua.openApp('resume');
   } else {
     const ios = createIPhoneOSShell({ root, registry, prefs });
@@ -47,6 +47,6 @@ function evaluate(): void {
 
 evaluate();
 
-// Only rebuilds when the choice actually changes — resizing within a shell is a no-op.
+// Only rebuilds when the choice actually changes - resizing within a shell is a no-op.
 window.addEventListener('resize', evaluate);
 prefs.subscribe(evaluate);

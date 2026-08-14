@@ -31,7 +31,7 @@ export const projects: Project[] = [
     id: 'syncopia',
     name: 'Syncopia',
     description:
-      'A 3D racing game built in Unity — the final year project for a Computer Science degree at the University of Zaragoza.',
+      'A 3D racing game built in Unity, the final year project for a Computer Science degree at the University of Zaragoza.',
     href: 'http://arafo.github.io/Syncopia',
     tech: ['Unity', 'C#', '3D'],
     featured: false,

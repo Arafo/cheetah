@@ -1,19 +1,6 @@
 import type { AppManifest } from './types';
 import { icons, iosIcons } from '../ui/icons';
 
-export const aboutManifest: AppManifest = {
-  id: 'about',
-  name: 'About Me',
-  icon: icons.about,
-  iconIOS: iosIcons['about'],
-  defaultSize: { w: 460, h: 420 },
-  minSize: { w: 320, h: 240 },
-  resizable: true,
-  shells: ['aqua', 'iphoneos'],
-  inDock: true,
-  load: () => import('./about/index'),
-};
-
 export const resumeManifest: AppManifest = {
   id: 'resume',
   name: 'Résumé',
@@ -131,32 +118,6 @@ export const itunesManifest: AppManifest = {
   load: () => import('./itunes/index'),
 };
 
-export const chessManifest: AppManifest = {
-  id: 'chess',
-  name: 'Chess',
-  icon: icons.chess,
-  iconIOS: iosIcons['chess'],
-  defaultSize: { w: 360, h: 470 },
-  minSize: { w: 330, h: 400 },
-  resizable: true,
-  shells: ['aqua', 'iphoneos'],
-  inDock: true,
-  load: () => import('./chess/index'),
-};
-
-export const minesweeperManifest: AppManifest = {
-  id: 'minesweeper',
-  name: 'Minesweeper',
-  icon: icons.minesweeper,
-  iconIOS: iosIcons['minesweeper'],
-  defaultSize: { w: 300, h: 340 },
-  minSize: { w: 260, h: 300 },
-  resizable: true,
-  shells: ['aqua', 'iphoneos'],
-  inDock: true,
-  load: () => import('./minesweeper/index'),
-};
-
 export const doomManifest: AppManifest = {
   id: 'doom',
   name: 'Doom',
@@ -185,7 +146,6 @@ export const palabroManifest: AppManifest = {
 
 export const coreApps: AppManifest[] = [
   finderManifest,
-  aboutManifest,
   resumeManifest,
   projectsManifest,
   contactManifest,
@@ -193,8 +153,6 @@ export const coreApps: AppManifest[] = [
   safariManifest,
   terminalManifest,
   itunesManifest,
-  chessManifest,
-  minesweeperManifest,
   palabroManifest,
   doomManifest,
   sysprefsManifest,

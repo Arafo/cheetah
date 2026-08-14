@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Boots Mac OS X 10.0 under QEMU as a *reference rig* — something to measure the
+# Boots Mac OS X 10.0 under QEMU as a *reference rig* - something to measure the
 # real interface against, not something to ship. See reference/README.md.
 #
 #   ./reference/run-cheetah.sh              boot from the disk image
@@ -25,7 +25,7 @@ fi
 
 # mac99 emulates a Power Macintosh G4, the machine 10.0 actually ran on.
 #
-# NOT via=pmu. That flag is the reason the pointer does not work under 10.0 — the
+# NOT via=pmu. That flag is the reason the pointer does not work under 10.0 - the
 # emaculation moderators are explicit that "mac99,via=pmu will not allow the mouse to
 # work with OSX 10.0". Plain mac99 uses CUDA, whose ADB mouse 10.0 drives correctly.
 # via=pmu is advice for later releases, and applying it here cost several rounds of
@@ -70,7 +70,7 @@ if [[ "${1:-}" == "--install" ]]; then
   fi
   if [[ ! -f "$DISK" ]]; then
     # Not a bare qemu-img create. A raw, unpartitioned image has no volume on it,
-    # and 10.0's Select Destination lists volumes — so a blank disk shows up as no
+    # and 10.0's Select Destination lists volumes - so a blank disk shows up as no
     # destination at all. Give it an Apple Partition Map and an HFS+ volume first;
     # the installer can then see it and reformat it itself if it wants to.
     echo "Creating a 6 GB disk with an Apple Partition Map at $DISK"

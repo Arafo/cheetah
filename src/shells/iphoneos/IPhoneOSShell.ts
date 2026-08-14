@@ -19,7 +19,7 @@ export interface IPhoneOSShell {
 }
 
 /**
- * iPhone OS 1.0. Runs the same apps as the Aqua shell — an app never learns which
+ * iPhone OS 1.0. Runs the same apps as the Aqua shell - an app never learns which
  * shell mounted it. One app is visible at a time; Home unmounts it.
  */
 export function createIPhoneOSShell(opts: IPhoneOSShellOptions): IPhoneOSShell {

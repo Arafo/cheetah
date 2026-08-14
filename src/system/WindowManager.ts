@@ -125,7 +125,7 @@ export class WindowManager {
   }
 
   /**
-   * Sends the focused window to the back, bringing the next one forward —
+   * Sends the focused window to the back, bringing the next one forward -
    * the behaviour of Cmd+` in Aqua. Minimized windows are not candidates.
    */
   cycle(): void {

@@ -6,8 +6,8 @@
 # Without this the iPod Touch 1G boots to a black screen below the status bar, with
 # "LayerKit: OpenGLES can't init: 0x3003" on the guest console. Upstream issue #29.
 #
-# The NAND ships with two versions of SpringBoard's launchd plist — the FTL keeps old
-# and new copies of a logical page — and only one of them carries the environment
+# The NAND ships with two versions of SpringBoard's launchd plist - the FTL keeps old
+# and new copies of a logical page - and only one of them carries the environment
 # variable. This copies the data from the version that has it over the version that
 # does not, leaving each page's 64-byte spare area untouched.
 #
@@ -50,7 +50,7 @@ for path, _, ok in pages:
 if not good:
     sys.exit("\nno page carries the value; this patch cannot source it")
 if not bad:
-    print("\nEvery copy already carries it — nothing to do.")
+    print("\nEvery copy already carries it - nothing to do.")
     sys.exit(0)
 
 source = good[0][1][:DATA]

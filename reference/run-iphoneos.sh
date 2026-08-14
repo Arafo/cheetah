@@ -5,7 +5,7 @@
 #
 #   ./reference/run-iphoneos.sh
 #
-# Requires firmware you supply yourself — see reference/IPHONEOS.md.
+# Requires firmware you supply yourself - see reference/IPHONEOS.md.
 #
 set -euo pipefail
 

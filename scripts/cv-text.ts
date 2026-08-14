@@ -6,7 +6,7 @@ const rule = (title: string) => `\n${title.toUpperCase()}\n${'-'.repeat(title.le
 
 /**
  * A plain-text résumé at a stable URL, so the CV is readable without the
- * desktop interface at all — required by the spec's accessibility section.
+ * desktop interface at all - required by the spec's accessibility section.
  */
 export function renderCvText(cv: CV, projects: Project[]): string {
   const out: string[] = [];
@@ -23,7 +23,7 @@ export function renderCvText(cv: CV, projects: Project[]): string {
   out.push(rule('Experience'));
   for (const role of cv.roles) {
     const dates = formatDateRange(role);
-    out.push(`${role.title} — ${role.company}${dates ? ` (${dates})` : ''}`);
+    out.push(`${role.title}, ${role.company}${dates ? ` (${dates})` : ''}`);
     out.push(role.summary);
     for (const highlight of role.highlights) out.push(`  * ${highlight}`);
     out.push('');
@@ -32,7 +32,7 @@ export function renderCvText(cv: CV, projects: Project[]): string {
   out.push(rule('Education'));
   for (const entry of cv.education) {
     const dates = formatDateRange(entry);
-    out.push(`${entry.qualification} — ${entry.institution}${dates ? ` (${dates})` : ''}`);
+    out.push(`${entry.qualification}, ${entry.institution}${dates ? ` (${dates})` : ''}`);
   }
 
   out.push(rule('Skills'));
@@ -42,7 +42,7 @@ export function renderCvText(cv: CV, projects: Project[]): string {
 
   out.push(rule('Projects'));
   for (const project of projects) {
-    out.push(`${project.name} — ${project.href}`);
+    out.push(`${project.name}: ${project.href}`);
     out.push(`  ${project.description}`);
   }
 

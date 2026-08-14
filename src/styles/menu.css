@@ -20,7 +20,7 @@
 }
 
 .menu--sub {
-  /* Nested, revealed on hover — no second layer to position or dismiss. */
+  /* Nested, revealed on hover - no second layer to position or dismiss. */
   display: none;
   top: -4px;
   left: 100%;

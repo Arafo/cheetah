@@ -161,7 +161,7 @@ export function defaultAppMenus(ctx: MenuContext, appId: string | null): MenuDef
         {
           kind: 'item',
           label: `${appId ? titleCase(appId) : 'Mac OS X'} Help`,
-          action: () => ctx.openApp('about'),
+          action: () => ctx.openApp('resume'),
         },
         { kind: 'separator' },
         { kind: 'item', label: 'Open the Terminal', action: () => ctx.openApp('terminal') },

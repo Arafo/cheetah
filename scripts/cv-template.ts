@@ -59,7 +59,7 @@ export function renderCvHtml(cv: CV, projects: Project[]): string {
     .join('');
 
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>${escape(cv.name)} — CV</title>
+<html lang="en"><head><meta charset="utf-8"><title>${escape(cv.name)} CV</title>
 <style>
   @page { size: A4; margin: 14mm 15mm; }
   /* A printed document is always light. Without this, a renderer or reader in dark

@@ -2,14 +2,14 @@ import { test, expect } from '@playwright/test';
 
 test('a background window shows hollow rings, not coloured orbs', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.dock__tile[aria-label="About Me"]').click();
+  await page.locator('.dock__tile[aria-label="Contact"]').click();
   await page.locator('.dock__tile[aria-label="Résumé"]').click();
 
   const back = page.locator('.window[data-focused="false"]').first();
   const front = page.locator('.window[data-focused="true"]').first();
 
-  // Apple ships the unfocused state as its own frame in Extras.rsrc — a pale orb
-  // that reads as a hollow ring on the bar — rather than dimming the active one.
+  // Apple ships the unfocused state as its own frame in Extras.rsrc - a pale orb
+  // that reads as a hollow ring on the bar - rather than dimming the active one.
   const backLight = back.locator('.window__light').first();
   await expect(backLight).toHaveCSS('background-image', /light-close-off\.png/);
 
@@ -19,7 +19,7 @@ test('a background window shows hollow rings, not coloured orbs', async ({ page 
 
 test('a background title bar is darker and bluer than the active one', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.dock__tile[aria-label="About Me"]').click();
+  await page.locator('.dock__tile[aria-label="Contact"]').click();
   await page.locator('.dock__tile[aria-label="Résumé"]').click();
 
   const ramp = async (focused: string) => {
@@ -51,7 +51,7 @@ test('the title bar carries the toolbar lozenge at its right', async ({ page }) 
   await expect(lozenge).toBeVisible();
 
   // Poll for the box to settle. Windows scale into existence, so measuring
-  // immediately reads a box mid-animation — it came out 21.3px wide. Waiting on
+  // immediately reads a box mid-animation - it came out 21.3px wide. Waiting on
   // getAnimations() instead deadlocks: the default button pulses forever, so its
   // `finished` never resolves.
   await expect

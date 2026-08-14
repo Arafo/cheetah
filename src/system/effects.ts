@@ -162,7 +162,7 @@ export const BOUNCE_HEIGHT = 44;
  * The hop a Dock icon makes while its application starts.
  *
  * The shape matters more than the numbers: it is ballistic, not sinusoidal. An icon
- * leaves the shelf fast, hangs at the top, and drops back — `4h·t(1-t)`, a parabola,
+ * leaves the shelf fast, hangs at the top, and drops back - `4h·t(1-t)`, a parabola,
  * whose velocity is zero exactly at the apex. Easing a sine (or worse, ease-in-out)
  * between two keyframes gives a floaty, weightless bounce that reads as wrong even
  * to someone who could not say why.
@@ -177,7 +177,7 @@ export function bounceFrames(height = BOUNCE_HEIGHT, steps = 24): Keyframe[] {
 }
 
 /**
- * Bounces `el` indefinitely. The caller stops it — `stopBounce` waits for the
+ * Bounces `el` indefinitely. The caller stops it - `stopBounce` waits for the
  * current hop to land first, so the icon never freezes in mid-air.
  *
  * `el` should be the icon *inside* the tile, not the tile: the tile's own transform

@@ -9,7 +9,7 @@ const UNLOCK_FRACTION = 0.6;
 
 /**
  * Slide to unlock. Resolves `onUnlock` once the knob passes most of the track,
- * and is also operable from the keyboard — the gesture is the joke, not a gate.
+ * and is also operable from the keyboard - the gesture is the joke, not a gate.
  */
 export function createLockScreen(onUnlock: () => void): LockScreen {
   const now = new Date();

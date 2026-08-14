@@ -31,7 +31,7 @@ describe('bounceFrames', () => {
   });
 
   it('slows towards the apex', () => {
-    // Velocity must fall monotonically on the way up — zero exactly at the top.
+    // Velocity must fall monotonically on the way up - zero exactly at the top.
     const up = bounceFrames(100, 24).slice(0, 13).map(rise);
     const steps = up.slice(1).map((h, i) => h - up[i]!);
     for (let i = 1; i < steps.length; i++) {

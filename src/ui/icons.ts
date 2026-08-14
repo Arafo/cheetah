@@ -9,7 +9,7 @@
  * so they can be dropped at any time without leaving a hole.
  *
  * The drawn icons follow the rule that makes Aqua icons read as Aqua: an icon is an
- * *object*, not a glyph on a rounded rect. They share a treatment — saturated
+ * *object*, not a glyph on a rounded rect. They share a treatment - saturated
  * vertical gradient, specular highlight over the upper third, reflected light along
  * the bottom edge, soft contact shadow.
  */
@@ -58,8 +58,6 @@ const ASSET = {
   pdf: 'icons/pdf.png',
   contact: 'icons/contact.png',
   safari: 'icons/safari.png',
-  minesweeper: 'icons/minesweeper.png',
-  chess: 'icons/chess.png',
   palabro: 'icons/palabro.png',
   doom: 'icons/doom.png',
 } as const;
@@ -154,26 +152,6 @@ export const drawnTerminal = svg(
     `<path d="M24 98h80" stroke="url(#bounce)" stroke-width="7"/>`,
 );
 
-export const drawnMinesweeper = svg(
-  `<defs>${ramp('mn', '#8e959d', '#4a5158')}</defs>` +
-    `<rect x="14" y="22" width="100" height="84" rx="9" fill="url(#mn)" stroke="#3a4046" stroke-width="2"/>` +
-    `<circle cx="60" cy="72" r="24" fill="#15191d"/>` +
-    `<g stroke="#15191d" stroke-width="7" stroke-linecap="round">` +
-    `<path d="M60 34v10"/><path d="M28 72h-6"/><path d="M98 72h-6"/><path d="M38 50l-6-6"/><path d="M82 50l6-6"/></g>` +
-    `<path d="M60 40c8-11 20-9 25-2" fill="none" stroke="#d94f45" stroke-width="6" stroke-linecap="round"/>` +
-    `<circle cx="52" cy="64" r="6" fill="#6d747b"/>` +
-    `<rect x="14" y="22" width="100" height="30" rx="9" fill="url(#gloss)"/>`,
-);
-
-export const drawnChess = svg(
-  `<defs>${ramp('bd', '#f0e2c6', '#b9925f')}</defs>` +
-    `<rect x="16" y="24" width="96" height="80" rx="8" fill="url(#bd)" stroke="#7d6238" stroke-width="2"/>` +
-    `<g fill="#3a2a17">` +
-    `<path d="M56 40c-12 6-20 18-20 32h12c0-8 4-14 10-18l-4 10 10-4-2 10h22V62c0-12-8-20-18-22z"/>` +
-    `<rect x="38" y="76" width="46" height="8" rx="3"/><rect x="32" y="86" width="58" height="9" rx="4"/></g>` +
-    `<rect x="16" y="24" width="96" height="30" rx="8" fill="url(#gloss)"/>`,
-);
-
 /**
  * The drawn counterpart to Palabro's real icon, kept so every bitmap here has
  * one. A single green tile rather than the app icon's three: at Dock size one
@@ -210,22 +188,8 @@ export const icons = {
   resume: ASSET.document,
   contact: ASSET.contact,
   safari: ASSET.safari,
-  minesweeper: ASSET.minesweeper,
-  chess: ASSET.chess,
   palabro: ASSET.palabro,
   doom: ASSET.doom,
-
-  /* No bitmap available for this one; the drawn version is the shipping art. */
-  about: svg(
-    `<defs>${ramp('ab', '#a8c8ea', '#3f6fa8')}</defs>` +
-      `<rect x="18" y="26" width="92" height="76" rx="9" fill="url(#ab)" stroke="#2b527d" stroke-width="2"/>` +
-      `<circle cx="47" cy="56" r="13" fill="#fff"/>` +
-      `<path d="M27 88c0-12 9-19 20-19s20 7 20 19z" fill="#fff"/>` +
-      `<g fill="#fff" opacity=".92"><rect x="74" y="50" width="26" height="5" rx="2.5"/>` +
-      `<rect x="74" y="62" width="26" height="5" rx="2.5"/><rect x="74" y="74" width="18" height="5" rx="2.5"/></g>` +
-      `<path d="M18 35a9 9 0 0 1 9-9h74a9 9 0 0 1 9 9v22H18z" fill="url(#gloss)"/>`,
-  ),
-
 } as const;
 
 export type IconId = keyof typeof icons;
@@ -237,10 +201,10 @@ export type IconId = keyof typeof icons;
    sweep across the top. Showing the desktop icons on the Springboard was the
    single most obviously wrong thing about the mobile shell.
 
-   Five of these are the real thing, carved out of the iPod Touch NAND — see
+   Five of these are the real thing, carved out of the iPod Touch NAND - see
    public/icons/ipod/NOTICE.md. The rest are drawn, because iPhone OS 1.1 has no
-   counterpart to a CV or to Minesweeper and borrowing an unrelated app's icon
-   would be worse than drawing an honest one. */
+   counterpart to a CV or to a projects folder, and borrowing an unrelated app's
+   icon would be worse than drawing an honest one. */
 
 const IOS_ASSET = {
   safari: 'icons/ipod/safari.png',
@@ -272,10 +236,6 @@ function iosIcon(top: string, bottom: string, glyph: string): string {
   return `data:image/svg+xml,${encodeURIComponent(doc)}`;
 }
 
-export const iosAbout = iosIcon('#8fb4d8', '#2f5f93',
-  `<circle cx="28.5" cy="22" r="8" fill="#fff"/>` +
-  `<path d="M13 47c0-9 7-14 15.5-14S44 38 44 47z" fill="#fff"/>`);
-
 export const iosResume = iosIcon('#f6dd8e', '#d9a636',
   `<rect x="14" y="10" width="29" height="37" rx="2" fill="#fffdf4"/>` +
   `<g stroke="#8a6a1e" stroke-width="2" stroke-linecap="round">` +
@@ -285,28 +245,13 @@ export const iosProjects = iosIcon('#7fb9ea', '#28629f',
   `<path d="M11 18a3 3 0 0 1 3-3h9l4 5h16a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" fill="#fff"/>` +
   `<path d="M11 26h35v15a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" fill="#dce9f5"/>`);
 
-// A pawn rather than a knight: at 57 px a knight's head turns to mush, and the
-// silhouette has to carry the whole icon.
-export const iosChess = iosIcon('#a8cf92', '#3d7a37',
-  `<circle cx="28.5" cy="16" r="6.5" fill="#fff"/>` +
-  `<path d="M22 23h13l-2.5 4c2.5 3 4 7 4.5 12h-17c.5-5 2-9 4.5-12z" fill="#fff"/>` +
-  `<rect x="15" y="41" width="27" height="5" rx="2.5" fill="#fff"/>`);
-
 export const iosPalabro = iosIcon('#8fd08a', '#3f8f46',
   `<text x="28.5" y="41" font-family="Helvetica,Arial,sans-serif" font-size="30"` +
   ` font-weight="bold" fill="#ffffff" text-anchor="middle">P</text>`);
 
-export const iosMinesweeper = iosIcon('#c2c9d0', '#5f6a74',
-  `<circle cx="27" cy="33" r="12" fill="#1b1f23"/>` +
-  `<g stroke="#1b1f23" stroke-width="3.5" stroke-linecap="round">` +
-  `<path d="M27 15v5"/><path d="M12 33h-4"/><path d="M46 33h-4"/>` +
-  `<path d="M17 23l-3-3"/><path d="M37 23l3-3"/></g>` +
-  `<path d="M27 18c4-5 9-4 11-1" fill="none" stroke="#d94f45" stroke-width="3" stroke-linecap="round"/>` +
-  `<circle cx="22" cy="28" r="3" fill="#59636c"/>`);
-
 /**
  * What the Springboard shows. Anything absent here falls back to the desktop
- * icon, so a new app is never iconless — it just looks out of place until it
+ * icon, so a new app is never iconless - it just looks out of place until it
  * gets a plate.
  */
 export const iosIcons: Record<string, string> = {
@@ -315,11 +260,8 @@ export const iosIcons: Record<string, string> = {
   itunes: IOS_ASSET.itunes,
   sysprefs: IOS_ASSET.sysprefs,
   preview: IOS_ASSET.preview,
-  about: iosAbout,
   resume: iosResume,
   projects: iosProjects,
-  chess: iosChess,
-  minesweeper: iosMinesweeper,
   palabro: ASSET.palabro,
   doom: ASSET.doom,
 };
@@ -331,7 +273,7 @@ export const documentIcons = {
 } as const;
 
 /**
- * Finder's toolbar icons — Apple's own, out of Finder.app/Contents/Resources.
+ * Finder's toolbar icons - Apple's own, out of Finder.app/Contents/Resources.
  *
  * These were written off as blank when the install media was first mined: they
  * carry no PNG and no large size, only `ICN#`, `icl8`, `il32` and `l8mk`, so

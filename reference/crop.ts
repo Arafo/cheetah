@@ -175,7 +175,7 @@ function main(): void {
   }
 
   writeFileSync(output, encodePng(out));
-  console.log(`${output} — ${out.width}x${out.height} (${w}x${h} at ${scale}x)`);
+  console.log(`${output} - ${out.width}x${out.height} (${w}x${h} at ${scale}x)`);
 }
 
 // Only run as a CLI; the decoder is importable by the measurement scripts.

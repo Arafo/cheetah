@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { mount as mountAbout } from './about/index';
 import { mount as mountResume } from './resume/index';
 import { mount as mountProjects } from './projects/index';
 import { mount as mountContact } from './contact/index';
@@ -7,10 +6,8 @@ import { mount as mountPreview } from './preview/index';
 import { mount as mountFinder } from './finder/index';
 import { mount as mountTerminal } from './terminal/index';
 import { mount as mountSysprefs } from './sysprefs/index';
-import { mount as mountSafari } from './safari/index';
+import { mount as mountSafari, frameUrl, resolveInput } from './safari/index';
 import { mount as mountItunes } from './itunes/index';
-import { mount as mountChess } from './chess/index';
-import { mount as mountMinesweeper } from './minesweeper/index';
 import { mount as mountDoom } from './doom/index';
 import { coreApps } from './manifests';
 import { createRegistry } from './registry';
@@ -29,29 +26,6 @@ beforeEach(() => {
   ctx = { openApp: vi.fn(), closeSelf: vi.fn(), prefs: createPrefs() };
 });
 
-describe('About', () => {
-  it('renders the name from the content model', () => {
-    mountAbout(container, ctx);
-    expect(container.textContent).toContain(cv.name);
-  });
-
-  it('renders the motto', () => {
-    mountAbout(container, ctx);
-    expect(container.textContent).toContain(cv.motto);
-  });
-
-  it('opens the résumé from its default button', () => {
-    mountAbout(container, ctx);
-    container.querySelector<HTMLButtonElement>('.btn-aqua--default')!.click();
-    expect(ctx.openApp).toHaveBeenCalledWith('resume');
-  });
-
-  it('clears the container on unmount', () => {
-    mountAbout(container, ctx).unmount();
-    expect(container.innerHTML).toBe('');
-  });
-});
-
 describe('Résumé', () => {
   it('renders one block per role', () => {
     mountResume(container, ctx);
@@ -67,8 +41,8 @@ describe('Résumé', () => {
 
   it('dates every role', () => {
     mountResume(container, ctx);
-    // The layout tolerates an undated role — formatDateRange returns '' and the
-    // separator goes with it — but the timeline is known now, so none should be.
+    // The layout tolerates an undated role - formatDateRange returns '' and the
+    // separator goes with it - but the timeline is known now, so none should be.
     for (const role of cv.roles) expect(role.start).toBeTruthy();
     const meta = container.querySelector('.cv-role__meta')!.textContent!;
     expect(meta).toContain('Jan 2024 – Present');
@@ -341,42 +315,68 @@ describe('System Preferences', () => {
 });
 
 describe('Safari', () => {
-  it('opens on the home page', () => {
+  it('opens on google.com', () => {
     mountSafari(container, ctx);
     expect(container.querySelector<HTMLInputElement>('.safari__address')!.value)
-      .toContain('home');
+      .toBe('https://www.google.com/');
   });
 
-  it('navigates between local pages via bookmarks', () => {
+  it('frames the embeddable Google, not the one that refuses to be framed', () => {
     mountSafari(container, ctx);
-    const bookmarks = container.querySelectorAll<HTMLButtonElement>('.safari__bookmark');
-    bookmarks[1]!.click();
-    expect(container.querySelector('.safari__body')!.textContent).toContain('Photon Mapping');
+    const src = container.querySelector('iframe')!.getAttribute('src')!;
+    expect(src).toContain('igu=1');
   });
 
-  it('refuses to frame an external site and offers a real link instead', () => {
+  it('leaves other hosts untouched', () => {
+    expect(frameUrl('https://example.com/a?b=1')).toBe('https://example.com/a?b=1');
+  });
+
+  it('treats typed text as a search and a bare host as a URL', () => {
+    expect(resolveInput('aqua interface')).toBe(
+      'https://www.google.com/search?q=aqua%20interface',
+    );
+    expect(resolveInput('github.com/arafo')).toBe('https://github.com/arafo');
+    expect(resolveInput('https://example.com')).toBe('https://example.com');
+  });
+
+  it('navigates where the address bar is pointed', () => {
     mountSafari(container, ctx);
     const address = container.querySelector<HTMLInputElement>('.safari__address')!;
-    address.value = 'https://example.com';
+    address.value = 'example.com';
     address.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    const link = container.querySelector<HTMLAnchorElement>('.safari__external')!;
-    expect(link.getAttribute('href')).toBe('https://example.com');
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(address.value).toBe('https://example.com');
+    expect(container.querySelector('iframe')!.getAttribute('src')).toBe('https://example.com');
   });
 
-  it('reports an unknown local page', () => {
+  it('walks its own history back and forward', () => {
     mountSafari(container, ctx);
     const address = container.querySelector<HTMLInputElement>('.safari__address')!;
-    address.value = 'local://rafa/nowhere';
+    const button = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
+
+    expect(button('Back').disabled).toBe(true);
+    address.value = 'example.com';
     address.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    expect(container.querySelector('.safari__body')!.textContent).toContain('can’t find');
+
+    button('Back').click();
+    expect(address.value).toBe('https://www.google.com/');
+    button('Forward').click();
+    expect(address.value).toBe('https://example.com');
+    expect(button('Forward').disabled).toBe(true);
   });
 
-  it('goes back to the previous page', () => {
+  it('always offers a way out to a real tab, since a refused frame looks like a loaded one', () => {
     mountSafari(container, ctx);
-    container.querySelectorAll<HTMLButtonElement>('.safari__bookmark')[1]!.click();
-    container.querySelector<HTMLButtonElement>('.safari__btn')!.click();
-    expect(container.querySelector('.safari__body')!.textContent).toContain(cv.headline);
+    const out = container.querySelector<HTMLAnchorElement>('.safari__external')!;
+    expect(out.getAttribute('href')).toBe('https://www.google.com/');
+    expect(out.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('stops the framed page on unmount', () => {
+    const instance = mountSafari(container, ctx);
+    const frame = container.querySelector('iframe')!;
+    instance.unmount();
+    expect(frame.getAttribute('src')).toBe('about:blank');
   });
 });
 
@@ -430,69 +430,6 @@ describe('iTunes', () => {
     container.querySelector<HTMLButtonElement>('[aria-label="Next"]')!.click();
     const rows = container.querySelectorAll('.itunes__row');
     expect(rows[1]!.getAttribute('aria-selected')).toBe('true');
-    instance.unmount();
-  });
-});
-
-describe('Minesweeper', () => {
-  it('renders a nine by nine grid', () => {
-    mountMinesweeper(container, ctx);
-    expect(container.querySelectorAll('.mine__cell')).toHaveLength(81);
-  });
-
-  it('reveals cells on the first click without ever detonating', () => {
-    mountMinesweeper(container, ctx);
-    const cells = container.querySelectorAll<HTMLButtonElement>('.mine__cell');
-    cells[40]!.click();
-    const revealed = container.querySelectorAll('.mine__cell[data-revealed="true"]');
-    expect(revealed.length).toBeGreaterThan(0);
-    expect(container.querySelector('.mine__status')!.textContent).not.toBe('Boom.');
-  });
-
-  it('flags on right click', () => {
-    mountMinesweeper(container, ctx);
-    const cell = container.querySelector<HTMLButtonElement>('.mine__cell')!;
-    cell.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-    expect(container.querySelector('.mine__cell')!.textContent).toBe('⚑');
-  });
-
-  it('starts a fresh board from the face button', () => {
-    mountMinesweeper(container, ctx);
-    container.querySelectorAll<HTMLButtonElement>('.mine__cell')[40]!.click();
-    container.querySelector<HTMLButtonElement>('.mine__face')!.click();
-    expect(container.querySelectorAll('.mine__cell[data-revealed="true"]')).toHaveLength(0);
-  });
-});
-
-describe('Chess', () => {
-  it('renders sixty-four squares', () => {
-    mountChess(container, ctx);
-    expect(container.querySelectorAll('.chess__sq')).toHaveLength(64);
-  });
-
-  it('opens with White to move', () => {
-    mountChess(container, ctx);
-    expect(container.querySelector('.chess__status')!.textContent).toContain('White to move');
-  });
-
-  it('highlights legal targets when a piece is selected', () => {
-    mountChess(container, ctx);
-    container.querySelector<HTMLButtonElement>('[data-sq="e2"]')!.click();
-    expect(container.querySelectorAll('.chess__sq[data-target="true"]')).toHaveLength(2);
-  });
-
-  it('ignores a click on an enemy piece', () => {
-    mountChess(container, ctx);
-    container.querySelector<HTMLButtonElement>('[data-sq="e7"]')!.click();
-    expect(container.querySelectorAll('.chess__sq[data-target="true"]')).toHaveLength(0);
-  });
-
-  it('moves a pawn when a target is chosen', () => {
-    const instance = mountChess(container, ctx);
-    container.querySelector<HTMLButtonElement>('[data-sq="e2"]')!.click();
-    container.querySelector<HTMLButtonElement>('[data-sq="e4"]')!.click();
-    expect(container.querySelector('[data-sq="e4"]')!.textContent).toBe('♙');
-    expect(container.querySelector('[data-sq="e2"]')!.textContent).toBe('');
     instance.unmount();
   });
 });

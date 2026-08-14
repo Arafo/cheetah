@@ -9,7 +9,7 @@ import { sortedProjects } from '../../content/projects';
  * Finder, Mac OS X 10.0.
  *
  * Column view is the default because it was the headline addition in 10.0 and the
- * thing people remember. Deliberately no sidebar — that arrived in 10.3 Panther, and
+ * thing people remember. Deliberately no sidebar - that arrived in 10.3 Panther, and
  * putting one here would be the most common way to get this era wrong.
  */
 
@@ -39,7 +39,6 @@ function tree(): Node {
         kind: 'folder',
         icon: icons.projects,
         children: [
-          { id: 'a-about', name: 'About Me', kind: 'app', icon: icons.about, appId: 'about', size: '1.2 MB' },
           { id: 'a-resume', name: 'Résumé', kind: 'app', icon: icons.resume, appId: 'resume', size: '2.4 MB' },
           { id: 'a-projects', name: 'Projects', kind: 'app', icon: icons.projects, appId: 'projects', size: '1.8 MB' },
           { id: 'a-contact', name: 'Contact', kind: 'app', icon: icons.contact, appId: 'contact', size: '900 KB' },
@@ -47,8 +46,6 @@ function tree(): Node {
           { id: 'a-safari', name: 'Safari', kind: 'app', icon: icons.safari, appId: 'safari', size: '4.6 MB' },
           { id: 'a-terminal', name: 'Terminal', kind: 'app', icon: icons.terminal, appId: 'terminal', size: '1.1 MB' },
           { id: 'a-itunes', name: 'iTunes', kind: 'app', icon: icons.itunes, appId: 'itunes', size: '5.2 MB' },
-          { id: 'a-chess', name: 'Chess', kind: 'app', icon: icons.chess, appId: 'chess', size: '2.8 MB' },
-          { id: 'a-mines', name: 'Minesweeper', kind: 'app', icon: icons.minesweeper, appId: 'minesweeper', size: '640 KB' },
           { id: 'a-doom', name: 'Doom', kind: 'app', icon: icons.doom, appId: 'doom', size: '6.8 MB' },
           { id: 'a-sysprefs', name: 'System Preferences', kind: 'app', icon: icons.sysprefs, appId: 'sysprefs', size: '2.0 MB' },
         ],
@@ -192,7 +189,7 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
         h('img', { attrs: { src: child.icon, alt: '' } }),
         h('span', { className: 'finder__name', text: child.name }),
       );
-      // A chevron marks a folder you can drill into — only folders get one.
+      // A chevron marks a folder you can drill into - only folders get one.
       if (child.children) {
         row.append(h('span', { className: 'finder__chevron', text: '▶' }));
       }

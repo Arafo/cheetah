@@ -9,7 +9,7 @@ const URL = 'https://palabro.app/';
  * It is somebody else's site running in a frame, not a reimplementation, so it
  * keeps its own origin, its own storage and its own updates. Checked before
  * building this: palabro.app sends no X-Frame-Options and no frame-ancestors
- * CSP, which is why this works at all — most sites refuse to be framed and show
+ * CSP, which is why this works at all - most sites refuse to be framed and show
  * an empty box instead. If that ever changes, the strip at the bottom is the way
  * out, which is also why it is always there rather than only on failure: there
  * is no reliable way for the page to detect that a frame was refused.

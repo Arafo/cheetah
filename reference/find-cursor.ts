@@ -6,12 +6,12 @@
  *
  * Why this exists: the ADB mouse is *relative* and Mac OS X accelerates it, so
  * `mouse_move dx dy` over the monitor socket does not move the pointer by (dx, dy)
- * — a single large jump can overshoot by more than 2x. There is no way to ask the
+ * - a single large jump can overshoot by more than 2x. There is no way to ask the
  * guest where its pointer is. But the pointer is drawn into the framebuffer, so it
  * can be read back out, which turns aiming into a closed loop: move, look, correct.
  *
  * The 10.0 arrow is solid black inside a 1px white outline. The tip is its topmost
- * black pixel, and the outline is what tells it apart from black artwork — icons and
+ * black pixel, and the outline is what tells it apart from black artwork - icons and
  * window chrome have plenty of black, but very little of it sits directly under
  * white with more black below.
  *

@@ -4,7 +4,7 @@ import { expect, type Locator } from '@playwright/test';
  * Waits for an element's box to stop moving, and returns it.
  *
  * Windows scale into existence, so anything measured straight after `goto` is
- * caught mid-animation — a 560px window reads 546.4px at 46.8,68.8 before it
+ * caught mid-animation - a 560px window reads 546.4px at 46.8,68.8 before it
  * settles at 560px at 40,62. Tests that then compute a grab point, or compare a
  * before and after, are quietly measuring two different windows.
  *

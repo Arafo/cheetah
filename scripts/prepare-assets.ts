@@ -3,7 +3,7 @@
  *
  * The Doom WASM is 6.8 MB. It is copied rather than committed so the binary stays
  * versioned by package.json instead of bloating git history, and served from our
- * own origin rather than the package's default jsDelivr URL — the site should not
+ * own origin rather than the package's default jsDelivr URL - the site should not
  * depend on a third-party CDN at runtime.
  */
 import { copyFile, mkdir } from 'node:fs/promises';

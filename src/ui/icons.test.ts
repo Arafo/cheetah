@@ -2,8 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { coreApps } from '../apps/manifests';
 import {
   iosIcons, icons, drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
-  drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnMinesweeper,
-  drawnChess, drawnPalabro, drawnDoom,
+  drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnDoom,
 } from './icons';
 
 /** Icons are either an inline drawn SVG or a path to an Apple asset (see NOTICE.md). */
@@ -15,8 +14,8 @@ const source = (uri: string) => decodeURIComponent(uri.replace('data:image/svg+x
 describe('icons', () => {
   it('provides an icon for every core app', () => {
     for (const id of [
-      'about', 'resume', 'projects', 'contact', 'preview', 'finder',
-      'safari', 'terminal', 'sysprefs', 'itunes', 'chess', 'minesweeper', 'doom',
+      'resume', 'projects', 'contact', 'preview', 'finder',
+      'safari', 'terminal', 'sysprefs', 'itunes', 'palabro', 'doom',
     ]) {
       expect(icons[id as keyof typeof icons]).toBeTruthy();
     }
@@ -47,8 +46,6 @@ describe('icons', () => {
       preview: drawnPreview,
       safari: drawnSafari,
       terminal: drawnTerminal,
-      minesweeper: drawnMinesweeper,
-      chess: drawnChess,
       palabro: drawnPalabro,
       doom: drawnDoom,
     };
@@ -62,17 +59,20 @@ describe('icons', () => {
     expect(Object.keys(fallbacks).sort()).toEqual(assets.map(([id]) => id).sort());
   });
 
-  it('inlines every drawn icon so nothing extra is fetched', () => {
-    // Only About is still drawn: it is the one app here with no artwork anywhere.
-    expect(drawn.map(([id]) => id).sort()).toEqual(['about']);
-    for (const [, uri] of drawn) {
-      expect(uri.startsWith('data:image/svg+xml,')).toBe(true);
-    }
+  it('ships every desktop icon as real artwork', () => {
+    // Nothing is drawn any more: every app on the desktop now has either Apple's
+    // own icon or the app's own mark. The drawn set is kept as the fallback the
+    // test above checks, not as anything the site loads.
+    expect(drawn).toEqual([]);
   });
 
   it('draws only well-formed colour values', () => {
     // A mistyped hex renders as a silently missing fill rather than an error.
-    for (const [id, uri] of [...drawn, ['drawnFinder', drawnFinder] as const]) {
+    const everyDrawn = Object.entries({
+      drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume, drawnContact,
+      drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnDoom,
+    });
+    for (const [id, uri] of everyDrawn) {
       const colours = [...source(uri).matchAll(/(?:fill|stroke|stop-color|flood-color)="(#[^"]*)"/g)]
         .map((m) => m[1]!);
       for (const colour of colours) {
@@ -84,14 +84,18 @@ describe('icons', () => {
   });
 
   it('parses every drawn icon as valid XML', () => {
-    for (const [id, uri] of drawn) {
+    for (const [id, uri] of Object.entries({
+      drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume, drawnContact,
+      drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnDoom,
+    })) {
       const doc = new DOMParser().parseFromString(source(uri), 'image/svg+xml');
       expect(doc.querySelector('parsererror'), `${id} is not valid SVG`).toBeNull();
     }
   });
 
   it('percent-encodes drawn payloads so they survive inside an attribute', () => {
-    for (const [, uri] of drawn) {
+    for (const uri of [drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
+      drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnDoom]) {
       expect(uri).not.toContain('"');
     }
   });
@@ -101,7 +105,7 @@ describe('iosIcons', () => {
   const iosDrawn = Object.entries(iosIcons).filter(([, u]) => u.startsWith('data:'));
 
   it('covers every app the Springboard can show', () => {
-    // A missing plate is not fatal — the shell falls back to the desktop icon —
+    // A missing plate is not fatal - the shell falls back to the desktop icon -
     // but an Aqua icon among the plates is exactly the thing this set exists to
     // stop, so it should fail here rather than be noticed in a screenshot.
     for (const m of coreApps.filter((a) => a.shells.includes('iphoneos'))) {

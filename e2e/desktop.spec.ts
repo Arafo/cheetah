@@ -23,7 +23,7 @@ test('a window can be dragged', async ({ page }) => {
   const before = await settledBox(win);
 
   // Grab a bare patch of title bar, clear of the traffic lights, and move relative to
-  // that grab point — not to the window origin.
+  // that grab point - not to the window origin.
   const grabX = before.x + before.width / 2;
   const grabY = before.y + 10;
   await page.mouse.move(grabX, grabY);

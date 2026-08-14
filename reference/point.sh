@@ -11,7 +11,7 @@
 #
 #   1. **Acceleration.** One `mouse_move 100 0` lands at 142. Ten moves of 10 land
 #      at exactly 100, so travel in steps of 10.
-#   2. **nc closes the socket at EOF** and QEMU drops whatever it has not read — a
+#   2. **nc closes the socket at EOF** and QEMU drops whatever it has not read - a
 #      110-command batch was landing about six of them. Hold the pipe open.
 #   3. **ADB reports a 7-bit delta.** Moves sent faster than the guest polls get
 #      coalesced into one packet and clamped, so a long batch arrives short rather
@@ -87,7 +87,7 @@ cx=""; cy=""
 for _ in $(seq 1 10); do
   read -r cx cy <<<"$(locate || true)"
   if [[ -z "${cx:-}" ]]; then
-    echo "error: lost the pointer near ($TARGET_X, $TARGET_Y) — is it over plain desktop?" >&2
+    echo "error: lost the pointer near ($TARGET_X, $TARGET_Y) - is it over plain desktop?" >&2
     exit 1
   fi
   dx=$(( TARGET_X - cx )); dy=$(( TARGET_Y - cy ))

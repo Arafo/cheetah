@@ -1,19 +1,19 @@
 # iPhone OS Springboard icons
 
 Apple's shipping iPhone OS 1.1 artwork, recovered from the repository owner's own
-iPod Touch 1G NAND dump — the same firmware the reference rig boots. Not from a
+iPod Touch 1G NAND dump - the same firmware the reference rig boots. Not from a
 theme, a mockup, or a screenshot.
 
 | File | What it actually is |
 | --- | --- |
-| `safari.png` | Safari — the compass |
-| `contact.png` | Contacts — the leather address book |
-| `itunes.png` | iPod — used for the site's iTunes app |
-| `sysprefs.png` | Settings — the gears, used for System Preferences |
-| `preview.png` | Photos — the sunflower, used for Preview |
+| `safari.png` | Safari - the compass |
+| `contact.png` | Contacts - the leather address book |
+| `itunes.png` | iPod - used for the site's iTunes app |
+| `sysprefs.png` | Settings - the gears, used for System Preferences |
+| `preview.png` | Photos - the sunflower, used for Preview |
 
 Native sizes are kept: 59×60 for the Springboard icons, 55×55 for Photos. These are
-the real 1.x dimensions — the 57×57 convention arrived with the 2.0 SDK.
+the real 1.x dimensions - the 57×57 convention arrived with the 2.0 SDK.
 
 ## How they were recovered
 
@@ -27,7 +27,7 @@ carves them. Three things make that work:
   round-robin across banks for larger ones. Adding the striped order took recovery
   from 453 files to 731 of 756.
 
-The carved files are **CgBI**, Apple's iOS PNG variant — raw deflate with no zlib
+The carved files are **CgBI**, Apple's iOS PNG variant - raw deflate with no zlib
 header, BGRA channel order, premultiplied alpha. Nothing outside Apple's stack will
 decode them, which is why they appeared to be broken images at first. The carver
 converts them to ordinary RGBA PNG.
@@ -37,11 +37,10 @@ encrypted, and no attempt was made to get around that. The NAND is plaintext.
 
 ## What is *not* here
 
-Five of the site's Springboard apps have no iPhone OS 1.1 counterpart — About Me,
-Résumé, Projects, Chess, Minesweeper. Rather than dress them in an unrelated app's
-icon, they are drawn in the 1.0 idiom in `src/ui/icons.ts` (`iosAbout`, `iosResume`,
-`iosProjects`, `iosChess`, `iosMinesweeper`). Borrowing YouTube's television for
-"Projects" would have looked authentic and been a lie.
+Two of the site's Springboard apps have no iPhone OS 1.1 counterpart: Résumé and
+Projects. Rather than dress them in an unrelated app's icon, they are drawn in the
+1.0 idiom in `src/ui/icons.ts` (`iosResume`, `iosProjects`). Borrowing YouTube's
+television for "Projects" would have looked authentic and been a lie.
 
 ## Licensing
 
@@ -49,7 +48,7 @@ Apple's copyrighted artwork. Extracting it from firmware you own is not permissi
 to redistribute it, and publishing this site does redistribute it. Same position as
 `../NOTICE.md`, and the same informed decision by the repository owner.
 
-The dump itself is never committed — `reference/firmware/` is gitignored.
+The dump itself is never committed - `reference/firmware/` is gitignored.
 
 ## Removing them
 

@@ -23,7 +23,7 @@ describe('tileScale', () => {
   });
 
   it('settles back to unscaled far away', () => {
-    // The measured lens is wide — 208px of falloff — so "far" is most of the Dock.
+    // The measured lens is wide - 208px of falloff - so "far" is most of the Dock.
     expect(tileScale(1000)).toBeCloseTo(1, 4);
   });
 
@@ -32,7 +32,7 @@ describe('tileScale', () => {
     // centres go from 64px to 123px apart, where spacing is 64*(sa+sb)/2.
     //
     // The neighbour is sampled at its *undeformed* distance of 64px, which is
-    // where the Dock evaluates the curve — not at the 123px it is pushed out to.
+    // where the Dock evaluates the curve - not at the 123px it is pushed out to.
     // Sampling at 123 is what produced a too-flat curve and 115px of spacing.
     expect(tileScale(0)).toBeCloseTo(2.0, 2);
     const spacing = (64 * (tileScale(0) + tileScale(64))) / 2;

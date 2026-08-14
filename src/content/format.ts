@@ -20,7 +20,7 @@ function label(value: string): string {
 
 /**
  * Renders a role's date range, or nothing at all when the start is unknown.
- * Roles with no dates still render — the caller omits the line rather than
+ * Roles with no dates still render - the caller omits the line rather than
  * printing a placeholder.
  */
 export function formatDateRange(range: DateRange): string {

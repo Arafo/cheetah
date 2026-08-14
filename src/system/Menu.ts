@@ -127,7 +127,7 @@ export function openMenu(opts: OpenMenuOptions): OpenMenu {
   //
   // The owner is treated as part of the menu. Without that, pressing an already-open
   // title would dismiss here first, and the title's own handler would then see no
-  // open menu and immediately reopen it — so it would never close.
+  // open menu and immediately reopen it - so it would never close.
   const onPointerDown = (e: Event) => {
     const target = e.target as Node;
     if (panel.contains(target) || opts.owner?.contains(target)) return;

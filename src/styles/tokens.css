@@ -10,7 +10,7 @@
   --text-dim: #555;
   --sep: #c8ccd2;
   --shadow-window: 0 8px 22px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25);
-  /* Measured from Mac OS X 10.0 running under QEMU — see reference/README.md.
+  /* Measured from Mac OS X 10.0 running under QEMU - see reference/README.md.
      The period is 4px, not 2px: the stripes were twice as dense before, which is
      why they read as texture rather than as pinstripes. Sampled down a column of
      the installer's window body, menu bar and title bar. */

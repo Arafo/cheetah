@@ -7,7 +7,7 @@
 #
 # Going through the monitor beats capturing the Cocoa window from outside: it
 # grabs the guest framebuffer exactly, with no window chrome, scaling or colour
-# management in the way — which matters when the whole point is reading pixels.
+# management in the way - which matters when the whole point is reading pixels.
 #
 set -euo pipefail
 
@@ -17,7 +17,7 @@ SHOTS="$HERE/shots"
 NAME="${1:-$(date +%Y%m%d-%H%M%S)}"
 
 if [[ ! -S "$MONITOR" ]]; then
-  echo "error: no monitor socket at $MONITOR — is the VM running?" >&2
+  echo "error: no monitor socket at $MONITOR - is the VM running?" >&2
   exit 1
 fi
 

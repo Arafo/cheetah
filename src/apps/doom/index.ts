@@ -2,7 +2,7 @@ import type { AppContext, AppInstance } from '../types';
 import { h } from '../../ui/aqua';
 
 /**
- * The port's `onFrameRender` always hands back its native 640x400 buffer — the
+ * The port's `onFrameRender` always hands back its native 640x400 buffer - the
  * `screenWidth`/`screenHeight` options only downscale the per-pixel callback, which
  * we do not use. Sizing the canvas any other way makes every ImageData throw.
  */
@@ -11,7 +11,7 @@ const DOOM_H = 400;
 
 /**
  * Doom, via the MIT-licensed `wasm-doom` package. The WASM binary is copied out of
- * node_modules into public/doom/ at build time and served from our own origin —
+ * node_modules into public/doom/ at build time and served from our own origin -
  * the package would otherwise fetch it from jsDelivr, and the site should not depend
  * on a third-party CDN at runtime.
  *

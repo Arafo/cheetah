@@ -3,7 +3,7 @@
  * still current. Runs on every build, and deliberately needs no browser.
  *
  * The PDF cannot be printed here: it needs Chromium, and a hosted builder has
- * none. Downloading one does not help either — Cloudflare's image is missing the
+ * none. Downloading one does not help either - Cloudflare's image is missing the
  * shared libraries the headless shell links against, and installing those needs
  * root. So the PDF is generated locally, committed, and verified here.
  *

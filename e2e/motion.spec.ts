@@ -26,12 +26,12 @@ test('the dock magnifies neighbours, not only the hovered tile', async ({ page }
   await hovered.hover();
 
   // Measure the icons themselves. The Dock reflows rather than transforming, so
-  // there is no scale property to read — and a test that reads a missing custom
+  // there is no scale property to read - and a test that reads a missing custom
   // property gets 1 back and passes no matter what the Dock does.
   const scales = await iconScales(tiles, resting);
 
   expect(scales[5]!).toBeGreaterThan(1.5);
-  // Immediate neighbours swell too — this is what makes it a lens rather than a pop.
+  // Immediate neighbours swell too - this is what makes it a lens rather than a pop.
   expect(scales[4]!).toBeGreaterThan(1.15);
   expect(scales[6]!).toBeGreaterThan(1.15);
   expect(scales[4]!).toBeLessThan(scales[5]!);

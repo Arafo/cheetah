@@ -1,166 +1,170 @@
 import type { AppContext, AppInstance } from '../types';
-import { cv } from '../../content/cv';
-import { sortedProjects } from '../../content/projects';
 import { h } from '../../ui/aqua';
 
-interface Page {
-  path: string;
-  title: string;
-  render(): HTMLElement[];
+/**
+ * Safari 1.0, an anachronism by two years (Cheetah shipped with Internet
+ * Explorer 5), chosen for recognizability and recorded as deliberate in the spec.
+ *
+ * This is a real browser, not a viewer for local pages: it frames the live web
+ * and opens on google.com.
+ *
+ * ## Framing Google
+ *
+ * www.google.com sends `x-frame-options: SAMEORIGIN`, so the plain URL renders
+ * as an empty box. Google also serves the same pages with `igu=1`, and those
+ * responses carry no frame-ancestors restriction at all - verified against both
+ * `/webhp?igu=1` and `/search?igu=1`. That is what actually goes in the frame,
+ * while the address bar shows the clean URL, the way a browser shows the page
+ * you asked for rather than the request it made.
+ *
+ * ## What a sandboxed frame cannot do
+ *
+ * The framed page is cross-origin, so its URL, its title and its own history are
+ * all unreadable from here. Back and forward therefore walk a stack this app
+ * keeps itself: they return to pages *this browser* navigated to, and cannot see
+ * a link the user followed inside the frame. Nor can a load failure be detected
+ * - a refused frame fires `load` just like a successful one - which is why the
+ * status bar always carries a way out to a real tab rather than waiting to
+ * offer one after something goes wrong.
+ */
+const HOME = 'https://www.google.com/';
+
+/** What goes in the frame: Google's embeddable variant, everything else as-is. */
+export function frameUrl(url: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return url;
+  }
+  if (!/(^|\.)google\.[a-z.]+$/i.test(parsed.hostname)) return url;
+  if (parsed.pathname === '/') parsed.pathname = '/webhp';
+  parsed.searchParams.set('igu', '1');
+  return parsed.toString();
 }
 
 /**
- * Safari 1.0 — an anachronism by two years (Cheetah shipped with Internet Explorer 5),
- * chosen for recognizability and recorded as deliberate in the spec.
- *
- * It browses local pages only. Nearly every real site sends X-Frame-Options or a
- * frame-ancestors CSP, so framing the live web would show a blank box; external links
- * open in a real tab instead.
+ * What the user typed, resolved the way an address bar resolves it: a URL if it
+ * can be one, a Google search if it cannot.
  */
-const PAGES: Page[] = [
-  {
-    path: 'home',
-    title: 'Rafa Marcén',
-    render: () => [
-      h('h1', { text: cv.name, style: { margin: '0 0 4px', fontSize: '22px' } }),
-      h('p', { text: `${cv.headline} — ${cv.location}`, style: { margin: '0 0 12px', color: '#555' } }),
-      ...cv.bio.map((p) => h('p', { text: p, style: { margin: '0 0 8px', lineHeight: '1.6' } })),
-    ],
-  },
-  {
-    path: 'projects',
-    title: 'Projects',
-    render: () =>
-      sortedProjects().map((p) =>
-        h('div', { style: { marginBottom: '12px' } }, [
-          h('h2', { text: p.name, style: { margin: '0 0 2px', fontSize: '15px' } }),
-          h('p', { text: p.description, style: { margin: '0 0 3px', lineHeight: '1.5' } }),
-          h('a', {
-            text: p.href,
-            attrs: { href: p.href, target: '_blank', rel: 'noopener noreferrer' },
-            style: { color: '#1f5fa8', fontSize: '11px' },
-          }),
-        ]),
-      ),
-  },
-  {
-    path: 'contact',
-    title: 'Contact',
-    render: () => [
-      h('h1', { text: 'Contact', style: { margin: '0 0 10px', fontSize: '20px' } }),
-      ...cv.links.map((l) =>
-        h('p', { style: { margin: '0 0 6px' } }, [
-          h('span', { text: `${l.label}: ` }),
-          h('a', {
-            text: l.handle,
-            attrs: { href: l.href, target: '_blank', rel: 'noopener noreferrer' },
-            style: { color: '#1f5fa8' },
-          }),
-        ]),
-      ),
-    ],
-  },
-];
-
-const HOME = PAGES[0]!;
+export function resolveInput(input: string): string {
+  const value = input.trim();
+  if (!value) return HOME;
+  if (/^https?:\/\//i.test(value)) return value;
+  // A bare host, with or without a path: "apple.com", "github.com/arafo".
+  if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(value)) return `https://${value}`;
+  return `https://www.google.com/search?q=${encodeURIComponent(value)}`;
+}
 
 export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
   container.style.padding = '0';
 
-  const history: Page[] = [HOME];
+  const history: string[] = [];
+  let cursor = -1;
+
+  const back = h('button', {
+    className: 'safari__btn',
+    text: '◀',
+    attrs: { type: 'button', 'aria-label': 'Back' },
+  });
+  const forward = h('button', {
+    className: 'safari__btn',
+    text: '▶',
+    attrs: { type: 'button', 'aria-label': 'Forward' },
+  });
+  const reload = h('button', {
+    className: 'safari__btn',
+    text: '⟳',
+    attrs: { type: 'button', 'aria-label': 'Reload' },
+  });
+  const home = h('button', {
+    className: 'safari__btn',
+    text: '⌂',
+    attrs: { type: 'button', 'aria-label': 'Home' },
+  });
   const address = h('input', {
     className: 'safari__address',
     attrs: { type: 'text', 'aria-label': 'Address', spellcheck: 'false' },
   });
-  const body = h('div', { className: 'safari__body' });
-  const back = h('button', { className: 'safari__btn', text: '◀', attrs: { type: 'button', 'aria-label': 'Back' } });
 
-  function show(page: Page, record = true): void {
-    if (record) history.push(page);
-    address.value = `local://rafa/${page.path}`;
-    body.replaceChildren(...page.render());
-    back.disabled = history.length < 2;
+  const frame = h('iframe', {
+    className: 'safari__frame',
+    attrs: {
+      title: 'Safari',
+      // allow-same-origin is safe here only because the framed page is always
+      // cross-origin: a same-origin page granted both this and allow-scripts
+      // could reach back into the desktop and lift the sandbox off itself.
+      sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups',
+      referrerpolicy: 'no-referrer',
+    },
+  });
+
+  const status = h('span', { className: 'safari__status-text', text: 'Done' });
+  const escape = h('a', {
+    className: 'safari__external',
+    text: 'Open in a new tab',
+    attrs: { href: HOME, target: '_blank', rel: 'noopener noreferrer' },
+  });
+
+  function render(): void {
+    const url = history[cursor] ?? HOME;
+    address.value = url;
+    escape.setAttribute('href', url);
+    back.disabled = cursor < 1;
+    forward.disabled = cursor >= history.length - 1;
+    status.textContent = 'Loading…';
+    frame.setAttribute('src', frameUrl(url));
   }
 
-  function navigate(input: string): void {
-    const value = input.trim();
-    if (/^https?:\/\//i.test(value)) {
-      // Real sites cannot be framed. Surface the link rather than showing a blank box.
-      body.replaceChildren(
-        h('div', { style: { padding: '10px 0' } }, [
-          h('p', {
-            text: 'Safari cannot display this page inside the desktop.',
-            style: { margin: '0 0 6px', fontWeight: '500' },
-          }),
-          h('p', {
-            text: 'Most sites refuse to be embedded in another page. Open it in a real tab instead:',
-            style: { margin: '0 0 8px', color: '#555', lineHeight: '1.5' },
-          }),
-          h('a', {
-            className: 'safari__external',
-            text: value,
-            attrs: { href: value, target: '_blank', rel: 'noopener noreferrer' },
-          }),
-        ]),
-      );
-      return;
-    }
-
-    const key = value.replace(/^local:\/\/rafa\//, '').replace(/^\//, '') || 'home';
-    const page = PAGES.find((p) => p.path === key);
-    if (!page) {
-      body.replaceChildren(
-        h('p', { text: `Safari can’t find “${value}”.`, style: { padding: '10px 0' } }),
-      );
-      return;
-    }
-    show(page);
+  /** Pushes a new entry, discarding anything forward of here, as browsers do. */
+  function go(url: string): void {
+    history.splice(cursor + 1);
+    history.push(url);
+    cursor = history.length - 1;
+    render();
   }
 
   back.addEventListener('click', () => {
-    if (history.length < 2) return;
-    history.pop();
-    show(history[history.length - 1]!, false);
+    if (cursor < 1) return;
+    cursor -= 1;
+    render();
   });
+  forward.addEventListener('click', () => {
+    if (cursor >= history.length - 1) return;
+    cursor += 1;
+    render();
+  });
+  reload.addEventListener('click', render);
+  home.addEventListener('click', () => go(HOME));
 
   address.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Enter') navigate(address.value);
+    if (e.key !== 'Enter') return;
+    go(resolveInput(address.value));
   });
+  // Clicking the field selects the whole address, as it does in a real browser.
+  address.addEventListener('focus', () => address.select());
 
-  const bookmarks = h(
-    'div',
-    { className: 'safari__bookmarks' },
-    PAGES.map((page) => {
-      const b = h('button', { className: 'safari__bookmark', text: page.title, attrs: { type: 'button' } });
-      b.addEventListener('click', () => show(page));
-      return b;
-    }),
-  );
-
-  const statusBar = h('div', { className: 'safari__status', text: 'Done' });
+  frame.addEventListener('load', () => {
+    // Only ever means "the frame settled". A site that refuses to be embedded
+    // fires this too, having rendered nothing.
+    status.textContent = 'Done';
+  });
 
   container.append(
     h('div', { className: 'safari' }, [
-      h('div', { className: 'safari__toolbar' }, [back, address]),
-      bookmarks,
-      body,
-      statusBar,
+      h('div', { className: 'safari__toolbar' }, [back, forward, reload, home, address]),
+      frame,
+      h('div', { className: 'safari__status' }, [status, escape]),
     ]),
   );
 
-  // The status bar echoes whatever link is under the pointer, as browsers of the era did.
-  body.addEventListener('mouseover', (e) => {
-    const anchor = (e.target as Element | null)?.closest?.('a');
-    statusBar.textContent = anchor?.getAttribute('href') ?? 'Done';
-  });
-  body.addEventListener('mouseout', () => {
-    statusBar.textContent = 'Done';
-  });
-
-  show(HOME, false);
+  go(HOME);
 
   return {
     unmount() {
+      // Stops whatever the page is doing before it is detached; without this a
+      // framed page keeps running until the frame is collected.
+      frame.setAttribute('src', 'about:blank');
       container.innerHTML = '';
       container.removeAttribute('style');
     },

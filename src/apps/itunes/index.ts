@@ -97,7 +97,7 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
 
     lcdTitle.textContent = playing ? track.name : 'iTunes';
     lcdMeta.textContent = playing
-      ? `${track.artist} — ${track.album}`
+      ? `${track.artist} · ${track.album}`
       : `${LIBRARY.length} songs`;
     const pct = playing ? Math.min(100, (elapsed / track.seconds) * 100) : 0;
     (lcdBar.firstElementChild as HTMLElement).style.width = `${pct}%`;
@@ -111,7 +111,7 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
     const total = LIBRARY.reduce((n, t) => n + t.seconds, 0);
     status.textContent =
       `${LIBRARY.length} songs, ${Math.round(total / 60)} minutes` +
-      (playing ? ` — ${format(elapsed)} of ${track.time}` : '');
+      (playing ? ` · ${format(elapsed)} of ${track.time}` : '');
   }
 
   const sourceList = h(

@@ -5,13 +5,13 @@ ships with the site.
 
 ## Why this is not the site
 
-The obvious idea — just run the real OS in the browser — does not work, for three
+The obvious idea - just run the real OS in the browser - does not work, for three
 reasons that are each individually fatal:
 
 1. **10.0 is PowerPC.** On an Apple Silicon or Intel Mac that is pure software
    emulation with no acceleration. It is fine for taking screenshots and hopeless as
    an interactive experience.
-2. **In a browser it would need QEMU-PPC compiled to WebAssembly** — minutes to boot
+2. **In a browser it would need QEMU-PPC compiled to WebAssembly** - minutes to boot
    at single-digit frame rates.
 3. **It would mean shipping a Mac OS X disk image**, which is Apple's entire operating
    system. That is a categorically larger problem than icons or wallpapers.
@@ -33,7 +33,7 @@ brew install qemu
 
 You need Mac OS X 10.0 install media. **This repository does not include it and
 cannot**: Apple has never distributed 10.0 freely, and it is not ours to pass on. You
-need your own copy — original media, or a disc you own imaged to ISO.
+need your own copy - original media, or a disc you own imaged to ISO.
 
 ```bash
 # First run: install to a fresh 6 GB disk
@@ -49,7 +49,7 @@ Both `cheetah.qcow2` and any ISO in this directory are gitignored.
 
 **Do not add `via=pmu`.** It is widely repeated advice for running Mac OS X under
 QEMU, and it is wrong for 10.0 specifically: it breaks the mouse outright. The
-emaculation moderators put it plainly — *"mac99,via=pmu will not allow the mouse to
+emaculation moderators put it plainly - *"mac99,via=pmu will not allow the mouse to
 work with OSX 10.0"*.
 
 Plain `-M mac99` uses CUDA, and 10.0 drives its ADB mouse correctly. `info mice` over
@@ -64,14 +64,14 @@ drive one; adding it just gives QEMU a second pointing device to route to by mis
 `CHEETAH_MOUSE=tablet` adds one anyway for experimenting with later releases, and
 `CHEETAH_VIA=pmu` restores the flag if a later release needs it.
 
-This cost several rounds of chasing symptoms — USB tablets, input routing, VNC —
+This cost several rounds of chasing symptoms - USB tablets, input routing, VNC -
 all downstream of one wrong flag.
 
 ## Known rough edges
 
 - **10.0 is the fussiest release to virtualise.** 10.2–10.4 boot far more reliably on
   `mac99`. Be careful using a later release as a stand-in: much of what we are
-  matching *changed* between versions — the Finder sidebar arrived in 10.3, brushed
+  matching *changed* between versions - the Finder sidebar arrived in 10.3, brushed
   metal spread, the Apple menu moved. A later release is a fine reference for a
   gradient ramp and a misleading one for layout.
 - Sound generally does not work. It does not matter here.
@@ -124,7 +124,7 @@ lower lobe is *brighter* than the top one, which is the thing hand-drawn Aqua
 imitations usually get backwards. The traffic-light orbs share that property.
 
 **Measure a Dock icon that fills its box.** The first pass here read 52 px off the
-Finder icon, which is its blue *face* — inset inside the artwork. QuickTime,
+Finder icon, which is its blue *face* - inset inside the artwork. QuickTime,
 Displays and System Preferences all fill their boxes and measure 55–58 px, and every
 gap between icons measures 8, so the box is pitch − gap = 56. The 56 also
 independently corroborates the 2.0x magnification: the hovered icon measures 115 px,
@@ -145,7 +145,7 @@ Needs the desktop, so it needs the rig past Setup Assistant.
 ### Driving the guest
 
 `point.sh` places the pointer at an absolute position and can click. It exists
-because the ADB mouse is relative and three things get in the way — acceleration, nc
+because the ADB mouse is relative and three things get in the way - acceleration, nc
 closing the socket at EOF, and ADB's 7-bit delta clamping coalesced moves. The header
 of that script documents each with its measurement. `find-cursor.ts` reads the
 pointer back out of the framebuffer, which is what turns aiming into a closed loop.
@@ -168,7 +168,7 @@ dramatic. Unexplained, and worth knowing before concluding the feature is broken
 
 ## Aqua's widget artwork is inside the image
 
-Every Aqua control in 10.0 is a bitmap in one file on the *installed* system —
+Every Aqua control in 10.0 is a bitmap in one file on the *installed* system -
 not on the install CD:
 
     /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/
@@ -193,7 +193,7 @@ without a pixel to check them against.
 One that *was* checkable: `mbht` = 20, and the real menu bar is exactly 20 rows of
 pinstripe followed by one `#d4d4d4` row and a 1px `#757575` border. Fitting the
 22px total to the border alone had implied a 21px field, which was wrong by a row.
-That is the useful shape of this table — a tie-breaker for measurements that are
+That is the useful shape of this table - a tie-breaker for measurements that are
 ambiguous, not a replacement for measuring.
 
 Getting at it means mounting the disk image on the host:
@@ -214,28 +214,28 @@ Two things about the payload that cost time:
 - The frames sit at the **end** of the resource, after the header and the 1-bit
   masks, so count back from the end rather than forward from a guessed offset.
 
-**Measure first, then look for the file.** The measurements were not wasted — they
+**Measure first, then look for the file.** The measurements were not wasted - they
 are what confirmed the extraction was correct, and what caught the channel order.
 But everything hand-drawn from them could have been the real bitmaps sooner.
 
 ## Other things on the disk
 
-- `Dock.app/Contents/Resources/poof.pdf` — the real poof animation, five 128x128
+- `Dock.app/Contents/Resources/poof.pdf` - the real poof animation, five 128x128
   cells each stored beside its own mask, in one 256x640 page.
-- `Dock.app/.../left.pdf`, `middle.pdf`, `right.pdf` — the Dock shelf as vector
+- `Dock.app/.../left.pdf`, `middle.pdf`, `right.pdf` - the Dock shelf as vector
   end caps and a tileable middle. Their MediaBox is 8x8pt, so they are meant to be
   stretched rather than rendered once; the site's shelf is still CSS.
-- `/Library/Desktop Pictures/` — all 35 originals, including the four the site
+- `/Library/Desktop Pictures/` - all 35 originals, including the four the site
   ships and the wide-screen cuts.
-- `/System/Library/Sounds/` — all 13 alert sounds, Sosumi included.
-- `/System/Library/Screen Savers/` — including `Aqua Icons.saver`.
+- `/System/Library/Sounds/` - all 13 alert sounds, Sosumi included.
+- `/System/Library/Screen Savers/` - including `Aqua Icons.saver`.
 
 ## Where the rig is now
 
 Installed, set up, and sitting on the desktop. `./reference/run-cheetah.sh` boots it.
 
 The display sleeps. A black `screendump` means the screen blanked, not that the VM
-died — wake it and re-capture:
+died - wake it and re-capture:
 
 ```bash
 printf 'sendkey shift\n' | nc -U reference/monitor.sock
@@ -245,14 +245,14 @@ printf 'sendkey shift\n' | nc -U reference/monitor.sock
 ### Two things that bite when driving it
 
 **The pointer cannot be placed accurately.** The ADB mouse is *relative* and the guest
-applies pointer acceleration, so `mouse_move 368 730` does not land at (368, 730) —
+applies pointer acceleration, so `mouse_move 368 730` does not land at (368, 730) -
 one large jump overshot by better than 2x. Sending the same distance as 1px steps
 does not fix it either. Hovering a *particular* tile from the monitor socket is
 therefore unreliable; the hovered tile's name label is the only feedback that says
 where the pointer actually ended up.
 
 **It sleeps, and nothing here wakes it.** Once the guest sleeps, `sendkey` and
-`mouse_move` over the monitor socket do not bring it back — every capture is pure
+`mouse_move` over the monitor socket do not bring it back - every capture is pure
 black while `info status` still says running. Wake is a PMU job, and the rig runs
 CUDA deliberately (see the pointer section), so this is the price of a working mouse.
 The only way back is `quit` and reboot. Capture what you need in one sitting.

@@ -34,7 +34,7 @@ export function createDock(opts: DockOptions): Dock {
     img.src = manifest.icon;
     img.alt = '';
 
-    // The name plaque. 10.0 shows it on hover, above the icon — and it tracks the
+    // The name plaque. 10.0 shows it on hover, above the icon - and it tracks the
     // icon, so on a magnified tile it rides up with it.
     const label = document.createElement('span');
     label.className = 'dock__label';
@@ -78,7 +78,7 @@ export function createDock(opts: DockOptions): Dock {
   /**
    * Measured on the real Dock: 56px icons separated by 8px gaps, so a 64px pitch.
    * The icons were 52px here, which is the Finder icon's blue *face* rather than
-   * its box — the face is inset inside the artwork. Icons that fill their box
+   * its box - the face is inset inside the artwork. Icons that fill their box
    * (QuickTime, Displays, System Preferences) measure 55-58px across, and every
    * gap between them measures 8.
    */
@@ -98,7 +98,7 @@ export function createDock(opts: DockOptions): Dock {
      * The Dock's centre *before* the slide below moves it.
      *
      * Reading the live rect includes last frame's shift, so the curve gets
-     * evaluated against a centre it moved itself — the pointer never quite lands
+     * evaluated against a centre it moved itself - the pointer never quite lands
      * where the maths thinks it does, and the row hunts. `left: 50%` with
      * `translateX(-50%)` keeps the resting centre fixed however wide the row
      * grows, so undoing the shift recovers it exactly.
@@ -110,7 +110,7 @@ export function createDock(opts: DockOptions): Dock {
       const scale = tileScale(clientX - (centre + baseCentre(i, n, PITCH)));
       // The whole 64px cell scales, not just the 52px icon inside it. The real
       // Dock's spacing grows to 123px between adjacent centres, which is only
-      // reachable if the gap scales with the tiles — a fixed gap tops out at 112.
+      // reachable if the gap scales with the tiles - a fixed gap tops out at 112.
       tile.style.setProperty('--cell', `${(PITCH * scale).toFixed(2)}px`);
       tile.style.setProperty('--icon', `${(TILE * scale).toFixed(2)}px`);
       return PITCH * scale;
@@ -120,7 +120,7 @@ export function createDock(opts: DockOptions): Dock {
      * Slide the row so whatever is under the pointer stays under the pointer.
      *
      * Without this the Dock grows symmetrically about its centre, which drags
-     * tiles out from beneath the cursor — hover Doom and the tile that ends up
+     * tiles out from beneath the cursor - hover Doom and the tile that ends up
      * under the pointer is its neighbour, so the click opens the wrong app. It
      * looks like a rendering quirk and is really a hit-testing bug.
      */
@@ -132,7 +132,7 @@ export function createDock(opts: DockOptions): Dock {
     // Where the point under the pointer ends up once the cells have grown.
     // Beyond either end the mapping has to keep going at 1:1 rather than stop at
     // the last cell: clamping there makes the offset lurch the moment the pointer
-    // leaves the row — a 2px move produced a 226px jump just past the right edge.
+    // leaves the row - a 2px move produced a 226px jump just past the right edge.
     let ahead: number;
     if (index < 0) {
       ahead = fromLeft;
@@ -163,7 +163,7 @@ export function createDock(opts: DockOptions): Dock {
     for (const tile of tiles) {
       const id = tile.dataset.appId!;
       tile.dataset.running = String(running.has(id));
-      // The window exists, so the launch is over — but let the hop land first.
+      // The window exists, so the launch is over - but let the hop land first.
       if (running.has(id)) endBounce(id);
     }
   };

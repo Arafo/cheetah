@@ -4,7 +4,7 @@
  * Boot the reference rig, screenshot it, then run this against the PNG to read
  * exact colours down a column or across a row. Aqua is built from vertical
  * gradients, so a single column through a title bar or button gives you the whole
- * ramp — far more reliable than eyeballing a screenshot and guessing hex values.
+ * ramp - far more reliable than eyeballing a screenshot and guessing hex values.
  *
  *   node reference/sample.ts shot.png --column 400 --from 20 --to 46
  *   node reference/sample.ts shot.png --row 30 --from 0 --to 200
@@ -127,12 +127,12 @@ function main(): void {
   const row = flag('row');
   // Clamp rather than trust --to. Asking for `--to 768` on a 768-tall shot is the
   // natural thing to type, and walking one past the end read undefined and crashed
-  // after printing a screenful of good output — the worst moment to lose it.
+  // after printing a screenful of good output - the worst moment to lose it.
   const limit = (column !== undefined ? png.height : png.width) - 1;
   const from = Math.max(0, flag('from') ?? 0);
   const to = Math.min(limit, flag('to') ?? limit);
 
-  console.log(`${file} — ${png.width}x${png.height}`);
+  console.log(`${file} - ${png.width}x${png.height}`);
 
   const at = (x: number, y: number) => {
     const i = (y * png.width + x) * 4;

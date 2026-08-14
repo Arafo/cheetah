@@ -53,7 +53,7 @@ export function createPrefs(): PrefsStore {
       try {
         localStorage.setItem(KEY, JSON.stringify(state));
       } catch {
-        // Private browsing or quota exceeded — preferences degrade to session-only.
+        // Private browsing or quota exceeded - preferences degrade to session-only.
       }
       for (const fn of subscribers) fn(state);
     },
