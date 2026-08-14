@@ -33,7 +33,14 @@ export function createDock(opts: DockOptions): Dock {
     const img = document.createElement('img');
     img.src = manifest.icon;
     img.alt = '';
-    tile.append(img);
+
+    // The name plaque. 10.0 shows it on hover, above the icon — and it tracks the
+    // icon, so on a magnified tile it rides up with it.
+    const label = document.createElement('span');
+    label.className = 'dock__label';
+    label.textContent = manifest.name;
+
+    tile.append(img, label);
 
     tile.addEventListener('click', () => {
       // Only a launch bounces. Clicking a running app just brings it forward, and

@@ -3,6 +3,7 @@
   z-index: 8000;
   display: flex;
   align-items: flex-end;
+  overflow: visible;
   /* Measured off the real 10.0 Dock at the default size (reference/README.md):
      52px icons on a 64px pitch, so a 12px gap — this was 6px, which packed the
      tiles half as far apart as the real thing. The padding is deliberately
@@ -28,7 +29,15 @@
       rgba(255, 255, 255, 0.45) 100%);
   border: 1px solid #ced6e6;
   border-bottom: none;
-  border-radius: 10px 10px 0 0;
+  /* Square. Measured: the real shelf's left edge sits at the same x on every row
+     from its top border down, so there is no corner radius to round. */
+  border-radius: 0;
+  /* The shelf does not grow. Measured: its top border stays at the same y whether
+     a tile is magnified or not — magnified icons overflow above it rather than
+     inflating the box. Letting the flex container size to its tallest child was
+     what made magnification look like the whole Dock was swelling. */
+  height: 74px;
+  box-sizing: border-box;
   backdrop-filter: blur(9px) saturate(1.25);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
@@ -74,6 +83,31 @@
   border-right: 3px solid transparent;
   border-bottom: 4px solid rgba(20, 20, 20, 0.78);
 }
+
+.dock__label {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Measured: the glyphs sit ~15px above the icon's top edge. */
+  margin-bottom: 12px;
+  padding: 0 2px;
+  font: bold 11px "Lucida Grande", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #000;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  /* No plaque in 10.0 — black type with a white glow, straight over whatever is
+     behind it. The rounded bubble belongs to a much later release. */
+  text-shadow:
+    0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff,
+    1px 1px 0 #fff, -1px 1px 0 #fff, 1px -1px 0 #fff, -1px -1px 0 #fff;
+}
+
+.dock__tile:hover .dock__label,
+.dock__tile:focus-visible .dock__label { opacity: 1; }
+
+.dock[data-magnification="false"] .dock__tile:hover .dock__label { opacity: 1; }
 
 .dock__tile:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 

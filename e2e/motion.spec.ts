@@ -79,3 +79,39 @@ test('closing a window removes it once the effect finishes', async ({ page }) =>
   await page.locator('.window__light--close').click();
   await expect(page.locator('.window')).toHaveCount(0, { timeout: 4000 });
 });
+
+test('the dock names the app under the pointer', async ({ page }) => {
+  await page.goto('/');
+  const tile = page.locator('.dock__tile').nth(5);
+  const label = tile.locator('.dock__label');
+
+  await expect(label).toHaveCSS('opacity', '0');
+  await tile.hover();
+  await expect(label).toHaveCSS('opacity', '1');
+  await expect(label).toHaveText(String(await tile.getAttribute('aria-label')));
+
+  // It rides above the icon, not inside the shelf.
+  const [iconTop, labelBottom] = await tile.evaluate((el) => [
+    el.querySelector('img')!.getBoundingClientRect().top,
+    el.querySelector('.dock__label')!.getBoundingClientRect().bottom,
+  ]);
+  expect(iconTop - labelBottom).toBeGreaterThan(4);
+});
+
+test('the shelf keeps its height when a tile is magnified', async ({ page }) => {
+  await page.goto('/');
+  const dock = page.locator('.dock');
+  const resting = (await dock.boundingBox())!;
+
+  await page.locator('.dock__tile').nth(5).hover();
+  const magnified = (await dock.boundingBox())!;
+
+  // Measured on 10.0: the shelf's top edge sits at the same y either way. Icons
+  // grow out of the top of it; the shelf itself does not inflate.
+  expect(magnified.height).toBeCloseTo(resting.height, 0);
+  expect(magnified.y).toBeCloseTo(resting.y, 0);
+
+  const iconTop = await page.locator('.dock__tile').nth(5)
+    .evaluate((el) => el.querySelector('img')!.getBoundingClientRect().top);
+  expect(iconTop).toBeLessThan(magnified.y);
+});
