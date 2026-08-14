@@ -110,16 +110,25 @@ someone re-measures it later looking for a bug that is not there.
 | Scrollbar track width | 15 px (x 753–767) | `::-webkit-scrollbar { width: 15px }` | ✓ exact |
 | Push button height | 21 px, borders `#838383` top / `#959595` bottom | 9-slice from the real asset | ✓ |
 | Push button ramp | rise to `#dddddd`, waist `#cbcbcb`, lower lobe to `#fdfdfd` | ditto, from the asset | ✓ |
-| Dock icon size | 52 px at the default slider position | 52 px | ✓ exact |
-| Dock tile pitch | 64 px (from the running-app triangles) | was 6 px gap → **now 12 px** | fixed |
+| Dock icon size | **56 px** at the default slider position | was 52 → **now 56** | fixed |
+| Dock icon gap | 8 px | was 6, then 12 → **now 8** | fixed |
+| Dock tile pitch | 64 px (from the running-app triangles) | 64 px | ✓ exact |
 | Dock shelf height | 74 px, flush to the screen bottom | 74 px | ✓ exact |
-| Dock padding | 16 px above the icons, 5 px below | was 5/7 → **now 16/5** | fixed |
+| Dock padding | 8 px above the icons, 10 px below | was 5/7, then 16/5 → **now 8/10** | fixed |
+| Dock shelf surface | flat alpha blend, no blur, no outer glow | had a 9 px backdrop blur → **removed** | fixed |
 | Dock shelf fill | 4 px pinstripe over a ramp that darkens then lifts at the very bottom | was a plain white wash → **now pinstriped** | fixed |
 | Dock border | 1 px `#ced6e6` | was `rgba(255,255,255,.6)` → **now `#ced6e6`** | fixed |
 
 The button ramp is worth knowing explicitly even though the asset carries it: the
 lower lobe is *brighter* than the top one, which is the thing hand-drawn Aqua
-imitations usually get backwards.
+imitations usually get backwards. The traffic-light orbs share that property.
+
+**Measure a Dock icon that fills its box.** The first pass here read 52 px off the
+Finder icon, which is its blue *face* — inset inside the artwork. QuickTime,
+Displays and System Preferences all fill their boxes and measure 55–58 px, and every
+gap between icons measures 8, so the box is pitch − gap = 56. The 56 also
+independently corroborates the 2.0x magnification: the hovered icon measures 115 px,
+and 115/56 is 2.05 where 115/52 would be 2.21.
 
 ### Still worth measuring
 

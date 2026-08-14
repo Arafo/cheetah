@@ -75,8 +75,14 @@ export function createDock(opts: DockOptions): Dock {
    * Aqua magnifies neighbours too, in a falloff curve, so the row bulges like a
    * lens. Written to CSS custom properties so the transform itself stays in CSS.
    */
-  const TILE = 52;
-  /** Measured on the real Dock: 52px icons on a 64px pitch. */
+  /**
+   * Measured on the real Dock: 56px icons separated by 8px gaps, so a 64px pitch.
+   * The icons were 52px here, which is the Finder icon's blue *face* rather than
+   * its box — the face is inset inside the artwork. Icons that fill their box
+   * (QuickTime, Displays, System Preferences) measure 55-58px across, and every
+   * gap between them measures 8.
+   */
+  const TILE = 56;
   const PITCH = 64;
 
   /**

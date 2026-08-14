@@ -9,9 +9,12 @@
      tiles half as far apart as the real thing. The padding is deliberately
      lopsided: 16px above the icons and 5px below, because the headroom is what
      a magnified tile grows into. */
-  /* The 12px gap lives inside each tile's cell so it scales with them. */
+  /* The 8px gap lives inside each tile's 64px cell so it scales with them. */
   gap: 0;
-  padding: 16px 2px 5px;
+  /* The icons sit 8px below the shelf's top edge and 10px above its bottom, where
+     the running-app triangle goes: 1px border + 7 + 56 + 10 = the measured 74.
+     This was 16/5, from mistaking the Finder icon's inset face for its box. */
+  padding: 7px 2px 10px;
   /* The shelf is pinstriped, which the plain white wash here was missing
      entirely. 4px beat, same period as every other Aqua surface, riding a ramp
      that darkens down the shelf and then lifts again over the last few pixels.
@@ -38,10 +41,11 @@
      what made magnification look like the whole Dock was swelling. */
   height: 74px;
   box-sizing: border-box;
-  backdrop-filter: blur(9px) saturate(1.25);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 -2px 10px rgba(0, 0, 0, 0.28);
+  /* No backdrop blur and no outer glow. 10.0 alpha-blended the shelf straight
+     over the desktop — blurring what is behind a surface arrived with 10.10, and
+     the pixels just above the real shelf's border are plain desktop blue with no
+     dark halo. Both were making it look glossier and softer than the original,
+     which is flatter than it looks in memory. */
 }
 
 /* --dock-shift keeps the tile under the pointer under the pointer as the row grows. */
@@ -52,7 +56,7 @@
 .dock__tile {
   position: relative;
   width: var(--cell, 64px);
-  height: var(--icon, 52px);
+  height: var(--icon, 56px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -66,8 +70,8 @@
 }
 
 .dock__tile img {
-  width: var(--icon, 52px);
-  height: var(--icon, 52px);
+  width: var(--icon, 56px);
+  height: var(--icon, 56px);
   display: block;
   /* A contact shadow lifts the icons off the shelf. */
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
@@ -76,7 +80,8 @@
 .dock__tile[data-running="true"]::after {
   content: "";
   position: absolute;
-  bottom: -4px;
+  /* Measured: the triangle sits 6px below the icon's bottom edge. */
+  bottom: -6px;
   left: 50%;
   transform: translateX(-50%);
   border-left: 3px solid transparent;
@@ -112,5 +117,5 @@
 .dock__tile:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .dock__tile { width: 64px; height: 52px; }
+  .dock__tile { width: 64px; height: 56px; }
 }

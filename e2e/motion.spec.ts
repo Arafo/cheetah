@@ -1,22 +1,34 @@
 import { test, expect, type Locator } from '@playwright/test';
 
-/** Each tile's icon size as a multiple of the resting 52px. */
-const iconScales = (tiles: Locator): Promise<number[]> =>
-  tiles.evaluateAll((els) =>
-    els.map((el) => (el.querySelector('img') as HTMLElement).getBoundingClientRect().width / 52),
+/**
+ * Each tile's icon size as a multiple of its resting size.
+ *
+ * The resting size is measured rather than written down: hardcoding it meant that
+ * changing the Dock's icons from 52px to the measured 56px silently turned every
+ * unmagnified tile into a 1.08x "magnified" one and broke three tests.
+ */
+const restingIconWidth = (tiles: Locator): Promise<number> =>
+  tiles.first().evaluate((el) => (el.querySelector('img') as HTMLElement).getBoundingClientRect().width);
+
+const iconScales = async (tiles: Locator, resting: number): Promise<number[]> =>
+  tiles.evaluateAll(
+    (els, base) =>
+      els.map((el) => (el.querySelector('img') as HTMLElement).getBoundingClientRect().width / base),
+    resting,
   );
 
 test('the dock magnifies neighbours, not only the hovered tile', async ({ page }) => {
   await page.goto('/');
 
   const tiles = page.locator('.dock__tile');
+  const resting = await restingIconWidth(tiles);
   const hovered = tiles.nth(5);
   await hovered.hover();
 
   // Measure the icons themselves. The Dock reflows rather than transforming, so
   // there is no scale property to read — and a test that reads a missing custom
   // property gets 1 back and passes no matter what the Dock does.
-  const scales = await iconScales(tiles);
+  const scales = await iconScales(tiles, resting);
 
   expect(scales[5]!).toBeGreaterThan(1.5);
   // Immediate neighbours swell too — this is what makes it a lens rather than a pop.
@@ -29,15 +41,17 @@ test('the dock magnifies neighbours, not only the hovered tile', async ({ page }
 
 test('magnification settles when the pointer leaves the dock', async ({ page }) => {
   await page.goto('/');
+  const resting = await restingIconWidth(page.locator('.dock__tile'));
   await page.locator('.dock__tile').nth(4).hover();
   await page.locator('.desktop').hover({ position: { x: 950, y: 300 } });
 
-  const scales = await iconScales(page.locator('.dock__tile'));
+  const scales = await iconScales(page.locator('.dock__tile'), resting);
   expect(Math.max(...scales)).toBeLessThan(1.05);
 });
 
 test('magnification is off when the preference is off', async ({ page }) => {
   await page.goto('/');
+  const resting = await restingIconWidth(page.locator('.dock__tile'));
   await page.locator('.menubar__apple').click();
   const dockMenu = page.locator('.menu__item--submenu', { hasText: 'Dock' }).first();
   await dockMenu.hover();
@@ -46,7 +60,7 @@ test('magnification is off when the preference is off', async ({ page }) => {
     .click();
 
   await page.locator('.dock__tile').nth(5).hover();
-  const scales = await iconScales(page.locator('.dock__tile'));
+  const scales = await iconScales(page.locator('.dock__tile'), resting);
   expect(Math.max(...scales)).toBeLessThan(1.05);
 });
 
