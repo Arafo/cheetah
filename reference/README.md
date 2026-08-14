@@ -179,6 +179,23 @@ not on the install CD:
 `reference/extras-rsrc.ts --list` prints them; `--extract <id> --out <prefix>`
 writes PNGs.
 
+It also carries non-bitmap resources. `tinf` ("Theme Information") and `tmet`
+between them hold Apple's own widget metrics: `tinf` is a table of 16-byte records
+`[flags][0x40000000][offset][4-char key]`, and the offset points into `tmet`, whose
+records are 6 bytes apart.
+
+**The value encoding is only half solved.** Some entries read as plain integers and
+some as 16.16 fixed point, and the four-char keys (`mbht`, `mtop`, `lvth`, `hslt`,
+`shtw`, `svth`, `mvth`, `recd`, `pwlo`, `pwro`, …) are not public API names, so most
+of them cannot be attributed with confidence. Do not ship numbers out of this table
+without a pixel to check them against.
+
+One that *was* checkable: `mbht` = 20, and the real menu bar is exactly 20 rows of
+pinstripe followed by one `#d4d4d4` row and a 1px `#757575` border. Fitting the
+22px total to the border alone had implied a 21px field, which was wrong by a row.
+That is the useful shape of this table — a tie-breaker for measurements that are
+ambiguous, not a replacement for measuring.
+
 Getting at it means mounting the disk image on the host:
 
 ```bash
@@ -200,6 +217,18 @@ Two things about the payload that cost time:
 **Measure first, then look for the file.** The measurements were not wasted — they
 are what confirmed the extraction was correct, and what caught the channel order.
 But everything hand-drawn from them could have been the real bitmaps sooner.
+
+## Other things on the disk
+
+- `Dock.app/Contents/Resources/poof.pdf` — the real poof animation, five 128x128
+  cells each stored beside its own mask, in one 256x640 page.
+- `Dock.app/.../left.pdf`, `middle.pdf`, `right.pdf` — the Dock shelf as vector
+  end caps and a tileable middle. Their MediaBox is 8x8pt, so they are meant to be
+  stretched rather than rendered once; the site's shelf is still CSS.
+- `/Library/Desktop Pictures/` — all 35 originals, including the four the site
+  ships and the wide-screen cuts.
+- `/System/Library/Sounds/` — all 13 alert sounds, Sosumi included.
+- `/System/Library/Screen Savers/` — including `Aqua Icons.saver`.
 
 ## Where the rig is now
 

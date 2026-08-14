@@ -376,19 +376,19 @@ textarea:focus {
     0 0 6px 1px rgba(106, 160, 220, 0.4);
 }
 
-/* The puff when something is dragged off the Dock. */
+/* The puff when something is dragged off the Dock.
+
+   Apple's own frames, from Dock.app/Contents/Resources/poof.pdf — five 128x128
+   cells, each stored beside its mask, stacked here into one strip. It plays as a
+   flipbook rather than a fade: the cloud bursts, breaks into pieces and thins
+   out, which a scaling blob of gradients cannot imitate. */
 .poof {
   position: fixed;
   z-index: 12000;
   width: 64px;
   height: 64px;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 30% 34%, rgba(255, 255, 255, 0.95) 0 22%, transparent 23%),
-    radial-gradient(circle at 68% 30%, rgba(255, 255, 255, 0.9) 0 18%, transparent 19%),
-    radial-gradient(circle at 34% 70%, rgba(255, 255, 255, 0.9) 0 20%, transparent 21%),
-    radial-gradient(circle at 70% 68%, rgba(255, 255, 255, 0.85) 0 16%, transparent 17%),
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.8) 0 24%, transparent 25%);
+  background: url("aqua/poof.png") 0 0 / 64px 320px no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {

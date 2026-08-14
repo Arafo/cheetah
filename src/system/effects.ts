@@ -123,6 +123,10 @@ export function animateUngenie(el: HTMLElement, source: DOMRect | null): Promise
 }
 
 /** The puff of smoke when something is dragged off the Dock. */
+/** Cells in Dock.app's poof.pdf, and how long the whole burst takes. */
+export const POOF_FRAMES = 5;
+export const POOF_DURATION = 420;
+
 export function poof(x: number, y: number): void {
   if (prefersReducedMotion()) return;
 
@@ -134,16 +138,16 @@ export function poof(x: number, y: number): void {
 
   const done = () => el.remove();
   if (typeof el.animate !== 'function') {
-    setTimeout(done, 400);
+    setTimeout(done, POOF_DURATION);
     return;
   }
 
+  // Step through the five cells rather than tween between them. `steps(5, end)`
+  // holds each frame for a fifth of the run, which is how a flipbook reads; an
+  // eased transform would slide the strip and show two frames at once.
   el.animate(
-    [
-      { transform: 'scale(0.4) rotate(0deg)', opacity: 0.9 },
-      { transform: 'scale(1.5) rotate(22deg)', opacity: 0 },
-    ],
-    { duration: 420, easing: 'ease-out' },
+    [{ backgroundPosition: '0 0' }, { backgroundPosition: '0 -320px' }],
+    { duration: POOF_DURATION, easing: `steps(${POOF_FRAMES}, end)` },
   ).finished.catch(() => undefined).then(done);
 }
 

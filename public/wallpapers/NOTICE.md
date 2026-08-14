@@ -12,6 +12,10 @@ the repository owner's direction from:
 | `flow.jpg` | Flow 1 | |
 | `water.jpg` | Water | |
 
+These now come from `/Library/Desktop Pictures/` on the installed system rather
+than from the fandom wiki they were originally taken from — same pictures, but
+Apple's files rather than someone's re-upload of them.
+
 Re-encoded to a maximum width of 1440 px at JPEG quality 72.
 
 ## iphoneos-earth.jpg

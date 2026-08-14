@@ -12,7 +12,13 @@
      has no ramp at all — adding one was making it look like a toolbar. */
   background: var(--pinstripe-menu);
   border-bottom: 1px solid var(--menubar-border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+  /* The pinstripe field is 20px, then a single #d4d4d4 row, then the border —
+     22px all told. HIToolbox's own theme metrics table calls it `mbht` = 20,
+     which is what confirmed the field was 20 and not the 21 that fitting the
+     total to the border implied. */
+  box-shadow:
+    inset 0 -1px 0 #d4d4d4,
+    0 1px 2px rgba(0, 0, 0, 0.14);
   /* Measured: Lucida Grande at 14px. Cap height came out at exactly 10px on the
      real menu bar, which is 14px in this face — 11px was noticeably small. */
   font-size: 14px;
