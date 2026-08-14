@@ -3,7 +3,7 @@ import { coreApps } from '../apps/manifests';
 import {
   iosIcons, icons, drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
   drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnMinesweeper,
-  drawnChess,
+  drawnChess, drawnPalabro,
 } from './icons';
 
 /** Icons are either an inline drawn SVG or a path to an Apple asset (see NOTICE.md). */
@@ -49,6 +49,7 @@ describe('icons', () => {
       terminal: drawnTerminal,
       minesweeper: drawnMinesweeper,
       chess: drawnChess,
+      palabro: drawnPalabro,
     };
 
     for (const [id] of assets) {
@@ -113,10 +114,12 @@ describe('iosIcons', () => {
     expect(new Set(v).size).toBe(v.length);
   });
 
-  it('resolves carved assets to a path under icons/ipod/', () => {
+  it('resolves bitmap plates to a path under icons/', () => {
     for (const [id, uri] of Object.entries(iosIcons)) {
       if (uri.startsWith('data:')) continue;
-      expect(uri, id).toMatch(/^icons\/ipod\/[a-z0-9-]+\.png$/);
+      // The carved iPhone OS icons live in icons/ipod/; Palabro reuses its own
+      // app icon, which is already a rounded square and needs no plate.
+      expect(uri, id).toMatch(/^icons\/(ipod\/)?[a-z0-9-]+\.png$/);
     }
   });
 

@@ -56,3 +56,22 @@ test('external project links are hardened against tab-nabbing', async ({ page })
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(link).toHaveAttribute('target', '_blank');
 });
+
+test('palabro opens from the dock as a framed app', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.dock__tile[aria-label="Palabro"]').click();
+
+  const frame = page.locator('.palabro__frame');
+  await expect(frame).toBeVisible();
+
+  // Assert the wiring, not the third party. Waiting for palabro.app to actually
+  // load would make this suite fail whenever someone else's site is down.
+  await expect(frame).toHaveAttribute('src', 'https://palabro.app/');
+  await expect(frame).toHaveAttribute('sandbox', /allow-scripts/);
+
+  // The way out, for the day that site starts refusing to be framed.
+  const open = page.locator('.palabro__open');
+  await expect(open).toHaveAttribute('href', 'https://palabro.app/');
+  await expect(open).toHaveAttribute('target', '_blank');
+  await expect(open).toHaveAttribute('rel', /noopener/);
+});

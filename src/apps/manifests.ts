@@ -169,6 +169,20 @@ export const doomManifest: AppManifest = {
   load: () => import('./doom/index'),
 };
 
+export const palabroManifest: AppManifest = {
+  id: 'palabro',
+  name: 'Palabro',
+  icon: icons.palabro,
+  iconIOS: iosIcons['palabro'],
+  // Roughly the shape the game lays itself out at, so it needs no scrolling.
+  defaultSize: { w: 420, h: 620 },
+  minSize: { w: 320, h: 440 },
+  resizable: true,
+  shells: ['aqua', 'iphoneos'],
+  inDock: true,
+  load: () => import('./palabro/index'),
+};
+
 export const coreApps: AppManifest[] = [
   finderManifest,
   aboutManifest,
@@ -181,6 +195,7 @@ export const coreApps: AppManifest[] = [
   itunesManifest,
   chessManifest,
   minesweeperManifest,
+  palabroManifest,
   doomManifest,
   sysprefsManifest,
 ];

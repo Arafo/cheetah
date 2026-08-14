@@ -85,6 +85,16 @@ along, run-length packed in `il32`; `reference/icns.ts` unpacks it.
 New Folder button rather than the generic folder, so `folder.png` is still the
 B00merang one.
 
+## palabro.png
+
+Palabro's own app icon, from its App Store listing, downscaled to 96 px like the
+rest. It is the icon for a framed third-party site, so using the site's own mark
+is the honest label for it — a drawn stand-in would misrepresent whose app it is.
+
+`drawnPalabro` in `src/ui/icons.ts` is its counterpart, as every bitmap here has
+one: a single green tile rather than the icon's three, because at Dock size one
+letter reads where three turn to mush.
+
 ## Licensing
 
 **No source grants redistribution rights.**

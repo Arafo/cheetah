@@ -60,6 +60,7 @@ const ASSET = {
   safari: 'icons/safari.png',
   minesweeper: 'icons/minesweeper.png',
   chess: 'icons/chess.png',
+  palabro: 'icons/palabro.png',
 } as const;
 
 /* ------------------------------------------------------------------ drawn set */
@@ -172,6 +173,20 @@ export const drawnChess = svg(
     `<rect x="16" y="24" width="96" height="30" rx="8" fill="url(#gloss)"/>`,
 );
 
+/**
+ * The drawn counterpart to Palabro's real icon, kept so every bitmap here has
+ * one. A single green tile rather than the app icon's three: at Dock size one
+ * letter reads where three turn to mush.
+ */
+export const drawnPalabro = svg(
+  `<defs>${ramp('pb', '#8fd08a', '#3f8f46')}</defs>` +
+    `<rect x="18" y="18" width="92" height="92" rx="10" fill="url(#pb)" stroke="#2f6b34" stroke-width="2"/>` +
+    `<text x="64" y="88" font-family="Lucida Grande,Helvetica,Arial,sans-serif" font-size="62"` +
+    ` font-weight="bold" fill="#ffffff" text-anchor="middle">P</text>` +
+    `<path d="M18 28a10 10 0 0 1 10-10h72a10 10 0 0 1 10 10v26H18z" fill="url(#gloss)"/>` +
+    `<path d="M26 104h76" stroke="url(#bounce)" stroke-width="7"/>`,
+);
+
 /* ------------------------------------------------------------- resolved icons */
 
 export const icons = {
@@ -186,6 +201,7 @@ export const icons = {
   safari: ASSET.safari,
   minesweeper: ASSET.minesweeper,
   chess: ASSET.chess,
+  palabro: ASSET.palabro,
 
   /* No bitmap available for these two; the drawn versions are the shipping art. */
   about: svg(
@@ -272,6 +288,10 @@ export const iosChess = iosIcon('#a8cf92', '#3d7a37',
   `<path d="M22 23h13l-2.5 4c2.5 3 4 7 4.5 12h-17c.5-5 2-9 4.5-12z" fill="#fff"/>` +
   `<rect x="15" y="41" width="27" height="5" rx="2.5" fill="#fff"/>`);
 
+export const iosPalabro = iosIcon('#8fd08a', '#3f8f46',
+  `<text x="28.5" y="41" font-family="Helvetica,Arial,sans-serif" font-size="30"` +
+  ` font-weight="bold" fill="#ffffff" text-anchor="middle">P</text>`);
+
 export const iosMinesweeper = iosIcon('#c2c9d0', '#5f6a74',
   `<circle cx="27" cy="33" r="12" fill="#1b1f23"/>` +
   `<g stroke="#1b1f23" stroke-width="3.5" stroke-linecap="round">` +
@@ -296,6 +316,7 @@ export const iosIcons: Record<string, string> = {
   projects: iosProjects,
   chess: iosChess,
   minesweeper: iosMinesweeper,
+  palabro: ASSET.palabro,
 };
 
 /** Document icons used by Finder for non-application leaves. */
