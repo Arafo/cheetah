@@ -1,4 +1,5 @@
 import type { Registry } from '../apps/registry';
+import { isLinkApp } from '../apps/types';
 import type { AppManifest, ShellId } from '../apps/types';
 import type { WindowManager } from './WindowManager';
 import type { PrefsStore } from './prefs';
@@ -44,8 +45,10 @@ export function createDock(opts: DockOptions): Dock {
 
     tile.addEventListener('click', () => {
       // Only a launch bounces. Clicking a running app just brings it forward, and
-      // the real Dock stays still for that.
-      if (!opts.wm.stack.some((w) => w.appId === manifest.id)) beginBounce(manifest.id, img);
+      // the real Dock stays still for that. A link never gets a window to end
+      // its bounce, so it would hop forever.
+      const running = opts.wm.stack.some((w) => w.appId === manifest.id);
+      if (!running && !isLinkApp(manifest)) beginBounce(manifest.id, img);
       opts.onOpen(manifest.id);
     });
     tile.addEventListener('contextmenu', (e) => opts.onContextMenu?.(e, manifest));

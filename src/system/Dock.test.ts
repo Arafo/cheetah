@@ -3,9 +3,9 @@ import { createDock } from './Dock';
 import { createRegistry } from '../apps/registry';
 import { WindowManager } from './WindowManager';
 import { createPrefs } from './prefs';
-import type { AppManifest } from '../apps/types';
+import type { AppManifest, WindowedAppManifest } from '../apps/types';
 
-const app = (id: string, over: Partial<AppManifest> = {}): AppManifest => ({
+const app = (id: string, over: Partial<WindowedAppManifest> = {}): AppManifest => ({
   id,
   name: id,
   icon: `${id}.png`,

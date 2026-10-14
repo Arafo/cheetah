@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { projects, sortedProjects } from './projects';
 
 describe('projects', () => {
-  it('ships all six projects', () => {
-    expect(projects).toHaveLength(6);
+  it('ships all seven projects', () => {
+    expect(projects).toHaveLength(7);
   });
 
   it('gives every project a working outbound link', () => {
@@ -25,8 +25,8 @@ describe('sortedProjects', () => {
     expect(lastFeatured).toBeLessThan(firstPlain);
   });
 
-  it('leads with the graphics work', () => {
-    expect(sortedProjects()[0]!.id).toBe('photon-mapping');
+  it('leads with the shipped app, then the graphics work', () => {
+    expect(sortedProjects().slice(0, 2).map((p) => p.id)).toEqual(['lap-times', 'photon-mapping']);
   });
 
   it('preserves the original order within each group', () => {

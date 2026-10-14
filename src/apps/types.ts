@@ -18,7 +18,7 @@ export interface AppInstance {
   onResize?(w: number, h: number): void;
 }
 
-export interface AppManifest {
+interface ManifestBase {
   id: string;
   name: string;
   icon: string;
@@ -28,10 +28,31 @@ export interface AppManifest {
    * the one it wants, the same way a bundle carries several icon sizes.
    */
   iconIOS?: string;
+  shells: ShellId[];
+  inDock: boolean;
+}
+
+/** An app that runs here, in a window or a Springboard view. */
+export interface WindowedAppManifest extends ManifestBase {
   defaultSize: Size;
   minSize: Size;
   resizable: boolean;
-  shells: ShellId[];
-  inDock: boolean;
   load(): Promise<{ mount(container: HTMLElement, ctx: AppContext): AppInstance }>;
+}
+
+/**
+ * An app that lives somewhere else. Launching it opens `href` in a new tab and
+ * nothing more: no window, no Dock indicator, nothing to quit.
+ */
+export interface LinkAppManifest extends ManifestBase {
+  href: string;
+}
+
+export type AppManifest = WindowedAppManifest | LinkAppManifest;
+
+export const isLinkApp = (m: AppManifest): m is LinkAppManifest => 'href' in m;
+
+/** Leaves the site without handing the new tab a handle back to this one. */
+export function openLink(href: string): void {
+  window.open(href, '_blank', 'noopener,noreferrer');
 }

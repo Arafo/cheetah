@@ -9,6 +9,7 @@ import { openContextMenu, closeMenu } from '../../system/Menu';
 import { appleMenu, defaultAppMenus, desktopContextMenu, dockContextMenu } from '../../system/menus';
 import type { MenuContext } from '../../system/menus';
 import type { Registry } from '../../apps/registry';
+import { isLinkApp, openLink } from '../../apps/types';
 import type { AppInstance } from '../../apps/types';
 import type { PrefsStore } from '../../system/prefs';
 
@@ -74,6 +75,7 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
   async function openApp(appId: string): Promise<void> {
     const manifest = registry.get(appId);
     if (!manifest) return;
+    if (isLinkApp(manifest)) return openLink(manifest.href);
 
     const id = wm.open({
       appId,

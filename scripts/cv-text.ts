@@ -29,6 +29,12 @@ export function renderCvText(cv: CV, projects: Project[]): string {
     out.push('');
   }
 
+  out.push(rule('Talks & community'));
+  for (const talk of cv.talks) {
+    out.push(`${talk.title}, ${talk.venue} (${talk.year})`);
+    out.push(`  ${talk.summary}`);
+  }
+
   out.push(rule('Education'));
   for (const entry of cv.education) {
     const dates = formatDateRange(entry);
@@ -45,6 +51,9 @@ export function renderCvText(cv: CV, projects: Project[]): string {
     out.push(`${project.name}: ${project.href}`);
     out.push(`  ${project.description}`);
   }
+
+  out.push(rule('Activity & awards'));
+  for (const award of cv.awards) out.push(`  * ${award}`);
 
   out.push(`\n${cv.motto}\n`);
 

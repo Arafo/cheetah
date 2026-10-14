@@ -3,12 +3,24 @@ export interface Project {
   name: string;
   description: string;
   href: string;
+  /** What `href` leads to. Most are repositories, so it defaults to "Source". */
+  linkLabel?: string;
   tech: string[];
-  /** Graphics work reads strongest to engineering audiences, so it sorts first. */
+  /** A shipped product and the graphics work read strongest, so they sort first. */
   featured: boolean;
 }
 
 export const projects: Project[] = [
+  {
+    id: 'lap-times',
+    name: 'Lap Times',
+    description:
+      'A native iOS motorsport timing and analytics app, designed and shipped solo: SwiftUI architecture, data handling, UI/UX and App Store delivery. Backed by a Swift/Vapor server that processes live Formula 1 SignalR data and streams updates to iOS via Server-Sent Events, instrumented with OpenTelemetry, with Free/Pro upgrade experiences.',
+    href: 'https://apps.apple.com/app/lap-times/id6757886837',
+    linkLabel: 'App Store',
+    tech: ['Swift', 'SwiftUI', 'Vapor', 'SSE', 'OpenTelemetry'],
+    featured: true,
+  },
   {
     id: 'photon-mapping',
     name: 'Photon Mapping',

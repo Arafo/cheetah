@@ -30,6 +30,17 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
     section('Experience', cv.roles.map(roleBlock)),
 
     section(
+      'Talks & community',
+      cv.talks.map((talk) =>
+        h('article', { className: 'cv-role' }, [
+          h('h3', { className: 'cv-role__title', text: talk.title }),
+          h('p', { className: 'cv-role__meta', text: [talk.venue, talk.year].join(' · ') }),
+          h('p', { className: 'cv-role__summary', text: talk.summary }),
+        ]),
+      ),
+    ),
+
+    section(
       'Education',
       cv.education.map((entry) =>
         h('article', { className: 'cv-role' }, [
@@ -55,6 +66,14 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
         ]),
       ),
     ),
+
+    section('Activity & awards', [
+      h(
+        'ul',
+        { className: 'cv-role__highlights' },
+        cv.awards.map((award) => h('li', { text: award })),
+      ),
+    ]),
 
     h('div', { className: 'cv-actions' }, [
       h('a', {

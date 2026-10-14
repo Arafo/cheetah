@@ -59,6 +59,7 @@ const ASSET = {
   contact: 'icons/contact.png',
   safari: 'icons/safari.png',
   palabro: 'icons/palabro.png',
+  laptimes: 'icons/laptimes.png',
   doom: 'icons/doom.png',
 } as const;
 
@@ -166,6 +167,17 @@ export const drawnPalabro = svg(
     `<path d="M26 104h76" stroke="url(#bounce)" stroke-width="7"/>`,
 );
 
+/** A red helmet on a dark plate, after the app's own mark. */
+export const drawnLapTimes = svg(
+  `<defs>${ramp('lt', '#3a4148', '#15191d')}${ramp('lh', '#f0432a', '#b3200f')}</defs>` +
+    `<rect x="18" y="18" width="92" height="92" rx="18" fill="url(#lt)" stroke="#0b0d0f" stroke-width="2"/>` +
+    `<path d="M32 82c0-26 16-44 38-44 16 0 28 12 28 30v16H32z" fill="url(#lh)"/>` +
+    `<path d="M34 62h30c6 0 9 4 9 8s-3 8-9 8H34z" fill="#1d2227"/>` +
+    `<path d="M70 50c10 2 20 10 24 20" fill="none" stroke="#f3e6d4" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect x="32" y="84" width="66" height="6" rx="2" fill="#1d2227"/>` +
+    `<path d="M18 36a18 18 0 0 1 18-18h56a18 18 0 0 1 18 18v18H18z" fill="url(#gloss)"/>`,
+);
+
 /** The drawn counterpart to Doom's box art: a helmeted face, legible at 52px. */
 export const drawnDoom = svg(
   `<defs>${ramp('dm', '#d5584a', '#7a1c14')}</defs>` +
@@ -189,6 +201,7 @@ export const icons = {
   contact: ASSET.contact,
   safari: ASSET.safari,
   palabro: ASSET.palabro,
+  laptimes: ASSET.laptimes,
   doom: ASSET.doom,
 } as const;
 
@@ -263,6 +276,7 @@ export const iosIcons: Record<string, string> = {
   resume: iosResume,
   projects: iosProjects,
   palabro: ASSET.palabro,
+  laptimes: ASSET.laptimes,
   doom: ASSET.doom,
 };
 

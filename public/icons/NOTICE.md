@@ -93,6 +93,15 @@ is the honest label for it - a drawn stand-in would misrepresent whose app it is
 one: a single green tile rather than the icon's three, because at Dock size one
 letter reads where three turn to mush.
 
+## laptimes.png
+
+Lap Times' own App Store icon, from the repository owner's landing-page assets,
+downscaled to 96 px with its corners rounded off like Palabro's. It is the
+owner's own app, so there is no licensing question for this one.
+
+`drawnLapTimes` in `src/ui/icons.ts` is its counterpart: the red helmet on a
+dark plate, simplified to what reads at Dock size.
+
 ## doom.png
 
 The classic Doom cover art as a square icon, from SteamGridDB, downscaled to

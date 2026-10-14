@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createIPhoneOSShell } from './IPhoneOSShell';
 import { createRegistry } from '../../apps/registry';
 import { createPrefs } from '../../system/prefs';
@@ -24,6 +24,19 @@ describe('createIPhoneOSShell', () => {
     boot({ unlocked: true });
     expect(root.querySelector('.ios-status')).not.toBeNull();
     expect(root.querySelector('.ios-springboard')).not.toBeNull();
+  });
+
+  it('sends Lap Times to the App Store and stays on the Springboard', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const shell = boot({ unlocked: true });
+    await shell.openApp('laptimes');
+    expect(open).toHaveBeenCalledWith(
+      expect.stringMatching(/^https:\/\/apps\.apple\.com\/.*id6757886837$/),
+      '_blank',
+      'noopener,noreferrer',
+    );
+    expect(root.querySelector('.ios-appview')).toBeNull();
+    open.mockRestore();
   });
 
   it('shows the lock screen on a first visit', () => {

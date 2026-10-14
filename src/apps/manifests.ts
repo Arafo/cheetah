@@ -1,7 +1,7 @@
-import type { AppManifest } from './types';
+import type { AppManifest, LinkAppManifest, WindowedAppManifest } from './types';
 import { icons, iosIcons } from '../ui/icons';
 
-export const resumeManifest: AppManifest = {
+export const resumeManifest: WindowedAppManifest = {
   id: 'resume',
   name: 'Résumé',
   icon: icons.resume,
@@ -14,7 +14,7 @@ export const resumeManifest: AppManifest = {
   load: () => import('./resume/index'),
 };
 
-export const projectsManifest: AppManifest = {
+export const projectsManifest: WindowedAppManifest = {
   id: 'projects',
   name: 'Projects',
   icon: icons.projects,
@@ -27,7 +27,7 @@ export const projectsManifest: AppManifest = {
   load: () => import('./projects/index'),
 };
 
-export const contactManifest: AppManifest = {
+export const contactManifest: WindowedAppManifest = {
   id: 'contact',
   name: 'Contact',
   icon: icons.contact,
@@ -40,7 +40,7 @@ export const contactManifest: AppManifest = {
   load: () => import('./contact/index'),
 };
 
-export const previewManifest: AppManifest = {
+export const previewManifest: WindowedAppManifest = {
   id: 'preview',
   name: 'Preview',
   icon: icons.preview,
@@ -53,7 +53,7 @@ export const previewManifest: AppManifest = {
   load: () => import('./preview/index'),
 };
 
-export const finderManifest: AppManifest = {
+export const finderManifest: WindowedAppManifest = {
   id: 'finder',
   name: 'Finder',
   icon: icons.finder,
@@ -66,7 +66,7 @@ export const finderManifest: AppManifest = {
   load: () => import('./finder/index'),
 };
 
-export const safariManifest: AppManifest = {
+export const safariManifest: WindowedAppManifest = {
   id: 'safari',
   name: 'Safari',
   icon: icons.safari,
@@ -79,7 +79,7 @@ export const safariManifest: AppManifest = {
   load: () => import('./safari/index'),
 };
 
-export const terminalManifest: AppManifest = {
+export const terminalManifest: WindowedAppManifest = {
   id: 'terminal',
   name: 'Terminal',
   icon: icons.terminal,
@@ -92,7 +92,7 @@ export const terminalManifest: AppManifest = {
   load: () => import('./terminal/index'),
 };
 
-export const sysprefsManifest: AppManifest = {
+export const sysprefsManifest: WindowedAppManifest = {
   id: 'sysprefs',
   name: 'System Preferences',
   icon: icons.sysprefs,
@@ -105,7 +105,7 @@ export const sysprefsManifest: AppManifest = {
   load: () => import('./sysprefs/index'),
 };
 
-export const itunesManifest: AppManifest = {
+export const itunesManifest: WindowedAppManifest = {
   id: 'itunes',
   name: 'iTunes',
   icon: icons.itunes,
@@ -118,7 +118,7 @@ export const itunesManifest: AppManifest = {
   load: () => import('./itunes/index'),
 };
 
-export const doomManifest: AppManifest = {
+export const doomManifest: WindowedAppManifest = {
   id: 'doom',
   name: 'Doom',
   icon: icons.doom,
@@ -130,7 +130,7 @@ export const doomManifest: AppManifest = {
   load: () => import('./doom/index'),
 };
 
-export const palabroManifest: AppManifest = {
+export const palabroManifest: WindowedAppManifest = {
   id: 'palabro',
   name: 'Palabro',
   icon: icons.palabro,
@@ -144,6 +144,18 @@ export const palabroManifest: AppManifest = {
   load: () => import('./palabro/index'),
 };
 
+export const lapTimesManifest: LinkAppManifest = {
+  id: 'laptimes',
+  name: 'Lap Times',
+  icon: icons.laptimes,
+  iconIOS: iosIcons['laptimes'],
+  // A native iOS app has nothing to run in a browser window, so its tile is a
+  // way to the App Store listing.
+  href: 'https://apps.apple.com/app/lap-times/id6757886837',
+  shells: ['aqua', 'iphoneos'],
+  inDock: true,
+};
+
 export const coreApps: AppManifest[] = [
   finderManifest,
   resumeManifest,
@@ -154,6 +166,7 @@ export const coreApps: AppManifest[] = [
   terminalManifest,
   itunesManifest,
   palabroManifest,
+  lapTimesManifest,
   doomManifest,
   sysprefsManifest,
 ];

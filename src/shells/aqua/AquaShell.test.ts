@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createAquaShell } from './AquaShell';
 import { createRegistry } from '../../apps/registry';
 import { createPrefs } from '../../system/prefs';
-import type { AppManifest } from '../../apps/types';
+import type { AppManifest, LinkAppManifest } from '../../apps/types';
 
 let mounted = 0;
 let unmounted = 0;
@@ -25,6 +25,15 @@ const demo: AppManifest = {
   }),
 };
 
+const link: LinkAppManifest = {
+  id: 'link',
+  name: 'Link',
+  icon: 'link.png',
+  href: 'https://example.com/app',
+  shells: ['aqua'],
+  inDock: true,
+};
+
 let root: HTMLElement;
 
 beforeEach(() => {
@@ -36,7 +45,7 @@ beforeEach(() => {
 });
 
 const boot = () =>
-  createAquaShell({ root, registry: createRegistry([demo]), prefs: createPrefs() });
+  createAquaShell({ root, registry: createRegistry([demo, link]), prefs: createPrefs() });
 
 describe('createAquaShell', () => {
   it('renders desktop, menu bar and dock', () => {
@@ -64,6 +73,15 @@ describe('createAquaShell', () => {
 
     expect(unmounted).toBe(1);
     expect(root.querySelector('.window')).toBeNull();
+  });
+
+  it('opens a link app in a new tab instead of a window', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const shell = boot();
+    await shell.openApp('link');
+    expect(open).toHaveBeenCalledWith('https://example.com/app', '_blank', 'noopener,noreferrer');
+    expect(root.querySelector('.window')).toBeNull();
+    open.mockRestore();
   });
 
   it('sets the menu bar to the focused app name', async () => {

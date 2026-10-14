@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { coreApps } from '../apps/manifests';
 import {
   iosIcons, icons, drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
-  drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnDoom,
+  drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnLapTimes, drawnDoom,
 } from './icons';
 
 /** Icons are either an inline drawn SVG or a path to an Apple asset (see NOTICE.md). */
@@ -15,7 +15,7 @@ describe('icons', () => {
   it('provides an icon for every core app', () => {
     for (const id of [
       'resume', 'projects', 'contact', 'preview', 'finder',
-      'safari', 'terminal', 'sysprefs', 'itunes', 'palabro', 'doom',
+      'safari', 'terminal', 'sysprefs', 'itunes', 'palabro', 'laptimes', 'doom',
     ]) {
       expect(icons[id as keyof typeof icons]).toBeTruthy();
     }
@@ -47,6 +47,7 @@ describe('icons', () => {
       safari: drawnSafari,
       terminal: drawnTerminal,
       palabro: drawnPalabro,
+      laptimes: drawnLapTimes,
       doom: drawnDoom,
     };
 
@@ -70,7 +71,7 @@ describe('icons', () => {
     // A mistyped hex renders as a silently missing fill rather than an error.
     const everyDrawn = Object.entries({
       drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume, drawnContact,
-      drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnDoom,
+      drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnLapTimes, drawnDoom,
     });
     for (const [id, uri] of everyDrawn) {
       const colours = [...source(uri).matchAll(/(?:fill|stroke|stop-color|flood-color)="(#[^"]*)"/g)]
@@ -86,7 +87,7 @@ describe('icons', () => {
   it('parses every drawn icon as valid XML', () => {
     for (const [id, uri] of Object.entries({
       drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume, drawnContact,
-      drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnDoom,
+      drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnLapTimes, drawnDoom,
     })) {
       const doc = new DOMParser().parseFromString(source(uri), 'image/svg+xml');
       expect(doc.querySelector('parsererror'), `${id} is not valid SVG`).toBeNull();
@@ -95,7 +96,7 @@ describe('icons', () => {
 
   it('percent-encodes drawn payloads so they survive inside an attribute', () => {
     for (const uri of [drawnFinder, drawnSysprefs, drawnItunes, drawnFolder, drawnResume,
-      drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnDoom]) {
+      drawnContact, drawnPreview, drawnSafari, drawnTerminal, drawnPalabro, drawnLapTimes, drawnDoom]) {
       expect(uri).not.toContain('"');
     }
   });
@@ -122,8 +123,8 @@ describe('iosIcons', () => {
   it('resolves bitmap plates to a path under icons/', () => {
     for (const [id, uri] of Object.entries(iosIcons)) {
       if (uri.startsWith('data:')) continue;
-      // The carved iPhone OS icons live in icons/ipod/; Palabro reuses its own
-      // app icon, which is already a rounded square and needs no plate.
+      // The carved iPhone OS icons live in icons/ipod/; Palabro and Lap Times reuse
+      // their own app icons, which are already rounded squares and need no plate.
       expect(uri, id).toMatch(/^icons\/(ipod\/)?[a-z0-9-]+\.png$/);
     }
   });

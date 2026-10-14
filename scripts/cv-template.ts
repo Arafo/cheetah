@@ -49,6 +49,14 @@ export function renderCvHtml(cv: CV, projects: Project[]): string {
     )
     .join('');
 
+  const talks = cv.talks
+    .map(
+      (t) => `<article class="role"><h3>${escape(t.title)}</h3>
+         <p class="meta">${escape([t.venue, t.year].join(' · '))}</p>
+         <p class="summary">${escape(t.summary)}</p></article>`,
+    )
+    .join('');
+
   const projectList = projects
     .slice(0, 4)
     .map(
@@ -89,7 +97,7 @@ export function renderCvHtml(cv: CV, projects: Project[]): string {
   .skill { display: flex; gap: 8px; margin-bottom: 3px; }
   .skill-name { font-weight: 600; min-width: 74px; flex-shrink: 0; }
   .project { display: flex; gap: 8px; margin-bottom: 3px; page-break-inside: avoid; }
-  .project-name { font-weight: 600; min-width: 92px; flex-shrink: 0; }
+  .project-name { font-weight: 600; min-width: 104px; flex-shrink: 0; }
   .project-desc { color: #444; }
   .motto {
     margin-top: 12px; padding-top: 7px; border-top: 1px solid #e2e6eb;
@@ -110,14 +118,20 @@ export function renderCvHtml(cv: CV, projects: Project[]): string {
   <h2>Experience</h2>
   ${roles}
 
+  <h2>Selected projects</h2>
+  ${projectList}
+
+  <h2>Talks &amp; community</h2>
+  ${talks}
+
   <h2>Education</h2>
   ${education}
 
   <h2>Skills</h2>
   ${skills}
 
-  <h2>Selected projects</h2>
-  ${projectList}
+  <h2>Activity &amp; awards</h2>
+  <p style="margin:0">${escape(cv.awards.join(', '))}.</p>
 
   <p class="motto">${escape(cv.motto)}</p>
 </body></html>`;

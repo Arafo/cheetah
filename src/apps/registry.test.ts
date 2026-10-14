@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { createRegistry } from './registry';
-import type { AppManifest } from './types';
+import type { AppManifest, WindowedAppManifest } from './types';
 
-const app = (id: string, over: Partial<AppManifest> = {}): AppManifest => ({
+const app = (id: string, over: Partial<WindowedAppManifest> = {}): AppManifest => ({
   id,
   name: id,
   icon: `${id}.png`,

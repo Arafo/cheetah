@@ -22,7 +22,7 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
         { className: 'cv-tags' },
         project.tech.map((t) => h('span', { className: 'cv-tag', text: t })),
       ),
-      linkRow('Source', project.href, project.href.replace(/^https?:\/\//, '')),
+      linkRow(project.linkLabel ?? 'Source', project.href, project.href.replace(/^https?:\/\//, '')),
     );
   }
 
@@ -48,7 +48,7 @@ export function mount(container: HTMLElement, _ctx: AppContext): AppInstance {
         openContextMenu(e, [
           {
             kind: 'item',
-            label: 'Open Source Repository',
+            label: project.linkLabel ? `Open in ${project.linkLabel}` : 'Open Source Repository',
             action: () => window.open(project.href, '_blank', 'noopener,noreferrer'),
           },
           { kind: 'separator' },

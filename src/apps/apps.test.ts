@@ -14,6 +14,7 @@ import { createRegistry } from './registry';
 import { cv } from '../content/cv';
 import { projects } from '../content/projects';
 import type { AppContext } from './types';
+import { isLinkApp } from './types';
 import { createPrefs } from '../system/prefs';
 
 let container: HTMLElement;
@@ -30,7 +31,7 @@ describe('Résumé', () => {
   it('renders one block per role', () => {
     mountResume(container, ctx);
     expect(container.querySelectorAll('.cv-role__title')).toHaveLength(
-      cv.roles.length + cv.education.length + cv.skills.length,
+      cv.roles.length + cv.talks.length + cv.education.length + cv.skills.length,
     );
   });
 
@@ -70,13 +71,13 @@ describe('Projects', () => {
 
   it('selects the featured project first', () => {
     mountProjects(container, ctx);
-    expect(container.querySelector('.proj-detail__name')!.textContent).toBe('Photon Mapping');
+    expect(container.querySelector('.proj-detail__name')!.textContent).toBe('Lap Times');
   });
 
   it('shows a project detail when its tile is clicked', () => {
     mountProjects(container, ctx);
     const tiles = container.querySelectorAll<HTMLButtonElement>('.proj-tile');
-    tiles[3]!.click();
+    tiles[4]!.click();
     expect(container.querySelector('.proj-detail__name')!.textContent).toBe('Card Flip');
   });
 
@@ -474,8 +475,16 @@ describe('core manifests', () => {
 
   it('never opens a window smaller than its minimum', () => {
     for (const app of coreApps) {
+      if (isLinkApp(app)) continue;
       expect(app.defaultSize.w).toBeGreaterThanOrEqual(app.minSize.w);
       expect(app.defaultSize.h).toBeGreaterThanOrEqual(app.minSize.h);
     }
+  });
+
+  it('points Lap Times at its App Store listing', () => {
+    const laptimes = coreApps.find((a) => a.id === 'laptimes')!;
+    expect(isLinkApp(laptimes) && laptimes.href).toBe(
+      'https://apps.apple.com/app/lap-times/id6757886837',
+    );
   });
 });

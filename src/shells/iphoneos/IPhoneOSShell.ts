@@ -3,6 +3,7 @@ import { createStatusBar } from './StatusBar';
 import { createSpringboard } from './Springboard';
 import { createLockScreen } from './LockScreen';
 import type { Registry } from '../../apps/registry';
+import { isLinkApp, openLink } from '../../apps/types';
 import type { AppInstance } from '../../apps/types';
 import type { PrefsStore } from '../../system/prefs';
 
@@ -45,6 +46,8 @@ export function createIPhoneOSShell(opts: IPhoneOSShellOptions): IPhoneOSShell {
   async function openApp(appId: string): Promise<void> {
     const manifest = registry.get(appId);
     if (!manifest) return;
+    // Leaves the Springboard as it is, so coming back to the tab finds Home.
+    if (isLinkApp(manifest)) return openLink(manifest.href);
 
     goHome();
 
