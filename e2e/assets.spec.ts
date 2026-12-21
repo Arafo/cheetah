@@ -56,3 +56,24 @@ test('every stylesheet bitmap resolves to a real image', async ({ page }) => {
     expect(response.headers()['content-type'], `${url} is not an image`).toMatch(/^image\//);
   }
 });
+
+/** The same fallback would hand a phone the page itself as its Home Screen icon. */
+test('the Home Screen app has its details and its icons', async ({ page }) => {
+  await page.goto('/');
+  const href = (rel: string) =>
+    page.locator(`link[rel="${rel}"]`).evaluate((l) => (l as HTMLLinkElement).href);
+
+  const manifestUrl = await href('manifest');
+  const manifest = await (await page.request.get(manifestUrl)).json();
+  expect(new URL(manifest.start_url, manifestUrl).pathname).toBe('/');
+
+  const icons = [
+    ...manifest.icons.map((i: { src: string }) => new URL(i.src, manifestUrl).href),
+    await href('apple-touch-icon'),
+    await href('icon'),
+  ];
+  for (const url of icons) {
+    const response = await page.request.get(url);
+    expect(response.headers()['content-type'], url).toBe('image/png');
+  }
+});

@@ -309,3 +309,35 @@ test('Back closes the folder list before Add Bookmark, and nothing covered can b
   await page.getByRole('button', { name: 'Home' }).tap();
   await expect(page.locator('.ios-springboard')).not.toHaveAttribute('inert', '');
 });
+
+test('Settings switches full screen, and follows when the phone leaves it', async ({ page }) => {
+  await unlock(page);
+  await page.locator('[data-app-id="sysprefs"]').tap();
+  const full = page.getByRole('switch', { name: 'Full Screen' });
+  await full.tap();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await expect(full).toHaveAttribute('aria-checked', 'true');
+
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(full).toHaveAttribute('aria-checked', 'false');
+});
+
+test('a phone without full screen is not offered the switch', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: undefined }));
+  await unlock(page);
+  await page.locator('[data-app-id="sysprefs"]').tap();
+  await expect(page.getByRole('button', { name: /^Interface/ })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Full Screen' })).toHaveCount(0);
+});
+
+test('the screen and its Home button keep clear of the phone\'s own bars', async ({ page }) => {
+  await page.goto('/');
+  await page.addStyleTag({ content: '.ios { padding: 60px 0 34px !important; }' });
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+  const height = page.viewportSize()!.height;
+  const screen = (await page.locator('.ios-screen').boundingBox())!;
+  const home = (await page.locator('.ios-home').boundingBox())!;
+  expect(screen.y).toBeGreaterThanOrEqual(60);
+  expect(home.y).toBeGreaterThanOrEqual(screen.y + screen.height);
+  expect(home.y + home.height).toBeLessThanOrEqual(height - 34);
+});

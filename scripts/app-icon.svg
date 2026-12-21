@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The icon a phone gives the site on its Home Screen. Square: the phone rounds it. -->
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fa8ee"/>
+      <stop offset=".5" stop-color="#1c62c4"/>
+      <stop offset="1" stop-color="#0c3f95"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy="1.02" r=".62">
+      <stop offset="0" stop-color="#6fd3ff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#6fd3ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".12"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#base)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <g font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="212" text-anchor="middle" letter-spacing="-8">
+    <text x="252" y="338" fill="#062a6b" fill-opacity=".55">RM</text>
+    <text x="252" y="332" fill="#fff">RM</text>
+  </g>
+  <path d="M0 0H512V226Q256 300 0 226Z" fill="url(#gloss)"/>
+</svg>

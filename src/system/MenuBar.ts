@@ -140,7 +140,8 @@ export function createMenuBar(opts: MenuBarOptions): MenuBar {
       button.setAttribute('aria-haspopup', 'true');
       button.tabIndex = 0;
       button.textContent = menu.title;
-      attach(button, () => menu.items);
+      // Asked for again on opening: ticks and labels change without the app changing.
+      attach(button, () => opts.appMenus().find((m) => m.title === menu.title)?.items ?? []);
       titles.append(button);
     }
   }

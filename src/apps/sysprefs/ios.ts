@@ -5,6 +5,7 @@ import { DEFAULT_PREFS } from '../../system/prefs';
 import { cv } from '../../content/cv';
 import { h } from '../../ui/aqua';
 import { LIBRARY } from '../itunes/index';
+import { canFullscreen, isFullscreen, setFullscreen } from '../../system/fullscreen';
 import { actionSheet, createNav, glassButton, groupedTable, prose, scrollView, slider, switchControl } from '../../shells/iphoneos/uikit';
 import { IOS_WALLPAPERS, wallpaperThumb, wallpaperUrl } from '../../shells/iphoneos/wallpapers';
 import general from '../../shells/iphoneos/art/settings/Settings.png';
@@ -144,6 +145,17 @@ export function mount(container: HTMLElement, ctx: IOSAppContext): AppInstance {
     ],
   }]);
 
+  // Android can hide its bars from here. An iPhone cannot, so it has no such row.
+  const fullScreen = switchControl('Full Screen', isFullscreen(), (on) => void setFullscreen(on).then(syncFullScreen));
+  /** The phone's own gestures leave full screen too, and a browser can refuse it. */
+  function syncFullScreen(): void {
+    fullScreen.setAttribute('aria-checked', String(isFullscreen()));
+  }
+  document.addEventListener('fullscreenchange', syncFullScreen);
+  // Opened from an icon, it may be full screen already, with nothing to switch.
+  const offerFullScreen = canFullscreen()
+    && (isFullscreen() || !window.matchMedia?.('(display-mode: fullscreen)').matches);
+
   const interfaceLabel = INTERFACES.find((i) => i.value === prefs.get().shellOverride)?.label ?? 'Automatic';
   const root = groupedTable([
     {
@@ -163,6 +175,7 @@ export function mount(container: HTMLElement, ctx: IOSAppContext): AppInstance {
           className: 'settings-interface',
           onTap: () => nav.push({ title: 'Interface', view: displayAs() }),
         },
+        ...(offerFullScreen ? [{ label: 'Full Screen', icon: display, control: fullScreen }] : []),
       ],
     },
   ]);
@@ -177,6 +190,9 @@ export function mount(container: HTMLElement, ctx: IOSAppContext): AppInstance {
       ctx.setStatusBar('default');
       return true;
     },
-    unmount: nav.destroy,
+    unmount() {
+      document.removeEventListener('fullscreenchange', syncFullScreen);
+      nav.destroy();
+    },
   };
 }

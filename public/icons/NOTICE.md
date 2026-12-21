@@ -1,5 +1,8 @@
 # Third-party icon assets
 
+`app/` is the exception: the site's own Home Screen icon, original work, drawn in
+`scripts/app-icon.svg` and rendered to 180, 192 and 512 pixels.
+
 The PNG files in this directory are **not original work**. They come from three
 sources, retrieved at the repository owner's direction.
 

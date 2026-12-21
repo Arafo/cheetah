@@ -107,3 +107,17 @@ test('right-clicking a finder row offers Open', async ({ page }) => {
   await page.locator('.menu__item', { hasText: 'Open' }).first().click();
   await expect(page.locator('.window[data-focused="true"]')).toContainText('Last login');
 });
+
+test('the View menu enters and leaves full screen', async ({ page }) => {
+  await page.goto('/');
+  const full = () => page.evaluate(() => !!document.fullscreenElement);
+  const view = page.locator('.menubar__item', { hasText: 'View' });
+
+  await view.click();
+  await page.locator('.menu__item', { hasText: 'Enter Full Screen' }).click();
+  await expect.poll(full).toBe(true);
+
+  await view.click();
+  await page.locator('.menu__item', { hasText: 'Exit Full Screen' }).click();
+  await expect.poll(full).toBe(false);
+});

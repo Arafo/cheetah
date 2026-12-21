@@ -1,6 +1,7 @@
 import type { MenuDefinition, MenuItem } from './Menu';
 import type { PrefsStore } from './prefs';
 import type { WindowManager } from './WindowManager';
+import { canFullscreen, isFullscreen, setFullscreen } from './fullscreen';
 
 /**
  * Menu bar contents.
@@ -132,6 +133,8 @@ export function defaultAppMenus(ctx: MenuContext, appId: string | null): MenuDef
             action: () => ctx.prefs.set({ appearance: a }),
           })),
         },
+        // Not a 10.0 command: it hides the browser, which 10.0 had no reason to.
+        ...fullscreenItem(),
       ],
     },
     {
@@ -166,6 +169,19 @@ export function defaultAppMenus(ctx: MenuContext, appId: string | null): MenuDef
         { kind: 'separator' },
         { kind: 'item', label: 'Open the Terminal', action: () => ctx.openApp('terminal') },
       ],
+    },
+  ];
+}
+
+function fullscreenItem(): MenuItem[] {
+  if (!canFullscreen()) return [];
+  const on = isFullscreen();
+  return [
+    { kind: 'separator' },
+    {
+      kind: 'item',
+      label: on ? 'Exit Full Screen' : 'Enter Full Screen',
+      action: () => void setFullscreen(!on),
     },
   ];
 }

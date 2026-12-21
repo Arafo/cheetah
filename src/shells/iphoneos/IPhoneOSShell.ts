@@ -61,7 +61,13 @@ export function createIPhoneOSShell(opts: IPhoneOSShellOptions): IPhoneOSShell {
     const typing = document.activeElement?.matches?.('input, textarea') ?? false;
     if (typing && width === lastWidth) return;
     lastWidth = width;
-    const scale = screenScale(width, window.innerHeight);
+    // The padding is what the real phone keeps for its own status bar and swipe bar.
+    const edge = getComputedStyle(device);
+    const px = (v: string) => parseFloat(v) || 0;
+    const scale = screenScale(
+      width - px(edge.paddingLeft) - px(edge.paddingRight),
+      window.innerHeight - px(edge.paddingTop) - px(edge.paddingBottom),
+    );
     device.style.setProperty('--ios-scale', String(scale));
     device.style.setProperty('--ios-width', `${SCREEN_W * scale}px`);
   };
