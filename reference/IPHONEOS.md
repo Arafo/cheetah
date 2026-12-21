@@ -154,7 +154,8 @@ Where it stood on 2026-12-21:
 | New Contact, Edit Date | 94.7% | 0.30% |
 
 Some areas are left out because the two differ on purpose: the status bar outside Photos,
-the Dock and rows of the iPod's home screen, and custom labels, which the site has not.
+the Dock and rows of the iPod's home screen, the wallpaper behind the icons, which 1.1 did
+not have, and custom labels, which the site has not.
 Photos' 0.47% is the iPod's battery, which was not full.
 
 The emulator hangs on anything that opens the keyboard or writes to the disk, such as saving

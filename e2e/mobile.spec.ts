@@ -31,8 +31,10 @@ test('slide to unlock appears on the first visit only', async ({ page }) => {
   await expect(page.locator('.ios-lock')).toBeVisible();
 
   // Short of the end it runs back; only the full slide unlocks.
+  const start = (await page.locator('.ios-slider__knob').boundingBox())!.x;
   await slide(page, 0.5);
   await expect(page.locator('.ios-lock')).toBeVisible();
+  await expect.poll(async () => (await page.locator('.ios-slider__knob').boundingBox())!.x).toBe(start);
   await slide(page, 1);
   await expect(page.locator('.ios-lock')).toHaveCount(0);
 
@@ -112,17 +114,21 @@ test('the calculator adds up', async ({ page }) => {
   await expect(page.locator('.calc__digits')).toHaveText('36');
 });
 
-test('a wallpaper chosen in Settings survives a reload', async ({ page }) => {
+test('a wallpaper chosen in Settings shows behind the icons and survives a reload', async ({ page }) => {
+  const home = page.locator('.ios-springboard');
   await unlock(page);
+  await expect(home).toHaveCSS('background-image', /ipod\/101\.jpg/);
   await page.locator('.ios-app[data-app-id="sysprefs"]').tap();
   await page.getByRole('button', { name: 'Wallpaper', exact: true }).tap();
   await page.getByRole('button', { name: 'Wallpaper 3', exact: true }).tap();
   await page.getByRole('button', { name: 'Set Wallpaper' }).tap();
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('aqua.prefs')!).iosWallpaper);
   await expect.poll(saved).toBe('102');
+  await page.getByRole('button', { name: 'Home', exact: true }).tap();
+  await expect(home).toHaveCSS('background-image', /ipod\/102\.jpg/);
 
   await page.reload();
-  await expect(page.locator('.ios-springboard')).toBeVisible();
+  await expect(home).toHaveCSS('background-image', /ipod\/102\.jpg/);
   expect(await saved()).toBe('102');
 });
 

@@ -9,6 +9,7 @@ export interface Springboard {
   /** Icons fly outward and the Dock fades: an app is opening. */
   scatter(): void;
   unscatter(): void;
+  setWallpaper(url: string): void;
   destroy(): void;
 }
 
@@ -101,6 +102,10 @@ export function createSpringboard(registry: Registry, onOpen: (appId: string) =>
     el,
     scatter: () => fly(true),
     unscatter: () => fly(false),
+    setWallpaper(url) {
+      el.dataset.wallpaper = 'true';
+      el.style.backgroundImage = `url("${url}")`;
+    },
     destroy: () => clearInterval(timer),
   };
 }

@@ -29,6 +29,7 @@ That gives four sources, in order of authority:
 | iPhone or iPod | iPhone layout: signal and carrier, 91pt metal Dock. The code for both is in the binary |
 | Tall modern phones | Real 3:2 screen on a black face, with the physical Home button under it |
 | Getting out of an app | Home button, browser Back, or the Home key. No "Home" item in the nav bar, there never was one |
+| Wallpaper | On the lock screen and, unlike 1.1, the home screen too (Rafa, 2026-12-21): the lock screen shows once, so setting one seemed to do nothing |
 | Site apps | Resume and Projects are real UIKit table apps. Preview leaves this shell; the PDF opens from Resume |
 | New system apps | Calculator, Clock, Calendar, Photos. YouTube is a link, like Lap Times |
 | Apps with no artwork in the dump | Not built: SMS, Mail, Phone, Stocks, Maps, Weather, Notes, Camera |

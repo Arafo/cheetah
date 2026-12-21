@@ -22,7 +22,7 @@ export interface Prefs {
   hasBooted: boolean;
   /** 'auto' picks by viewport and pointer; the others force a shell. */
   shellOverride: 'auto' | 'aqua' | 'iphoneos';
-  /** A file name from /Library/Wallpaper; the lock screen shows it. */
+  /** A file name from /Library/Wallpaper; the home and lock screens show it. */
   iosWallpaper: string;
   /** 0 to 1, as the Settings slider has it. */
   iosBrightness: number;

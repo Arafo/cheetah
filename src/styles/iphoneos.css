@@ -154,6 +154,15 @@
 /* Home screen ----------------------------------------------------------- */
 
 .ios-springboard, .ios-grid { position: absolute; inset: 0; }
+/* 1.1 had plain black here; see wallpapers.ts. The status bar is the lock screen's. */
+.ios-springboard { background: center / 320px 480px no-repeat; }
+.ios-springboard[data-wallpaper]:not([inert]) ~ .ios-status[data-style="black"] { background: rgba(0, 0, 0, 0.5); }
+.ios-springboard[data-wallpaper] .ios-grid .ios-app__label {
+  color: #fff;
+  --text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+  /* A second one all round, for the pale wallpapers. */
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.85));
+}
 .ios .ios-app { position: absolute; width: 59px; height: 74px; }
 .ios-app img { position: absolute; left: 0; top: 0; width: 59px; height: 60px; -webkit-user-drag: none; }
 /* Icons that did not come with the phone get the same 57pt plate and corner. */

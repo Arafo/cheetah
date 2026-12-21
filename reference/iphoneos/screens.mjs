@@ -44,6 +44,10 @@ export const SCREENS = {
   'home': {
     at: '07:04', area: [0, 20, 320, 200],
     tweak: () => {
+      // The real home screen has no wallpaper.
+      const board = document.querySelector('.ios-springboard');
+      board.removeAttribute('data-wallpaper');
+      board.style.backgroundImage = 'none';
       const order = ['safari', 'youtube', 'calendar', 'contact', 'clock', 'calculator', 'sysprefs'];
       const slots = [0, 1, 2, 3].map((n) => document.querySelectorAll('.ios-grid .ios-app')[n].style.left);
       for (const icon of document.querySelectorAll('.ios-app')) {

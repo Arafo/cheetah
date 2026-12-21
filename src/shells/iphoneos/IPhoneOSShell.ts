@@ -1,6 +1,7 @@
 import { h } from '../../ui/aqua';
 import { createStatusBar } from './StatusBar';
 import { createSpringboard } from './Springboard';
+import { wallpaperUrl } from './wallpapers';
 import { createLockScreen } from './LockScreen';
 import { alertPopup } from './uikit';
 import { clockText, everyMinute } from './clock';
@@ -73,6 +74,7 @@ export function createIPhoneOSShell(opts: IPhoneOSShellOptions): IPhoneOSShell {
   window.addEventListener('resize', onResize);
 
   const syncPrefs = () => {
+    springboard.setWallpaper(wallpaperUrl(prefs.get().iosWallpaper));
     // Never fully dark: Settings has to stay legible enough to undo it.
     dimmer.style.opacity = String((1 - prefs.get().iosBrightness) * 0.7);
   };

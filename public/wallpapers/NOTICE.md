@@ -24,10 +24,9 @@ The wallpapers iPhone OS 1.1 shipped with, from the repository owner's own iPod 
 1G, re-encoded as JPEG at their native 320x480 with a small thumbnail each. Settings
 and Photos offer them; the Earth is the default, as it was.
 
-**They appear on the lock screen only, deliberately.** iPhone OS 1.x had no home-screen
-wallpaper at all - that arrived in iOS 4 - so the Springboard behind the icons is
-plain black. Putting the Earth behind the icons would look better to a modern eye
-and would be wrong.
+**They appear on the lock screen and behind the home screen's icons.** The second is a
+deliberate departure: iPhone OS 1.x had no home-screen wallpaper at all - that arrived in
+iOS 4. But the lock screen shows once here, so choosing one seemed to do nothing.
 
 `iphoneos-earth.jpg` is the earlier, carved copy of that Earth. Nothing uses it now.
 
