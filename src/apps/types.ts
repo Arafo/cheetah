@@ -1,5 +1,6 @@
 import type { Size } from '../system/geometry';
 import type { PrefsStore } from '../system/prefs';
+import type { IOSAppContext, StatusBarStyle } from '../shells/iphoneos/types';
 
 export type ShellId = 'aqua' | 'iphoneos';
 
@@ -16,6 +17,19 @@ export interface AppContext {
 export interface AppInstance {
   unmount(): void;
   onResize?(w: number, h: number): void;
+  /** Goes up one level inside the app. False when it is already at its root. */
+  back?(): boolean;
+}
+
+/**
+ * How an app presents itself on the iPhone when the desktop version will not do.
+ * `mount` gets the whole screen below the status bar and draws its own nav bar.
+ */
+export interface IOSRendition {
+  /** The name under the icon, where the iPhone called it something else. */
+  name?: string;
+  statusBar?: StatusBarStyle;
+  load?(): Promise<{ mount(container: HTMLElement, ctx: IOSAppContext): AppInstance }>;
 }
 
 interface ManifestBase {
@@ -28,6 +42,7 @@ interface ManifestBase {
    * the one it wants, the same way a bundle carries several icon sizes.
    */
   iconIOS?: string;
+  ios?: IOSRendition;
   shells: ShellId[];
   inDock: boolean;
 }

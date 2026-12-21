@@ -464,7 +464,8 @@ describe('core manifests', () => {
   it('gives every app an icon and a dock presence', () => {
     for (const app of coreApps) {
       expect(app.icon).toMatch(/^(?:data:image\/svg\+xml,|icons\/)/);
-      expect(app.inDock).toBe(true);
+      // The Dock is the desktop's; the phone lays out its own.
+      if (app.shells.includes('aqua')) expect(app.inDock).toBe(true);
     }
   });
 

@@ -34,7 +34,8 @@ test('every stylesheet bitmap resolves to a real image', async ({ page }) => {
       const walk = (list: CSSRule[]): void => {
         for (const rule of list) {
           if (rule instanceof CSSGroupingRule) walk([...rule.cssRules]);
-          const text = (rule as CSSStyleRule).style?.cssText ?? '';
+          // Small SVGs are inlined, and `url(#a)` inside one names its own gradient.
+          const text = ((rule as CSSStyleRule).style?.cssText ?? '').replace(/url\("data:[^"]*"\)/g, '');
           for (const m of text.matchAll(/url\((["']?)([^"')]+)\1\)/g)) {
             const raw = m[2]!;
             if (!raw.startsWith('data:')) found.add(new URL(raw, sheet.href ?? location.href).href);

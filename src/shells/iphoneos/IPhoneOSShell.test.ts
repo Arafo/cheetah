@@ -4,8 +4,10 @@ import { createRegistry } from '../../apps/registry';
 import { createPrefs } from '../../system/prefs';
 import { coreApps } from '../../apps/manifests';
 import { cv } from '../../content/cv';
+import { isLinkApp } from '../../apps/types';
 
 let root: HTMLElement;
+const title = () => root.querySelector('.ios-navbar__title')!.textContent;
 
 beforeEach(() => {
   localStorage.clear();
@@ -68,24 +70,67 @@ describe('createIPhoneOSShell', () => {
     expect(root.querySelectorAll('.ios-app')).toHaveLength(registry.forShell('iphoneos').length);
   });
 
-  it('mounts an app full screen with a nav bar', async () => {
+  it('mounts an app full screen with its own nav bar', async () => {
     const shell = boot({ unlocked: true });
     await shell.openApp('resume');
     expect(root.querySelector('.ios-appview')).not.toBeNull();
-    expect(root.querySelector('.ios-navbar__title')!.textContent).toBe('Résumé');
+    expect(title()).toBe('Résumé');
+    // iPhone OS had no way Home in the nav bar, so a root screen has no back button.
+    expect(root.querySelector('.ios-navbar__back')).toBeNull();
   });
 
-  it('renders the very same app content the desktop shows', async () => {
+  it('draws its content from the same CV as the desktop', async () => {
     const shell = boot({ unlocked: true });
     await shell.openApp('resume');
-    expect(root.querySelector('.ios-appview__body')!.textContent).toContain(cv.name);
+    const text = root.querySelector('.ios-appview')!.textContent;
+    expect(text).toContain(cv.name);
+    for (const role of cv.roles) expect(text).toContain(role.title);
   });
 
-  it('returns to the Springboard from Home', async () => {
+  it('returns to the Springboard from the Home button', async () => {
     const shell = boot({ unlocked: true });
     await shell.openApp('resume');
-    root.querySelector<HTMLButtonElement>('.ios-navbar__back')!.click();
+    root.querySelector<HTMLButtonElement>('.ios-home')!.click();
     expect(root.querySelector('.ios-appview')).toBeNull();
+  });
+
+  it('goes up a level on browser Back, and Home from the root', async () => {
+    const shell = boot({ unlocked: true });
+    await shell.openApp('resume');
+    root.querySelector<HTMLButtonElement>('button.ios-cell')!.click();
+    expect(title()).toBe('About');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(title()).toBe('Résumé');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(root.querySelector('.ios-appview')).toBeNull();
+  });
+
+  it('opens and closes every app without leaving anything behind', async () => {
+    const shell = boot({ unlocked: true });
+    for (const app of createRegistry(coreApps).forShell('iphoneos').filter((m) => !isLinkApp(m))) {
+      await shell.openApp(app.id);
+      expect(root.querySelector('.ios-appview')!.childElementCount, app.id).toBeGreaterThan(0);
+      shell.goHome();
+      expect(root.querySelector('.ios-appview'), app.id).toBeNull();
+    }
+  });
+
+  it('styles the status bar the way each app asks', async () => {
+    const shell = boot({ unlocked: true });
+    const style = () => root.querySelector<HTMLElement>('.ios-status')!.dataset.style;
+    expect(style()).toBe('black');
+    await shell.openApp('sysprefs');
+    expect(style()).toBe('default');
+    await shell.openApp('photos');
+    expect(style()).toBe('translucent');
+    shell.goHome();
+    expect(style()).toBe('black');
+  });
+
+  it('never puts more than four apps in the Dock or sixteen on the page', () => {
+    boot({ unlocked: true });
+    expect(root.querySelectorAll('.ios-dock .ios-app')).toHaveLength(4);
+    expect(root.querySelectorAll('.ios-grid .ios-app').length).toBeLessThanOrEqual(16);
   });
 
   it('shows one app at a time', async () => {
@@ -93,16 +138,15 @@ describe('createIPhoneOSShell', () => {
     await shell.openApp('resume');
     await shell.openApp('contact');
     expect(root.querySelectorAll('.ios-appview')).toHaveLength(1);
-    expect(root.querySelector('.ios-navbar__title')!.textContent).toBe('Contact');
+    expect(title()).toBe('All Contacts');
   });
 
   it('opens an app when its Springboard icon is tapped', async () => {
     boot({ unlocked: true });
     const icon = root.querySelector<HTMLButtonElement>('.ios-app[data-app-id="contact"]')!;
     icon.click();
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(root.querySelector('.ios-navbar__title')!.textContent).toBe('Contact');
+    await vi.waitFor(() => expect(root.querySelector('.ios-navbar__title')).not.toBeNull());
+    expect(title()).toBe('All Contacts');
   });
 
   it('ignores an unknown app id', async () => {

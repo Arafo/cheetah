@@ -214,7 +214,7 @@ export type IconId = keyof typeof icons;
    sweep across the top. Showing the desktop icons on the Springboard was the
    single most obviously wrong thing about the mobile shell.
 
-   Five of these are the real thing, carved out of the iPod Touch NAND - see
+   Most of these are the real thing, out of the iPod Touch's filesystem - see
    public/icons/ipod/NOTICE.md. The rest are drawn, because iPhone OS 1.1 has no
    counterpart to a CV or to a projects folder, and borrowing an unrelated app's
    icon would be worse than drawing an honest one. */
@@ -224,7 +224,11 @@ const IOS_ASSET = {
   contact: 'icons/ipod/contact.png',
   itunes: 'icons/ipod/itunes.png',
   sysprefs: 'icons/ipod/sysprefs.png',
-  preview: 'icons/ipod/preview.png',
+  calculator: 'icons/ipod/calculator.png',
+  calendar: 'icons/ipod/calendar.png',
+  clock: 'icons/ipod/clock.png',
+  photos: 'icons/ipod/photos.png',
+  youtube: 'icons/ipod/youtube.png',
 } as const;
 
 /** A 1.0 plate: flat rounded rect, saturated ramp, gloss over the top third. */
@@ -272,7 +276,11 @@ export const iosIcons: Record<string, string> = {
   contact: IOS_ASSET.contact,
   itunes: IOS_ASSET.itunes,
   sysprefs: IOS_ASSET.sysprefs,
-  preview: IOS_ASSET.preview,
+  calculator: IOS_ASSET.calculator,
+  calendar: IOS_ASSET.calendar,
+  clock: IOS_ASSET.clock,
+  photos: IOS_ASSET.photos,
+  youtube: IOS_ASSET.youtube,
   resume: iosResume,
   projects: iosProjects,
   palabro: ASSET.palabro,

@@ -1,5 +1,6 @@
 import type { AppManifest, LinkAppManifest, WindowedAppManifest } from './types';
 import { icons, iosIcons } from '../ui/icons';
+import { cv } from '../content/cv';
 
 export const resumeManifest: WindowedAppManifest = {
   id: 'resume',
@@ -9,6 +10,7 @@ export const resumeManifest: WindowedAppManifest = {
   defaultSize: { w: 560, h: 560 },
   minSize: { w: 340, h: 260 },
   resizable: true,
+  ios: { load: () => import('./resume/ios') },
   shells: ['aqua', 'iphoneos'],
   inDock: true,
   load: () => import('./resume/index'),
@@ -22,6 +24,7 @@ export const projectsManifest: WindowedAppManifest = {
   defaultSize: { w: 520, h: 460 },
   minSize: { w: 320, h: 280 },
   resizable: true,
+  ios: { load: () => import('./projects/ios') },
   shells: ['aqua', 'iphoneos'],
   inDock: true,
   load: () => import('./projects/index'),
@@ -35,6 +38,7 @@ export const contactManifest: WindowedAppManifest = {
   defaultSize: { w: 440, h: 340 },
   minSize: { w: 300, h: 220 },
   resizable: true,
+  ios: { name: 'Contacts', load: () => import('./contact/ios') },
   shells: ['aqua', 'iphoneos'],
   inDock: true,
   load: () => import('./contact/index'),
@@ -44,11 +48,11 @@ export const previewManifest: WindowedAppManifest = {
   id: 'preview',
   name: 'Preview',
   icon: icons.preview,
-  iconIOS: iosIcons['preview'],
   defaultSize: { w: 600, h: 640 },
   minSize: { w: 320, h: 300 },
   resizable: true,
-  shells: ['aqua', 'iphoneos'],
+  // iPhone OS had no Preview. Its Résumé app opens the PDF itself.
+  shells: ['aqua'],
   inDock: true,
   load: () => import('./preview/index'),
 };
@@ -74,6 +78,7 @@ export const safariManifest: WindowedAppManifest = {
   defaultSize: { w: 620, h: 480 },
   minSize: { w: 340, h: 260 },
   resizable: true,
+  ios: { load: () => import('./safari/ios') },
   shells: ['aqua', 'iphoneos'],
   inDock: true,
   load: () => import('./safari/index'),
@@ -100,6 +105,7 @@ export const sysprefsManifest: WindowedAppManifest = {
   defaultSize: { w: 460, h: 460 },
   minSize: { w: 320, h: 280 },
   resizable: true,
+  ios: { name: 'Settings', load: () => import('./sysprefs/ios') },
   shells: ['aqua', 'iphoneos'],
   inDock: true,
   load: () => import('./sysprefs/index'),
@@ -113,6 +119,7 @@ export const itunesManifest: WindowedAppManifest = {
   defaultSize: { w: 540, h: 400 },
   minSize: { w: 320, h: 240 },
   resizable: true,
+  ios: { name: 'iPod', load: () => import('./itunes/ios') },
   shells: ['aqua', 'iphoneos'],
   inDock: true,
   load: () => import('./itunes/index'),
@@ -139,6 +146,7 @@ export const palabroManifest: WindowedAppManifest = {
   defaultSize: { w: 420, h: 620 },
   minSize: { w: 320, h: 440 },
   resizable: true,
+  ios: { statusBar: 'black' },
   shells: ['aqua', 'iphoneos'],
   inDock: true,
   load: () => import('./palabro/index'),
@@ -156,6 +164,41 @@ export const lapTimesManifest: LinkAppManifest = {
   inDock: true,
 };
 
+/** Apps that only ever existed on the phone. They have no window to size. */
+const phoneOnly = (
+  id: string,
+  name: string,
+  load: WindowedAppManifest['load'],
+  statusBar: 'default' | 'black' | 'translucent' = 'default',
+): WindowedAppManifest => ({
+  id,
+  name,
+  icon: iosIcons[id]!,
+  iconIOS: iosIcons[id],
+  ios: { statusBar },
+  defaultSize: { w: 320, h: 460 },
+  minSize: { w: 320, h: 460 },
+  resizable: false,
+  shells: ['iphoneos'],
+  inDock: false,
+  load,
+});
+
+export const calculatorManifest = phoneOnly('calculator', 'Calculator', () => import('./calculator/ios'), 'black');
+export const calendarManifest = phoneOnly('calendar', 'Calendar', () => import('./calendar/ios'));
+export const clockManifest = phoneOnly('clock', 'Clock', () => import('./clock/ios'));
+export const photosManifest = phoneOnly('photos', 'Photos', () => import('./photos/ios'), 'translucent');
+
+export const youtubeManifest: LinkAppManifest = {
+  id: 'youtube',
+  name: 'YouTube',
+  icon: iosIcons['youtube']!,
+  iconIOS: iosIcons['youtube'],
+  href: cv.links.find((l) => l.label === 'YouTube')!.href,
+  shells: ['iphoneos'],
+  inDock: false,
+};
+
 export const coreApps: AppManifest[] = [
   finderManifest,
   resumeManifest,
@@ -169,4 +212,9 @@ export const coreApps: AppManifest[] = [
   lapTimesManifest,
   doomManifest,
   sysprefsManifest,
+  calculatorManifest,
+  calendarManifest,
+  clockManifest,
+  photosManifest,
+  youtubeManifest,
 ];

@@ -1,0 +1,420 @@
+/* The iPhone's own apps. Same rules as iphoneos.css: points, Apple's bitmaps. */
+
+/*
+ * A framed page gets the phone's real width to lay out in, not 320 magnified ones.
+ * The frame undoes the screen's zoom and is sized in real pixels instead, because
+ * WebKit and Chromium disagree about whether zoom reaches inside a frame.
+ */
+.mobsafari__page iframe, .ios-appview[data-app-id="palabro"] .palabro__frame {
+  zoom: calc(1 / var(--ios-scale, 1));
+  width: calc(320px * var(--ios-scale, 1));
+  height: calc(var(--frame-height) * var(--ios-scale, 1));
+  border: 0;
+  background: #fff;
+}
+
+/* Calculator ------------------------------------------------------------- */
+
+.calc { position: relative; height: 460px; background: url("../shells/iphoneos/art/calc/CalculatorBackground.png") 0 100% no-repeat; }
+.calc__lcd { position: absolute; inset: 0 0 auto; height: 89px; background: url("../shells/iphoneos/art/calc/LCDBackground.png") repeat-x; overflow: hidden; }
+.calc__digits {
+  --text-start: ceil;
+  position: absolute;
+  inset: -1px 9px 0 0;
+  text-align: right;
+  font: 76px/89px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #14395e;
+  white-space: nowrap;
+  --text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.calc__memory { position: absolute; left: 164px; top: 125px; width: 53px; height: 53px; pointer-events: none; background: url("../shells/iphoneos/art/calc/ring.png"); }
+.calc__keys { position: absolute; inset: 95px 0 0; display: grid; grid-template: repeat(5, 71px) / repeat(4, 1fr); }
+.calc__keys button { position: relative; }
+.calc__keys button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 53px; height: 53px; margin: -26px 0 0 -26.5px; border-radius: 50%; }
+.calc__keys button:active::after { background: rgba(0, 0, 0, 0.45); }
+.calc__keys button[data-pending="true"]::after { background: url("../shells/iphoneos/art/calc/ring.png"); }
+
+/* Clock ------------------------------------------------------------------ */
+
+.clock, .ipod { position: relative; height: 460px; }
+.clock__stage, .ipod__stage { position: absolute; inset: 0 0 49px; }
+.clock__blue { background: url("../shells/iphoneos/art/clock/stripe_background.png"); }
+.clock__blue--map::before { content: ""; position: absolute; left: 0; top: 139px; width: 320px; height: 182px; background: url("../shells/iphoneos/art/clock/map.png"); }
+.clock__blue::after { content: ""; position: absolute; inset: auto 0 0; height: 21px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.29), transparent); pointer-events: none; }
+.clock__city:last-child::after, .clock__alarm:last-child::after, .clock__none::after { content: ""; position: absolute; inset: 100% 0 auto; height: 21px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.29), transparent); pointer-events: none; }
+.clock .clock__none::after { top: 0; }
+.clock__add { padding-top: 75px; }
+.clock .clock__none { padding-top: 173px; text-align: center; --text-start: floor; font: bold 20px/22px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #fff; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4); }
+.clock__city { --text-shadow: 0 1px 0 #fff; position: relative; height: 92px; background: url("../shells/iphoneos/art/clock/worldclock_row.png") repeat-x; display: flex; align-items: center; }
+.clock__city > b { width: 112px; padding-left: 8px; box-sizing: border-box; font-size: 15px; }
+.clock__face { position: absolute; left: 122px; top: 8px; width: 76px; height: 77px; background: url("../shells/iphoneos/art/clock/base.png"); }
+.clock__face[data-pm="true"] { background-image: url("../shells/iphoneos/art/clock/pmbase.png"); }
+/* Apple's own drawings; each turns about the point where its hub is. */
+.clock__hand { position: absolute; background: no-repeat; }
+.clock__hand--hour { left: 32.45px; bottom: 36.6px; width: 9px; height: 19px; transform-origin: 4.55px 17.1px; background-image: url("../shells/iphoneos/art/clock/hour.svg"); }
+.clock__hand--minute { left: 31.8px; bottom: 31.73px; width: 11px; height: 37px; transform-origin: 5.2px 30.23px; background-image: url("../shells/iphoneos/art/clock/mins.svg"); }
+.clock__hand--second { left: 34.57px; bottom: 33.81px; width: 5px; height: 39px; transform-origin: 2.43px 34.3px; background-image: url("../shells/iphoneos/art/clock/secs.svg"); }
+.clock__face[data-pm="true"] .clock__hand--hour { left: 32.5px; bottom: 35.35px; height: 22px; transform-origin: 4.5px 18.85px; background-image: url("../shells/iphoneos/art/clock/pmhour.svg"); }
+.clock__face[data-pm="true"] .clock__hand--minute { left: 29.79px; bottom: 31.72px; width: 14px; transform-origin: 7.21px 30.22px; background-image: url("../shells/iphoneos/art/clock/pmmins.svg"); }
+.clock__city > span:last-child { margin: 8px 0 0 auto; padding-right: 12px; text-align: right; }
+.clock__city strong, .clock__alarm strong { position: relative; top: 1px; font-size: 25px; line-height: 26px; }
+.clock__city em, .clock__alarm em { position: relative; top: 1px; margin-left: 3px; font: 14px Helvetica, "Helvetica Neue", Arial, sans-serif; }
+.clock__city small { display: block; --text-start: floor 0.1; font: bold 14px/18px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #56565b; --text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.clock .clock__remove { flex: none; width: 29px; height: 29px; margin: 0 2px 0 6px; background: url("../shells/iphoneos/art/ui/UIRemoveControlMinus.png"); }
+.clock__remove + b { width: 80px; padding-left: 2px; }
+.clock__alarm { position: relative; height: 92px; display: flex; align-items: center; padding-right: 12px; background: url("../shells/iphoneos/art/clock/worldclock_row.png") repeat-x; }
+.clock__alarm > span { flex: 1; padding-left: 6px; }
+.clock__stopwatch { position: absolute; inset: 0; background: #bebfc1; }
+.clock__stopwatch .ios-scroll { top: 216px; }
+.clock__panel { position: relative; height: 216px; background: #000 url("../shells/iphoneos/art/clock/topbackground_whole.png"); color: #fff; }
+.clock__digits { --text-start: floor 0.1; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); padding-top: 24px; text-align: center; font: 80px/90px Helvetica, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.clock__buttons { position: absolute; inset: 145px 23px auto; display: flex; justify-content: space-between; }
+.clock__buttons button { width: 126px; }
+.clock__laps { flex: 1 0 0 !important; min-height: 100%; background: repeating-linear-gradient(180deg, #d8d9db 0, #d4d5d7 11px, #d1d1d4 20px, #cacbce 30px, #c3c4c7 40px, #bebfc1 47px, #bcbdc0 48px, #a9aaac 48px 49px, #ececed 49px 50px); }
+.clock__lap { height: 50px; display: flex; align-items: center; }
+.clock__lap span { width: 101px; text-align: right; font-size: 14px; color: #55565a; }
+.clock__lap b { flex: 1; padding-right: 58px; text-align: right; font-size: 28px; font-variant-numeric: tabular-nums; }
+.clock__timer { position: absolute; inset: 0; background: #191919 url("../shells/iphoneos/art/clock/timer_countdown_background.png") repeat-x; }
+.clock__go { position: absolute; inset: 313px 0 auto; height: 56px; padding: 5px 14px 0 13px; box-sizing: border-box; background: url("../shells/iphoneos/art/clock/timer_button_inset.png"); }
+.ios .clock__go .ios-glass { width: 100%; font-size: 22px; line-height: 40px; }
+.clock__countdown { padding-top: 63px; text-align: center; color: #fff; font: 80px/90px Helvetica, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+
+/* Calendar --------------------------------------------------------------- */
+
+.cal__bar { position: absolute; left: 5px; top: 7px; display: flex; gap: 17px; }
+.cal__bar > button { --text-start: floor !important; width: 56px; box-sizing: border-box; padding: 0 !important; }
+.cal > * { position: absolute; inset: 0; background: #fff; }
+.cal__head { position: relative; height: 44px; background: linear-gradient(180deg, #fff, #f6f6f7 1px, #ebebec 15px, #cecdd2); }
+.cal .cal__head h2 { --text-ink: 14.5 #2c3641, 13.5 #2e3844, 11.5 #313c49, 9.5 #364452, 8.5 #3b4958, 6.5 #435363, 4.5 #495a6c, 2.5 #4b5c6f, 0.5 #4b5d70; padding-top: 1px; text-align: center; --text-start: floor; font: bold 22px/31px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #384a5c; --text-shadow: 0 1px 0 #fff; }
+.cal__dow { position: absolute; inset: auto 0 1px; display: flex; font: bold 10px/12px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #4b5560; }
+.cal__dow span { flex: none; width: 46px; text-align: center; --text-start: ceil 0.07; }
+.cal .cal__arrow { position: absolute; top: 2px; width: 52px; height: 32px; background: url("../shells/iphoneos/art/cal/leftarrow.png") center no-repeat; }
+.cal .cal__arrow[data-dir="1"] { right: 1px; background-image: url("../shells/iphoneos/art/cal/rightarrow.png"); }
+.cal__grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(6, 46px) 44px; grid-auto-rows: 44px; background: url("../shells/iphoneos/art/cal/monthgradient.png") 0 0 / 8px 100%; box-shadow: 0 1px 0 #979a9b; }
+.cal .cal__grid button {
+  height: 44px;
+  text-align: center;
+  --text-start: floor;
+  font: bold 24px/40px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #384a5c;
+  --text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  /* Colours by height above the baseline. */
+  --text-ink: 14.5 #2c3642, 13.5 #2e3844, 11.5 #313c49, 9.5 #364452, 8.5 #3b4958, 6.5 #435363, 4.5 #495a6c, 2.5 #4b5c6f, 0.5 #4b5d6f;
+  background: url("../shells/iphoneos/art/cal/monthdaytile.png");
+}
+.cal .cal__grid button:nth-child(7n) { padding-left: 2px; }
+.cal .cal__grid button[data-month="false"] { color: #8f959e; --text-ink: 15.5 #898d94, 13.5 #8c9097, 11.5 #8c9299, 10.5 #8f959c, 9.5 #90979f, 8.5 #9299a2, 7.5 #939ba4, 2.5 #9aa2ac, 0.5 #99a2ac; --text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25); }
+.cal .cal__grid button[data-today="true"], .cal .cal__grid button[aria-pressed="true"] { position: relative; z-index: 1; height: 45px; margin-bottom: -1px; }
+.cal .cal__grid button[data-today="true"] { color: #fff; --text-ink: none; padding-bottom: 1px; --text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); border: 0 solid transparent; border-width: 0 7px; margin-left: -1px; border-image: url("../shells/iphoneos/art/cal/monthdaytiletoday.png") 0 7 fill / 0 7px stretch; background: none; }
+.cal .cal__grid button[aria-pressed="true"] { color: #fff; --text-ink: none; padding-bottom: 1px; --text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); border: 0 solid transparent; border-width: 0 1px; margin-left: -1px; border-image: url("../shells/iphoneos/art/cal/monthdaytile_selected.png") 0 1 fill / 0 1px stretch; background: none; }
+.cal .cal__grid button[data-today="true"][aria-pressed="true"] { border-width: 0 7px; border-image: url("../shells/iphoneos/art/cal/monthdaytiletoday_selected.png") 0 7 fill / 0 7px stretch; }
+.cal__events { position: relative; margin-top: 1px; min-height: 132px; background: url("../shells/iphoneos/art/cal/monthshadow.png") repeat-x, repeating-linear-gradient(180deg, #fff 0 43px, #e1e1e1 43px 44px); }
+.cal__events p { position: absolute; inset: 45px 0 auto; --text-start: floor; font: bold 20px/44px Helvetica, "Helvetica Neue", Arial, sans-serif; text-align: center; color: #c5c5c5; }
+.cal__banner { position: relative; z-index: 2; height: 44px; display: flex; justify-content: space-between; padding: 0 44px; background: url("../shells/iphoneos/art/cal/bannergradient.png") repeat-x; border-bottom: 1px solid #9c9fa9; font: bold 20px/45px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #1177dd; }
+.cal .cal__banner .cal__arrow { top: 6px; left: 0; }
+.cal .cal__banner .cal__arrow[data-dir="1"] { left: auto; right: 0; }
+.cal__day .ios-scroll { top: 45px; }
+.cal__hour { position: relative; height: 45px; padding: 0 0 0 8px; }
+.cal__hour::after { content: ""; position: absolute; left: 52px; right: 0; top: 11px; height: 1px; background: #c5c5c5; }
+.cal__hour b { display: inline-block; min-width: 14px; text-align: right; font-size: 13px; line-height: 22px; }
+.cal__hour i { margin-left: 4px; font: 11px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #9a9a9a; }
+
+/* Photos ----------------------------------------------------------------- */
+
+.ios-nav[data-style="translucent"] { height: 480px; margin-top: -20px; }
+.ios-nav[data-style="translucent"] .ios-nav__content { inset: 0; }
+.ios-nav[data-style="translucent"] .ios-navbar { top: 20px; transition: opacity 0.3s; }
+.ios-nav[data-style="translucent"][data-bars="false"] .ios-navbar { opacity: 0; pointer-events: none; }
+.ios-nav[data-style="translucent"] .ios-table--plain, .ios-nav[data-style="translucent"] .photos__album { padding-top: 64px; }
+.ios-nav[data-style="translucent"] .ios-table--plain { --row: 58px; }
+.ios .photos__row { padding-left: 0; }
+.ios .photos__row .ios-cell__icon { width: 57px; height: 57px; }
+.photos__album { background: #fff; }
+.photos__grid { display: grid; grid-template-columns: repeat(4, 75px); gap: 4px; padding: 4px; }
+.photos__grid img { display: block; width: 75px; height: 75px; }
+.photos__grid button:active img { filter: brightness(0.6); }
+.ios .photos__count { padding: 14px 0; text-align: center; font-size: 20px; color: #808080; }
+.photos__viewer { background: #000; }
+.photos__strip { position: absolute; inset: 0; display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.photos__strip::-webkit-scrollbar { display: none; }
+.photos__strip img { flex: none; width: 320px; height: 480px; scroll-snap-align: start; scroll-snap-stop: always; }
+.photos__tools { position: absolute; inset: auto 0 0; height: 44px; display: flex; background: url("../shells/iphoneos/art/ui/UIButtonBlackTranslucentBackground.png") repeat-x; transition: opacity 0.3s; }
+.photos__viewer[data-bars="false"] .photos__tools { opacity: 0; pointer-events: none; }
+.photos__tools button { flex: 1; background: center no-repeat !important; }
+.photos__tools button:active { filter: brightness(1.6); }
+.photos__tools button[data-icon="action"] { background-image: url("../shells/iphoneos/art/wall/action.png") !important; }
+.photos__tools button[data-icon="left"] { background-image: url("../shells/iphoneos/art/wall/left.png") !important; }
+.photos__tools button[data-icon="right"] { background-image: url("../shells/iphoneos/art/wall/right.png") !important; }
+.photos__tools button[data-icon="play"] { background-image: url("../shells/iphoneos/art/wall/play.png") !important; }
+
+.wallpaper-preview { position: absolute; inset: 0; z-index: 70; color: #fff; background: center / 320px 480px; }
+.ios .wallpaper-preview h2 { position: absolute; inset: 20px 0 auto; height: 96px; font: bold 20px/92px Helvetica, "Helvetica Neue", Arial, sans-serif; word-spacing: 0.87px; text-align: center; --text-start: floor; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); background: url("../shells/iphoneos/art/ui/UILCDBackground.png") repeat-x; }
+.wallpaper-preview > div { position: absolute; inset: auto 0 0; height: 96px; }
+/* Each half of the bar is one bitmap, well and all. */
+.wallpaper-preview > div::before, .wallpaper-preview > div::after {
+  content: "";
+  position: absolute;
+  inset: 0 148px 0 0;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-image: url("../shells/iphoneos/art/lock/bottombarbkgnd.png") 0 39 fill / 0 39px stretch;
+  clip-path: inset(0 12px 0 0);
+}
+.wallpaper-preview > div::after { inset: 0 0 0 148px; clip-path: inset(0 0 0 12px); }
+.ios .wallpaper-preview .ios-glass { position: absolute; z-index: 1; left: 22px; top: 26px; width: 128px; font-size: 17px; border-width: 0 5px; white-space: nowrap; color: #000; --text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); border-image: url("../shells/iphoneos/art/lock/bottombargray.png") 0 14 fill / 0 14px stretch; }
+.ios .wallpaper-preview .ios-glass + .ios-glass { left: auto; right: 22px; }
+.ios .wallpaper-preview .ios-glass:active { border-image-source: url("../shells/iphoneos/art/lock/bottombargray_pressed.png"); }
+.ios .wallpaper-preview .ios-glass[data-color="dark"] { border-image: url("../shells/iphoneos/art/lock/bottombarclear.png") 0 12 fill / 0 12px stretch; color: #fff; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); }
+.ios .wallpaper-preview .ios-glass[data-color="dark"]:active { border-image-source: url("../shells/iphoneos/art/lock/bottombarclear_pressed.png"); }
+
+/* iPod ------------------------------------------------------------------- */
+
+.ipod .ios-table--plain .ipod__song { font-size: 18px; }
+.ios .ipod__shuffle::after { content: ""; width: 20px; height: 15px; margin-left: 10px; background: url("../shells/iphoneos/art/music/shuffle_list_icon.png"); }
+.ipod__song .ios-cell__value { flex: 0 0 auto; min-width: 0; margin-left: auto; font-size: 14px; color: #7f7f7f; }
+.np { position: absolute; inset: 20px 0 0; z-index: 20; background: #000; color: #fff; }
+.np__bar { position: absolute; inset: 0 0 auto; height: 44px; background: url("../shells/iphoneos/art/ui/UINavigationBarBlackOpaqueBackground.png") repeat-x; }
+.np .np__back { position: absolute; left: 5px; top: 7px; width: 47px; height: 30px; border: 0 solid transparent; border-width: 0 5px 0 14px; box-sizing: border-box; border-image: url("../shells/iphoneos/art/ui/UINavigationBarBlackOpaqueBack.png") 0 5 0 14 fill / 0 5px 0 14px stretch; }
+.np__back::after { content: ""; position: absolute; left: 4px; top: 5px; width: 16px; height: 20px; background: url("../shells/iphoneos/art/safari/NavBack.png"); }
+.np__title { position: absolute; inset: 3px 58px auto; text-align: center; font: bold 12px/13px Helvetica, "Helvetica Neue", Arial, sans-serif; }
+.np__title * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np__title span { color: #a0a0a0; }
+.np__art { position: absolute; inset: 44px 0 0; height: 320px; background: #fff url("../shells/iphoneos/art/music/noartplaceholder.png") center no-repeat; }
+.np__overlay { position: absolute; inset: 0 0 auto; height: 95px; background: rgba(0, 0, 0, 0.72); }
+.np__times { display: flex; justify-content: space-between; padding: 14px 12px 0; font-size: 12px; line-height: 14px; }
+.np__times span { width: 48px; }
+.np__times span:last-child { text-align: right; }
+.np__row { display: flex; align-items: center; padding: 10px 12px; gap: 12px; }
+.np__row button { width: 29px; height: 34px; background: center no-repeat !important; }
+.np__scrub { position: relative; flex: 1; height: 24px; touch-action: none; }
+.np__scrub::before, .np__scrub i { content: ""; position: absolute; left: 0; top: 8px; width: 100%; height: 9px; border-radius: 5px; background: url("../shells/iphoneos/art/ui/UIScrubberWhiteFill.png") repeat-x; }
+.np__scrub i { background-image: url("../shells/iphoneos/art/ui/UIScrubberBlueFill.png"); }
+.np__scrub i::after { content: ""; position: absolute; right: -8px; top: -4px; width: 17px; height: 18px; background: url("../shells/iphoneos/art/ui/UIScrubberKnob.png"); }
+.np__transport { position: absolute; inset: auto 0 0; height: 96px; display: flex; justify-content: center; gap: 30px; align-items: center; background: url("../shells/iphoneos/art/music/transport-panel.png") 0 100% no-repeat; }
+.np__transport button { width: 60px; height: 60px; background: center no-repeat !important; }
+.np__transport button:active { filter: brightness(0.6); }
+.np button[data-icon="prev"] { background-image: url("../shells/iphoneos/art/music/prevtrack.png") !important; }
+.np button[data-icon="next"] { background-image: url("../shells/iphoneos/art/music/nexttrack.png") !important; }
+.np button[data-icon="play"] { background-image: url("../shells/iphoneos/art/music/play.png") !important; }
+.np button[data-icon="pause"] { background-image: url("../shells/iphoneos/art/music/pause.png") !important; }
+.np button[data-icon="repeat"] { background-image: url("../shells/iphoneos/art/music/repeat_off.png") !important; }
+.np button[data-icon="repeat"][data-state="all"] { background-image: url("../shells/iphoneos/art/music/repeat_on.png") !important; }
+.np button[data-icon="repeat"][data-state="one"] { background-image: url("../shells/iphoneos/art/music/repeat_on_1.png") !important; }
+.np button[data-icon="shuffle"] { background-image: url("../shells/iphoneos/art/music/shuffle_off.png") !important; }
+.np button[data-icon="shuffle"][data-state="true"] { background-image: url("../shells/iphoneos/art/music/shuffle_on.png") !important; }
+
+/* Contacts --------------------------------------------------------------- */
+
+.contact .ios-table--plain .contact__row { font-size: 20px; }
+.contact__head { display: flex; align-items: center; gap: 13px; padding: 16px 20px 6px; color: #000; --text-shadow: 0 1px 0 #fff; }
+.contact__photo { flex: none; width: 62px; height: 62px; border: 1px solid #8d939b; border-radius: 4px; background: linear-gradient(180deg, #fff, #d5dbe3); font: bold 24px/62px Helvetica, "Helvetica Neue", Arial, sans-serif; text-align: center; color: #7a8aa0; }
+.ios .contact__head h2 { font: bold 20px/24px Helvetica, "Helvetica Neue", Arial, sans-serif; }
+.contact__head p { font-size: 13px; line-height: 16px; color: #4c566c; }
+.contact .ios-table--grouped .ios-cell__text { flex: none; width: 70px; }
+.contact .ios-table--grouped .ios-cell__label { text-align: right; font-size: 13px; color: #516691; }
+.contact .ios-table--grouped .ios-cell__value { margin-left: 4px; text-align: left; font-weight: bold; font-size: 15px; color: #000; }
+.contact .ios-table--grouped a.ios-cell:active * { color: #fff; }
+.contact { position: relative; height: 460px; overflow: hidden; overflow: clip; }
+.contact .ios-navbar__right[aria-label="Edit"] { min-width: 50px; }
+.contact__head p, .contact__long .ios-cell__value { white-space: pre-line; }
+.contact__long { padding-top: 11px !important; padding-bottom: 11px !important; align-items: flex-start !important; }
+.contact__photo:has(img) {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border: 0;
+  -webkit-mask: url("../shells/iphoneos/art/contacts/ABPictureMask.png");
+  mask: url("../shells/iphoneos/art/contacts/ABPictureMask.png");
+}
+.contact__photo:has(img)::after { content: ""; position: absolute; inset: 0; background: url("../shells/iphoneos/art/contacts/ABPictureOutline.png"); }
+.contact__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* New Contact and Edit: rows of 45, 60 apart, with the buttons outside them. */
+.contact__form { padding-top: 0; }
+.contact__top { display: flex; gap: 13px; padding: 15px 9px 25px; }
+.contact__group:last-child { margin-bottom: 9px; }
+.ios .contact__well { flex: none; position: relative; display: flex; flex-direction: column; width: 64px; height: 64px; padding-top: 17px; box-sizing: border-box; background: url("../shells/iphoneos/art/contacts/ABPictureDropWell.png"); font: bold 13px/15px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #516691; text-align: center; }
+.contact__well span { position: relative; z-index: 1; display: block; }
+.contact__well[data-filled="true"] { padding-top: 48px; color: #fff; font-size: 12px; background: none; }
+.contact__well[data-filled="true"]::after { content: ""; position: absolute; inset: 0; background: url("../shells/iphoneos/art/contacts/ABPictureEditOverlay.png"); pointer-events: none; }
+.contact__well img { position: absolute; inset: 0; width: 64px; height: 64px; object-fit: cover; }
+.contact .contact__form .contact__namecell { flex: 1; width: 0; height: 64px; padding: 0 10px 2px 9px; border: 1px solid #aaacaf; border-radius: 10px; background: #fff; }
+.contact .contact__form .contact__namecell .ios-cell__text { width: auto; flex: 0 1 auto; margin: 0; }
+.contact .contact__form .contact__namecell .ios-cell__label { font-size: 18px; text-align: left; color: #000; }
+.contact .contact__form .contact__namecell[data-empty="true"] .ios-cell__label { color: #b3b3b3; }
+.contact__namecell::before { border-radius: 9px !important; }
+.contact__group { margin: 0 9px 15px 44px; border: 1px solid #aaacaf; border-radius: 10px; background: #fff; }
+.contact__group .ios-edit + .ios-edit { border-top: 1px solid #abaeb0; }
+.contact__group .ios-edit:first-child .ios-cell { border-top-left-radius: 9px; border-top-right-radius: 9px; }
+.contact__group .ios-edit:last-child .ios-cell { border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
+.contact .contact__group .ios-edit__control { left: -37px; top: 8px; }
+.contact .contact__group .ios-edit__control--add { top: 9px; }
+.contact__group .ios-edit:not(:last-child) .ios-edit__control { top: 7px; }
+.contact__group .ios-edit__slot { top: 4px; right: -1px; }
+.contact__group [data-asking] .ios-cell { padding-right: 90px; }
+.contact__group [data-asking] .ios-cell__chevron { display: none; }
+.contact .contact__add { padding-left: 21px; }
+.contact .contact__form .contact__add .ios-cell__text { width: auto; margin: 0; }
+.contact .contact__form .contact__add .ios-cell__label { --text-start: floor 0.13; font-size: 13px; text-align: left; color: #516691; }
+.contact__item { flex: 1; min-width: 0; display: flex; align-items: baseline; position: relative; position: relative; top: 1px; padding: 11px 0 10px; margin-left: -6px; }
+.contact__item > span { flex: none; width: 71px; text-align: right; font: bold 13px/21px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #516691; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contact__item > b { flex: 1; min-width: 0; margin-left: 11px; font-size: 15px; line-height: 21px; }
+.contact__item > b > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contact .contact__form .ios-cell:active *, .contact .contact__form .ios-cell[data-selected] * { color: #fff; }
+.contact .contact__delete { display: block; margin: 5px 9px 15px; width: 302px; height: 44px; box-sizing: border-box; border: 0 solid transparent; border-width: 0 6px; border-image: url("../shells/iphoneos/art/ui/UIPreferencesDeleteButtonNormal.png") 0 6 fill / 0 6px stretch; font: bold 20px/44px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #fff; text-align: center; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); }
+.contact .contact__delete:active { border-image-source: url("../shells/iphoneos/art/ui/UIPreferencesDeleteButtonPressed.png"); }
+
+/* One field to a page: 44 tall, 10 apart, centred over the keyboard. */
+.contact__page { background: #c5ccd4 url("../shells/iphoneos/art/ui/UIPinstripe.png"); }
+.contact__page > .ios-scroll { bottom: 216px; }
+.contact__page > .ios-picker { position: absolute; inset: auto 0 0; }
+.ios-nav__content > .ios-scroll > .ios-scroll__body > .contact__fields { min-height: 200px; }
+.contact__fields { min-height: 200px; margin-bottom: -10px; box-sizing: border-box; padding: 10px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.ios .ios-bubble { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 9px; border: 1px solid #abadaf; border-radius: 10px; background: #fff; font-size: 17px; line-height: 21px; color: #324f85; text-align: left; }
+.ios .ios-bubble:is(button) { flex-direction: row; align-items: center; justify-content: space-between; }
+.ios-bubble .ios-field { flex: none; }
+.ios-bubble .ios-field + .ios-field { border-top: 1px solid #d9dbde; }
+.ios .ios-bubble[data-kind="phone"] .ios-field__clear { display: none; }
+.ios .ios-bubble[data-kind="phone"] .ios-field__input { height: 53px; font-size: 35px; }
+.contact .contact__field .ios-cell__text, .contact .contact__label .ios-cell__text { width: auto; }
+.contact .contact__field .ios-cell__label { font-weight: normal; font-size: 17px; text-align: left; color: #324f85; }
+.contact .contact__label .ios-cell__label { font-size: 17px; text-align: left; color: #000; }
+.contact .contact__label--on .ios-cell__label { color: #324f85; }
+.contact .ios-cell:active .ios-cell__label { color: #fff; }
+.photos__album--picker { padding-top: 4px !important; }
+
+/* Month, day and year. */
+.ios-picker--date { background-image: url("../shells/iphoneos/art/ui/UIPickerViewBackground.png"); }
+.ios-picker--date .ios-wheel { left: 19px; width: 150px; border-image-source: url("../shells/iphoneos/art/ui/UIPickerViewWheelBackground.png"); }
+.ios-picker--date .ios-wheel::after { background-image: url("../shells/iphoneos/art/ui/UIPickerViewSelectionBarAboveWheel.png"), url("../shells/iphoneos/art/ui/UIPickerViewShadowsAboveWheel.png"); }
+.ios-picker--date .ios-wheel::before { border-image-source: url("../shells/iphoneos/art/ui/UIPickerViewSelectionBar.png"); }
+.ios-picker--date .ios-wheel + .ios-wheel { left: 171px; width: 48px; }
+.ios-picker--date .ios-wheel + .ios-wheel + .ios-wheel { left: 221px; width: 80px; }
+.ios-picker--date .ios-wheel + .ios-wheel + .ios-wheel .ios-wheel__rows > div { padding-right: 12px; }
+.contact .ios-bubble > span { word-spacing: 0.75px; }
+.ios-picker--date .ios-wheel__rows > div { padding-right: 9px; text-align: right; }
+.ios .ios-wheel__rows [data-marked] { color: #0060e0; }
+.ios-picker--date .ios-picker__frame {
+  inset: 0 8px;
+  background-image: url("../shells/iphoneos/art/ui/UIPickerViewFrameLeft-Bar.png"), url("../shells/iphoneos/art/ui/UIPickerViewFrameRight-Bar.png"), url("../shells/iphoneos/art/ui/UIPickerViewFrameMiddle.png");
+}
+.ios-picker--date .ios-picker__frame::before {
+  content: "";
+  position: absolute;
+  inset: 86px 0 auto;
+  height: 62px;
+  /* Only over the lines between the wheels, which the frame draws. */
+  background: url("../shells/iphoneos/art/ui/UIPickerViewSelectionBarAboveDivider.png") repeat-x;
+  clip-path: path("M10 0h1v62h-1zM161 0h2v62h-2zM211 0h2v62h-2zM293 0h1v62h-1z");
+}
+.ios-picker--date::before, .ios-picker--date::after { background-image: url("../shells/iphoneos/art/ui/UIPickerViewFrameLeft-Bar.png"); }
+.ios-picker--date::before { width: 8px; }
+.ios-picker--date::after { width: 9px; }
+
+/* Résumé and Projects ----------------------------------------------------- */
+
+.resume__head { padding: 16px 20px 6px; color: #4c566c; --text-shadow: 0 1px 0 #fff; }
+.ios .resume__head h2 { font: bold 22px/28px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #000; }
+.resume__head p { font-size: 15px; line-height: 19px; }
+.resume__entry { padding: 9px 0; }
+.resume__entry b { display: block; font-size: 16px; line-height: 20px; }
+.resume__entry span { font-size: 14px; line-height: 19px; color: #324f85; }
+.resume__entry p { padding-top: 4px; font-size: 14px; line-height: 18px; }
+.ios .resume__motto { width: 100%; padding: 10px 0; text-align: center; font: bold 17px/22px Helvetica, "Helvetica Neue", Arial, sans-serif; }
+.ios-table--grouped .ios-cell__sub { margin-bottom: 3px; }
+
+/* Safari ----------------------------------------------------------------- */
+
+.mobsafari { position: relative; height: 460px; background: #fff; overflow: hidden; overflow: clip; }
+.mobsafari__bar { position: absolute; inset: 0 0 auto; height: 60px; z-index: 2; border: 0 solid transparent; border-image: url("../shells/iphoneos/art/ui/UINavigationBarDefaultBackground.png") 22 0 1 fill / 22px 0 1px stretch; color: #fff; }
+.mobsafari__title { position: absolute; inset: 2px 10px auto; text-align: center; font: bold 12px/16px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #38485f; --text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobsafari .mobsafari__out { position: absolute; left: 1px; top: 18px; width: 42px; height: 38px; background: url("../shells/iphoneos/art/safari/AddressViewAddBookmark.png") center no-repeat; }
+.mobsafari .mobsafari__url {
+  position: absolute;
+  left: 45px;
+  top: 21px;
+  width: 230px;
+  height: 31px;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-width: 0 8px;
+  border-image: url("../shells/iphoneos/art/safari/URL.png") 0 8 fill / 0 8px stretch;
+  font: 16px/31px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mobsafari[data-loading="true"] .mobsafari__url { border-image-source: url("../shells/iphoneos/art/safari/URLProgress.png"); }
+.mobsafari .mobsafari__reload { position: absolute; right: 0; top: 16px; width: 44px; height: 38px; background: url("../shells/iphoneos/art/safari/AddressViewReload.png") center no-repeat; }
+.mobsafari[data-loading="true"] .mobsafari__reload { background-image: url("../shells/iphoneos/art/safari/AddressViewStop.png"); }
+.mobsafari__pages { position: absolute; inset: 60px 0 44px; overflow: hidden; scrollbar-width: none; }
+.mobsafari__pages::-webkit-scrollbar { display: none; }
+.mobsafari__page { position: absolute; inset: 0; display: none; }
+.mobsafari__page[data-active="true"] { display: block; }
+.mobsafari__page iframe { --frame-height: 356px; display: block; }
+.mobsafari .mobsafari__shield, .mobsafari .mobsafari__close { display: none; position: absolute; }
+.mobsafari__dots { display: none; }
+.mobsafari__tools, .mobsafari__switch { position: absolute; inset: auto 0 0; height: 44px; display: flex; background: url("../shells/iphoneos/art/ui/UIButtonBarDefaultBackground.png") repeat-x; }
+.mobsafari__switch { display: none; align-items: center; justify-content: space-between; padding: 0 6px; }
+.mobsafari__tools { left: -9px; right: -7px; }
+.mobsafari__tools button { position: relative; flex: 1; font: bold 9px/44px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #fff; text-align: center; background: center no-repeat !important; }
+.mobsafari__tools button:disabled { opacity: 0.35; }
+.mobsafari__tools button[data-count]::after { content: attr(data-count); position: relative; left: 2px; top: 2px; }
+.mobsafari__tools button[data-icon="back"] { background-image: url("../shells/iphoneos/art/safari/NavBack.png") !important; }
+.mobsafari__tools button[data-icon="forward"] { background-image: url("../shells/iphoneos/art/safari/NavForward.png") !important; }
+.mobsafari__tools button[data-icon="bookmarks"] { background-image: url("../shells/iphoneos/art/safari/NavBookmarks.png") !important; }
+.mobsafari__tools button[data-icon="pages"] { background-image: url("../shells/iphoneos/art/safari/NavTab.png") !important; }
+.mobsafari[data-switching="true"] { background: linear-gradient(180deg, #8b9bb0, #55647a); }
+.mobsafari[data-switching="true"] .mobsafari__url, .mobsafari[data-switching="true"] .mobsafari__reload,
+.mobsafari[data-switching="true"] .mobsafari__out, .mobsafari[data-switching="true"] .mobsafari__tools { display: none; }
+.mobsafari[data-switching="true"] .mobsafari__bar { border-image: none; }
+.mobsafari[data-switching="true"] .mobsafari__title { top: 22px; font-size: 18px; line-height: 24px; color: #fff; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); }
+.mobsafari[data-switching="true"] .mobsafari__switch { display: flex; }
+.mobsafari[data-switching="true"] .mobsafari__pages { display: flex; gap: 20px; padding: 24px 60px 0; overflow: auto hidden; scroll-snap-type: x mandatory; }
+.mobsafari[data-switching="true"] .mobsafari__page { position: relative; inset: auto; display: block; flex: none; width: 200px; height: 224px; scroll-snap-align: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5); }
+.mobsafari[data-switching="true"] .mobsafari__page iframe { --frame-height: 358px; transform: scale(0.625); transform-origin: 0 0; }
+.mobsafari[data-switching="true"] .mobsafari__shield { display: block; inset: 0; width: 100%; height: 100%; }
+.mobsafari[data-switching="true"] .mobsafari__page[data-active="true"] .mobsafari__close { display: block; left: -14px; top: -14px; width: 29px; height: 29px; background: url("../shells/iphoneos/art/safari/closebox.png"); }
+.mobsafari[data-switching="true"] .mobsafari__dots { position: absolute; inset: auto 0 62px; display: flex; justify-content: center; gap: 10px; }
+.mobsafari__dots i { width: 6px; height: 6px; opacity: 0.4; background: url("../shells/iphoneos/art/ui/UIPageIndicatorCurrent.png"); }
+.mobsafari__dots i[data-active="true"] { opacity: 1; }
+.mobsafari__edit { position: absolute; inset: 0; z-index: 4; background: rgba(0, 0, 0, 0.5); }
+.mobsafari__fields { position: relative; height: 98px; background: url("../shells/iphoneos/art/ui/UINavigationBarDefaultBackground.png") 0 100% / 1px 98px repeat-x; }
+.mobsafari__fields > button { position: absolute; right: 5px; top: 7px; }
+.mobsafari__fields input { position: absolute; left: 6px; width: 246px; height: 31px; margin: 0; padding: 0 4px; box-sizing: border-box; appearance: none; background: none; outline: 0; font-size: 16px; color: #000; border: 0 solid transparent; border-width: 0 8px; border-image: url("../shells/iphoneos/art/safari/URL.png") 0 8 fill / 0 8px stretch; user-select: text; -webkit-user-select: text; }
+.ios .mobsafari__fields input:focus { outline: 0; box-shadow: none; }
+.mobsafari__fields input:first-of-type { top: 13px; }
+.mobsafari__fields input:last-of-type { top: 56px; width: 308px; }
+.mobsafari__bookmarks { position: absolute; inset: 0; z-index: 5; }
+.mobsafari__add { z-index: 5; }
+/* In the middle, or as near as the back button lets it. */
+.mobsafari .ios-navbar__back ~ .ios-navbar__title:last-child { left: 88px; right: 10px; display: flex; }
+.mobsafari .ios-navbar__back ~ .ios-navbar__title:last-child::before { content: ""; flex: 1 1 0; min-width: 8px; }
+.mobsafari .ios-navbar__back ~ .ios-navbar__title:last-child::after { content: ""; flex: 1 1 78px; min-width: 0; }
+.mobsafari__bookmarks > .ios-nav:first-child .ios-nav__content { bottom: 44px; }
+.mobsafari__bookmarks[data-bar="false"] > .ios-nav:first-child .ios-nav__content { bottom: 0; }
+.mobsafari__bookmarks .ios-buttonbar { transition: transform 0.35s; }
+.mobsafari__bookmarks[data-bar="false"] .ios-buttonbar { transform: translateY(44px); }
+.mobsafari__bookmarks { overflow: hidden; overflow: clip; }
+.bookmarks__list .ios-cell { transition: padding 0.2s; }
+.bookmarks__list[data-editing="true"] .ios-cell { padding-left: 42px; }
+.bookmarks__list .ios-edit__control, .bookmarks__list .ios-edit__grab { transition: opacity 0.2s, visibility 0s 0.2s; opacity: 0; visibility: hidden; }
+.bookmarks__list[data-editing="true"] .ios-edit__control, .bookmarks__list[data-editing="true"] .ios-edit__grab { opacity: 1; visibility: visible; transition: opacity 0.2s; }
+.bookmarks__list[data-editing="false"] [data-leaf] .ios-cell__chevron,
+.bookmarks__list[data-editing="true"] .ios-cell:not([data-editable]) .ios-cell__chevron { display: none; }
+.bookmarks__list[data-editing="true"] [data-editable] .ios-cell__chevron { margin-right: 30px; }
+.bookmarks__list [data-asking] .ios-cell { padding-right: 76px; }
+.bookmarks__list [data-asking] .ios-cell__chevron, .bookmarks__list [data-asking] .ios-edit__grab { display: none; }
+
+/* Palabro is the site itself, with its strip dressed as a toolbar. */
+.ios-appview[data-app-id="palabro"] .palabro { position: absolute; inset: 20px 0 0; height: auto; display: flex; flex-direction: column; }
+.ios-appview[data-app-id="palabro"] .palabro__frame { --frame-height: 416px; position: absolute; left: 0; top: 0; }
+.ios-appview[data-app-id="palabro"] .palabro__bar { flex: none; height: 44px; margin-top: auto; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border: 0; font: bold 13px Helvetica, "Helvetica Neue", Arial, sans-serif; color: #fff; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); background: url("../shells/iphoneos/art/ui/UINavigationBarBlackOpaqueBackground.png") repeat-x; }
+.ios-appview[data-app-id="palabro"] .palabro__open { height: 30px; font: bold 12px/30px Helvetica, "Helvetica Neue", Arial, sans-serif; padding: 0 5px; border: 0 solid transparent; border-width: 0 5px; border-image: url("../shells/iphoneos/art/ui/UINavigationBarBlackOpaqueButton.png") 0 5 fill / 0 5px stretch; color: #fff; }
+.ios-appview[data-app-id="palabro"] .palabro__status { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ios *, .ios *::before, .ios *::after { animation: none !important; transition: none !important; }
+  .ios-slider__label { color: #aaa; background: none; }
+}

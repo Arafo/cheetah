@@ -18,20 +18,18 @@ Apple's files rather than someone's re-upload of them.
 
 Re-encoded to a maximum width of 1440 px at JPEG quality 72.
 
-## iphoneos-earth.jpg
+## ipod/
 
-Not from the same source as the others, and not a desktop wallpaper. This is the
-iPhone OS 1.x lock screen - the Blue Marble - recovered from the repository owner's
-own iPod Touch 1G NAND dump by `reference/carve-nand.ts`, which also produced the
-Springboard icons. See `../icons/ipod/NOTICE.md` for how that works.
+The wallpapers iPhone OS 1.1 shipped with, from the repository owner's own iPod Touch
+1G, re-encoded as JPEG at their native 320x480 with a small thumbnail each. Settings
+and Photos offer them; the Earth is the default, as it was.
 
-Native 320x480, re-encoded to JPEG at quality 90: it is a photograph, and PNG cost
-177 KB against 40 KB for the same picture with no visible blocking in the black.
-
-**It is on the lock screen only, deliberately.** iPhone OS 1.x had no home-screen
+**They appear on the lock screen only, deliberately.** iPhone OS 1.x had no home-screen
 wallpaper at all - that arrived in iOS 4 - so the Springboard behind the icons is
 plain black. Putting the Earth behind the icons would look better to a modern eye
 and would be wrong.
+
+`iphoneos-earth.jpg` is the earlier, carved copy of that Earth. Nothing uses it now.
 
 ## Licensing
 

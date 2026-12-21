@@ -1,7 +1,7 @@
 import type { AppContext, AppInstance } from '../types';
 import { h } from '../../ui/aqua';
 
-interface Track {
+export interface Track {
   name: string;
   artist: string;
   album: string;
@@ -16,7 +16,7 @@ interface Track {
  * Decorative: no audio ships with the site, so the transport advances a timer rather
  * than pretending to stream files that do not exist.
  */
-const LIBRARY: Track[] = [
+export const LIBRARY: Track[] = [
   { name: 'Everything In Its Right Place', artist: 'Radiohead', album: 'Kid A', time: '4:11', seconds: 251 },
   { name: 'Windowlicker', artist: 'Aphex Twin', album: 'Windowlicker', time: '6:07', seconds: 367 },
   { name: 'Roygbiv', artist: 'Boards of Canada', album: 'Music Has the Right…', time: '2:31', seconds: 151 },

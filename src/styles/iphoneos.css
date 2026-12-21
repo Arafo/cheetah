@@ -1,223 +1,779 @@
+/*
+ * iPhone OS 1.1. Every length is a point on a 320x480 screen; `.ios-screen` scales
+ * the lot once. Bitmaps are Apple's, from src/shells/iphoneos/art (see
+ * public/icons/ipod/NOTICE.md), and a flat colour here was read off a capture of
+ * the running system.
+ */
+
+/* The phone ------------------------------------------------------------- */
+
 .ios {
-  position: relative;
-  height: 100%;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   overflow: hidden;
-  /* Black, not a gradient. iPhone OS 1.x had no home-screen wallpaper at all -
-     that arrived in iOS 4. The Earth belongs on the lock screen and nowhere else,
-     and the Springboard behind the icons is plain black. */
   background: #000;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: #fff;
-  user-select: none;
+  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
+.ios::before { content: ""; flex: 1 1 0; }
+.ios-bay { flex: none; width: var(--ios-width, 320px); }
+.ios-screen {
+  position: relative;
+  width: 320px;
+  height: 480px;
+  overflow: hidden;
+  /* `hidden` can still be scrolled, by a tap on something that sticks out. */
+  overflow: clip;
+  background: #000;
+  zoom: var(--ios-scale, 1);
+}
+.ios button, .ios a, .ios input { font-family: inherit; }
+.ios button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: inherit;
+  touch-action: manipulation;
+  cursor: default;
+}
+.ios a { color: inherit; text-decoration: none; cursor: default; }
+.ios h1, .ios h2, .ios p { margin: 0; font: inherit; }
+.ios [hidden] { display: none !important; }
+.ios :focus-visible { outline: 2px solid #4a90e2; outline-offset: -2px; }
+
+.ios-chin { flex: 1 1 60px; min-height: 0; display: grid; place-items: center; }
+/* Glossy black dish with a rounded square on it: the only button on the face. */
+.ios .ios-home {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #000 0%, #101010 45%, #333 100%);
+  box-shadow: inset 0 0 0 1px #1c1c1c, inset 0 2px 4px #000, 0 1px 0 #2b2b2b;
+}
+.ios-home i { width: 17px; height: 17px; border: 1.5px solid #8b8b8b; border-radius: 4.5px; }
+.ios .ios-home:active { background: linear-gradient(180deg, #000 0%, #060606 45%, #1d1d1d 100%); }
+.ios .ios-home:focus-visible { outline: 2px solid #4a90e2; outline-offset: 2px; }
+.ios-dimmer { position: absolute; inset: 0; z-index: 90; background: #000; opacity: 0; pointer-events: none; }
+
+/* Text -------------------------------------------------------------------- */
+
+/*
+ * text/typeset.ts draws the letters; these keep the real ones laid out the same way
+ * and unseen. Shadows go through a variable so that it can still read them.
+ */
+.ios { --text-shadow: none; }
+/* `font` resets these two, hence the force. */
+.ios * { text-shadow: var(--text-shadow); font-kerning: none !important; font-variant-ligatures: none !important; }
+.ios-screen--typeset * { text-shadow: none; -webkit-text-fill-color: transparent; }
+.ios-screen--typeset :is(input, textarea) { -webkit-text-fill-color: currentcolor; }
+.ios .ios-glyphs { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* Status bar ------------------------------------------------------------ */
 
 .ios-status {
-  position: relative;
-  z-index: 20;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  padding: 0 6px;
-  font-size: 11px;
-  font-weight: 500;
-  color: #fff;
-  /* Measured on a real device: on the Springboard the status bar is black, not the
-     grey gradient. That gradient belongs *inside* apps. Drawing it on the home
-     screen was wrong. */
-  background: #000000;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
-}
-/* Inside an app the grey bar is correct. */
-.ios-appview .ios-status,
-.ios-status--app {
-  background: linear-gradient(180deg, #5c5c5c, #2b2b2b);
-}
-.ios-status__carrier { display: flex; align-items: center; gap: 4px; }
-.ios-status__clock { position: absolute; left: 50%; transform: translateX(-50%); }
-.ios-status__battery { margin-left: auto; display: flex; align-items: center; gap: 3px; }
-.ios-status__cell { display: inline-flex; align-items: flex-end; gap: 1px; height: 9px; }
-.ios-status__cell i { width: 3px; background: #fff; border-radius: 1px; display: block; }
-
-.ios-springboard {
   position: absolute;
-  inset: 20px 0 0;
-  display: flex;
-  flex-direction: column;
-  padding: 18px 10px 0;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 20px;
+  font: bold 14px/18px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  /* Everything on the dark bar is white at three quarters, icons included. */
+  color: rgba(255, 255, 255, 0.75);
+  background: #000;
+  pointer-events: none;
+}
+.ios-status[data-style="default"] {
+  box-sizing: border-box;
+  color: #000;
+  --text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: #000;
+  border: 0 solid transparent;
+  border-image: url("../shells/iphoneos/art/status/Default_BG.png") 0 2 fill / 0 2px stretch;
+}
+.ios-status[data-style="translucent"] { background: rgba(0, 0, 0, 0.6); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.3); }
+.ios-status__left { position: absolute; left: 5px; top: 0; display: flex; gap: 4px; }
+.ios-status:not([data-style="default"]) i, .ios-status__lock { opacity: 0.75; }
+.ios-status i { display: block; height: 20px; background: center / contain no-repeat; }
+.ios-status__bars { width: 19px; background-image: url("../shells/iphoneos/art/status/FSO_5_Bars.png") !important; }
+.ios-status__airport { width: 20px; background-image: url("../shells/iphoneos/art/status/FSO_3_AirPort.png") !important; }
+.ios-status[data-style="default"] .ios-status__bars { background-image: url("../shells/iphoneos/art/status/Default_5_Bars.png") !important; }
+.ios-status[data-style="default"] .ios-status__airport { background-image: url("../shells/iphoneos/art/status/Default_3_AirPort.png") !important; }
+.ios-status[data-online="false"] .ios-status__airport { display: none; }
+.ios-status__clock { position: absolute; inset: 0; text-align: center; --text-start: floor 0.07; }
+.ios-status__lock {
+  display: none;
+  position: absolute;
+  left: 155px;
+  width: 10px;
+  height: 20px;
+  background: url("../shells/iphoneos/art/status/FSO_LockIcon.png") no-repeat;
+}
+.ios-status[data-locked="true"] { background: rgba(0, 0, 0, 0.5); }
+.ios-status[data-locked="true"] .ios-status__clock { display: none; }
+.ios-status[data-locked="true"] .ios-status__lock { display: block; }
+.ios-status__battery {
+  position: absolute;
+  right: 3px;
+  width: 21px;
+  background-image: url("../shells/iphoneos/art/status/FSO_BatteryBG.png") !important;
+}
+.ios-status__battery::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 5px;
+  width: 15px;
+  height: 7px;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-image: url("../shells/iphoneos/art/status/FSO_BatteryInsides.png") 0 1 fill / 0 1px stretch;
+}
+.ios-status[data-style="default"] .ios-status__battery { background-image: url("../shells/iphoneos/art/status/Default_BatteryBG.png") !important; }
+.ios-status[data-style="default"] .ios-status__battery::after {
+  left: 1px;
+  top: 5px;
+  width: 17px;
+  height: 8px;
+  border-image-source: url("../shells/iphoneos/art/status/Default_BatteryInsides.png");
 }
 
-.ios-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 57px);
-  justify-content: center;
-  /* Measured: icons are 57px on a 76px horizontal pitch, so a 19px gap. */
-  column-gap: 19px;
-  row-gap: 17px;
-  align-content: start;
-  flex: 1;
-}
+/* Home screen ----------------------------------------------------------- */
 
-.ios-app {
-  border: none;
-  background: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  color: #fff;
-  font: 11px "Helvetica Neue", Helvetica, Arial, sans-serif;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-  cursor: default;
-}
-.ios-app:active { opacity: 0.6; }
-.ios-app:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 14px; }
-.ios-app img {
+.ios-springboard, .ios-grid { position: absolute; inset: 0; }
+.ios .ios-app { position: absolute; width: 59px; height: 74px; }
+.ios-app img { position: absolute; left: 0; top: 0; width: 59px; height: 60px; -webkit-user-drag: none; }
+/* Icons that did not come with the phone get the same 57pt plate and corner. */
+.ios-app img:not([src*="icons/ipod/"]) {
   width: 57px;
   height: 57px;
-  /* Measured from the corner falloff on a real icon: ~10px, not 13. */
+  left: 1px;
   border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-  display: block;
 }
-
-.ios-dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0 10px; }
-.ios-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
-.ios-dot[data-active="true"] { background: #fff; }
-
-.ios-dock {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  padding: 10px 12px 14px;
-  /* Measured down the shelf: a dark ramp from about #1e1e1e to #484848, with a fine
-     alternating scanline. Previously a white wash, which was far too light. */
-  background:
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px),
-    linear-gradient(180deg, #1e1e1e 0%, #303030 40%, #484848 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-}
-
-.ios-appview {
+.ios .ios-app:active img, .ios .ios-app:active .ios-app__date { filter: brightness(0.4); }
+.ios-app__label {
   position: absolute;
-  inset: 20px 0 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  background: #fff;
-  color: #1a1a1a;
-  animation: ios-zoom 220ms ease-out;
-}
-
-@keyframes ios-zoom {
-  from { transform: scale(0.82); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-.ios-navbar {
-  flex: 0 0 auto;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  padding: 0 8px;
-  background: linear-gradient(180deg, #8fa6bf 0%, #63799a 50%, #566d90 51%, #7089aa 100%);
-  border-bottom: 1px solid #2f4463;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
-}
-.ios-navbar__title {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 16px;
-}
-.ios-navbar__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 30px;
-  padding: 0 10px 0 7px;
-  border: 1px solid #2f4463;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #93a9c2, #5b7396);
-  color: #fff;
-  font: 500 12px "Helvetica Neue", Helvetica, Arial, sans-serif;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
-  cursor: default;
-}
-.ios-navbar__back:active { background: linear-gradient(180deg, #5b7396, #93a9c2); }
-.ios-navbar__back:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-
-.ios-appview__body {
-  flex: 1;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 14px;
-  background: #fff;
-  user-select: text;
-}
-
-.ios-lock {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 46px 0 40px;
-  /* The real 1.x lock wallpaper, carved from the NAND. See wallpapers/NOTICE.md.
-     Sized to the full width rather than `cover`: the original is 320x480 and a
-     modern phone is far taller, so `cover` scales to the height and crops the
-     globe off at both sides. Full width keeps it whole and about as large as it
-     sits on the device, and the letterboxing is invisible because the photo is
-     already on black. */
-  background: #000 url("../wallpapers/iphoneos-earth.jpg") center / 100% auto no-repeat;
+  left: -14px;
+  right: -14px;
+  top: 60px;
   text-align: center;
+  font: bold 11px/15px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  white-space: nowrap;
+  --text-start: half 0.19;
+  color: #b3b3b3;
 }
-.ios-lock__time { font-size: 62px; font-weight: 300; margin: 0; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
-.ios-lock__date { font-size: 15px; opacity: 0.85; margin: 2px 0 0; }
+.ios-dock .ios-app__label { color: #fff; }
+.ios-app__date { position: absolute; inset: 0 0 auto; height: 60px; text-align: center; }
+.ios-app__date b {
+  display: block;
+  font: bold 9px/11px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  padding-top: 4px;
+  color: #fff;
+  --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+  --text-start: floor;
+}
+.ios-app__date i {
+  display: block;
+  padding-top: 1px;
+  font: bold 39px/42px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #333;
+  --text-start: round 0.1;
+}
+.ios-dock { position: absolute; inset: auto 0 0; height: 91px; background: url("../shells/iphoneos/art/lock/SBDockBG2.png"); }
 
+/* Lock screen ----------------------------------------------------------- */
+
+.ios-lock { position: absolute; inset: 0; z-index: 40; background: #000 center / 320px 480px no-repeat; }
+.ios-lock__top {
+  position: absolute;
+  inset: 20px 0 auto;
+  height: 96px;
+  background: url("../shells/iphoneos/art/ui/UILCDBackground.png") repeat-x;
+  text-align: center;
+  color: #fff;
+  --text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.ios .ios-lock__time { font: 300 65px/64px "Helvetica Neue", Helvetica, Arial, sans-serif; padding-top: 4px; }
+.ios .ios-lock__date { font: 17px/20px Helvetica, "Helvetica Neue", Arial, sans-serif; }
+.ios-lock__bottom {
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  /* One bitmap: the bar and the well in it, stretched at the middle column. */
+  border-image: url("../shells/iphoneos/art/lock/bottombarbkgndlock.png") 0 39 fill / 0 39px stretch;
+}
 .ios-slider {
-  margin: 0 16px;
-  height: 48px;
-  border-radius: 7px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
+  position: absolute;
+  left: 20px;
+  top: 23px;
+  width: 280px;
+  height: 52px;
 }
 .ios-slider__label {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.75);
-  pointer-events: none;
+  inset: 0 0 0 66px;
+  font: 23px/52px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  text-align: center;
+  color: transparent;
+  background: linear-gradient(100deg, #555 40%, #fff 50%, #555 60%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ios-shimmer 3s linear infinite;
 }
-.ios-slider__knob {
-  width: 68px;
-  height: 42px;
-  margin: 0 3px;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #fdfdfd, #c9c9c9);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #444;
-  font-size: 17px;
-  cursor: default;
+@keyframes ios-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+.ios .ios-slider__knob {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 71px;
+  height: 47px;
+  background: url("../shells/iphoneos/art/lock/bottombarknobgray.png");
   touch-action: none;
 }
-.ios-slider__knob:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-@media (prefers-reduced-motion: reduce) {
-  .ios-appview { animation: none; }
+/* An app ----------------------------------------------------------------- */
+
+.ios-appview {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  padding-top: 20px;
+  overflow: hidden;
+  overflow: clip;
+  background: #000;
+  color: #000;
 }
+.ios-appview--leaving { pointer-events: none; }
+
+.ios-nav { position: relative; height: 100%; overflow: hidden; overflow: clip; background: #fff; }
+.ios-nav__content { position: absolute; inset: 44px 0 0; }
+.ios-nav__content > * { position: absolute; inset: 0; }
+.ios-navbar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44px;
+  z-index: 5;
+  overflow: hidden;
+  color: #fff;
+  background: url("../shells/iphoneos/art/ui/UINavigationBarDefaultBackground.png") repeat-x;
+}
+.ios-navbar[data-style="black"] { background-image: url("../shells/iphoneos/art/ui/UINavigationBarBlackOpaqueBackground.png"); }
+.ios-navbar[data-style="translucent"] { background-image: url("../shells/iphoneos/art/ui/UINavigationBarBlackTranslucentBackground.png"); }
+.ios-navbar__items { position: absolute; inset: 0; }
+.ios .ios-navbar__title {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  text-align: center;
+  --text-start: floor;
+  font: bold 20px/45px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ios-navbar__back ~ .ios-navbar__title { left: 88px; right: 88px; }
+.ios .ios-navbar__button, .ios .ios-navbar__back {
+  height: 30px;
+  font: bold 12px/30px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #fff;
+  text-align: center;
+  --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --text-start: floor 0.25;
+  white-space: nowrap;
+}
+.ios .ios-navbar__button {
+  /* As wide as its text and 20, rounded up; the usual words are rounded here. */
+  min-width: 48px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 0 solid transparent;
+  border-width: 0 5px;
+  border-image: url("../shells/iphoneos/art/ui/UINavigationBarDefaultButton.png") 0 5 fill / 0 5px stretch;
+}
+.ios .ios-navbar__button:active { border-image-source: url("../shells/iphoneos/art/ui/UINavigationBarDefaultButtonPressed.png"); }
+.ios .ios-navbar__button:has(> .ios-navbar__add) { min-width: 0; }
+.ios .ios-navbar__button[aria-label="Cancel"] { min-width: 60px; }
+.ios .ios-navbar__button[aria-label="Save"] { min-width: 49px; }
+.ios .ios-navbar__button--done { --text-start: floor; border-image-source: url("../shells/iphoneos/art/ui/UINavigationBarDoneButton.png"); }
+.ios .ios-navbar__button--done:active { border-image-source: url("../shells/iphoneos/art/ui/UINavigationBarDoneButtonPressed.png"); }
+.ios .ios-navbar__button:disabled { color: rgba(255, 255, 255, 0.5); --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25); }
+.ios .ios-navbar__back {
+  position: absolute;
+  left: 5px;
+  top: 7px;
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 0 solid transparent;
+  /* The label reaches 2pt into the arrow, so the border is narrower than its art. */
+  border-width: 0 5px 0 12px;
+  padding: 0 4px 0 0;
+  border-image: url("../shells/iphoneos/art/ui/UINavigationBarDefaultBack.png") 0 5 0 14 fill / 0 5px 0 14px stretch;
+}
+.ios .ios-navbar__back:active { border-image-source: url("../shells/iphoneos/art/ui/UINavigationBarDefaultBackPressed.png"); }
+.ios-navbar[data-style="translucent"] .ios-navbar__back { border-image-source: url("../shells/iphoneos/art/ui/UINavigationBarBlackTranslucentBack.png"); }
+.ios-navbar[data-style="translucent"] .ios-navbar__back:active { border-image-source: url("../shells/iphoneos/art/ui/UINavigationBarBlackBackPressed.png"); }
+.ios-navbar__left { position: absolute; left: 5px; top: 7px; }
+.ios-navbar__right { position: absolute; right: 5px; top: 7px; }
+.ios-navbar__add { display: block; width: 13px; height: 30px; background: url("../shells/iphoneos/art/ui/UINavigationBarAddButton.png") center no-repeat; }
+
+/* Scrolling -------------------------------------------------------------- */
+
+.ios-scroll { position: absolute; inset: 0; overflow: hidden; }
+.ios-scroll__body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+}
+.ios-scroll__body > * { flex: none; }
+.ios-scroll__body::-webkit-scrollbar { display: none; }
+.ios-scroll__bar {
+  position: absolute;
+  right: 1px;
+  top: 2px;
+  width: 7px;
+  border: 0 solid transparent;
+  border-width: 3px 0;
+  border-image: url("../shells/iphoneos/art/ui/UIScrollerIndicatorDefault.png") 3 0 fill / 3px 0 stretch;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.ios-scroll__bar[data-visible] { opacity: 1; transition: none; }
+
+/* Tables ----------------------------------------------------------------- */
+
+.ios .ios-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 43px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  color: #000;
+  font-size: 17px;
+}
+.ios-cell__text { display: flex; flex-direction: column; min-width: 0; flex: 0 1 auto; }
+.ios-table--grouped .ios-cell__text { margin-left: -1px; }
+.ios-cell__label { position: relative; top: 0; font-weight: bold; line-height: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios-cell__sub { font-size: 13px; line-height: 16px; color: #7f7f7f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios-cell__icon { width: 29px; height: 29px; margin-right: 11px; }
+.ios-cell__value {
+  position: relative;
+  top: -0.5px;
+  --text-start: ceil;
+  flex: 1 1 0;
+  line-height: 21px;
+  min-width: 40%;
+  margin-left: 8px;
+  text-align: right;
+  color: #324f85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ios-cell__chevron, .ios-cell__check { flex: none; width: 10px; height: 13px; margin-left: 10px; background: url("../shells/iphoneos/art/ui/UITableNext.png") no-repeat; }
+:not(.ios-cell__value) + .ios-cell__chevron, .ios-cell > .ios-switch { margin-left: auto; }
+.ios-table--grouped .ios-cell__chevron { margin-right: -1px; }
+.ios-cell__check { width: 14px; height: 14px; margin-left: auto; background-image: url("../shells/iphoneos/art/ui/UIPreferencesBlueCheck.png"); }
+.ios-cell__prose { padding: 10px 0; font-size: 15px; line-height: 20px; }
+.ios-cell[data-disabled] { opacity: 0.5; }
+
+/* The blue lives on a layer of its own so that it can fade on the way back. */
+.ios-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: url("../shells/iphoneos/art/ui/UITableSelection.png") 0 0 / 1px 100% repeat-x;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.ios-cell > * { position: relative; z-index: 1; }
+button.ios-cell:active::before, a.ios-cell:active::before, .ios-cell[data-selected]::before { opacity: 1; transition: none; }
+button.ios-cell:active, a.ios-cell:active, .ios .ios-cell[data-selected] { color: #fff; }
+button.ios-cell:active *, a.ios-cell:active *, .ios-cell[data-selected] * { color: #fff; }
+button.ios-cell:active .ios-cell__chevron, a.ios-cell:active .ios-cell__chevron, .ios-cell[data-selected] .ios-cell__chevron {
+  background-image: url("../shells/iphoneos/art/ui/UITableNextSelected.png");
+}
+
+.ios-table--grouped { background: #c5ccd4 url("../shells/iphoneos/art/ui/UIPinstripe.png"); }
+.ios-group { padding: 10px 9px; }
+.ios-group:last-child { padding-bottom: 9px; }
+.ios-group + .ios-group { padding-top: 0; margin-top: 10px; }
+.ios .ios-group__header {
+  padding: 7px 10px;
+  font: bold 17px/20px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #4c566c;
+  --text-shadow: 0 1px 0 #fff;
+}
+.ios-group__cells { border: 1px solid #aaacaf; border-radius: 10px; background: #fff; }
+.ios .ios-group__cells > * + * { border-top: 1px solid #abaeb0; }
+.ios .ios-group__cells > * + .ios-cell { min-height: 44px; }
+.ios-group__cells > :first-child { border-top-left-radius: 9px; border-top-right-radius: 9px; }
+.ios-group__cells > :last-child { border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
+.ios .ios-group__footer { padding: 8px 12px 0; text-align: center; font-size: 15px; line-height: 19px; color: #4c566c; --text-shadow: 0 1px 0 #fff; }
+.ios .ios-cell--center { justify-content: center; }
+
+.ios-table--plain { background: #fff; }
+.ios-table--plain .ios-cell { height: var(--row); padding: 0 10px; border-bottom: 1px solid #e1e1e1; font-size: 20px; }
+.ios-table--plain .ios-cell__label { top: 0; line-height: 24px; }
+.ios-table--plain .ios-cell__sub { margin-top: -2px; line-height: 15px; }
+.ios-table--plain .ios-cell__icon { width: 32px; height: auto; margin: 0 9px 0 0; }
+.ios-plain__rest { flex: 1 0 0 !important; background: repeating-linear-gradient(180deg, #fff 0 calc(var(--row, 44px) - 1px), #e1e1e1 calc(var(--row, 44px) - 1px) var(--row, 44px)); }
+.ios .ios-plain__header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 23px;
+  padding: 0 12px;
+  font: bold 18px/23px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #fff;
+  --text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  background: url("../shells/iphoneos/art/ui/UISectionListHeaderBackground.png") repeat-x;
+}
+
+/* Controls --------------------------------------------------------------- */
+
+.ios .ios-switch { position: relative; flex: none; width: 94px; height: 27px; overflow: hidden; border-radius: 5px; }
+.ios-switch__strip { position: absolute; inset: 0 auto 0 0; width: 148px; display: flex; transform: translateX(-54px); transition: transform 0.2s; }
+.ios-switch[aria-checked="true"] .ios-switch__strip { transform: none; }
+.ios-switch b, .ios-switch em { width: 58px; margin-right: -4px; font: bold 16px/28px Helvetica, "Helvetica Neue", Arial, sans-serif; text-align: center; box-sizing: border-box; }
+.ios-switch b { padding-right: 4px; color: #fff; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); border: 0 solid transparent; border-left-width: 5px; border-image: url("../shells/iphoneos/art/ui/UISwitchLeftCap.png") 0 0 0 4 fill / 0 0 0 5px stretch; }
+.ios-switch i { position: relative; z-index: 1; width: 40px; border: 0 solid transparent; border-width: 0 5px; box-sizing: border-box; border-image: url("../shells/iphoneos/art/ui/UISwitchButtonLeftCap.png") 0 0 0 5 fill / 0 5px stretch; background: url("../shells/iphoneos/art/ui/UISwitchButtonFill.png") repeat-x; background-clip: padding-box; }
+.ios-switch i::after { content: ""; position: absolute; inset: 0 -5px 0 auto; width: 5px; background: url("../shells/iphoneos/art/ui/UISwitchButtonRightCap.png"); }
+.ios-switch em { margin: 0 0 0 -4px; padding-left: 4px; color: #7f7f7f; border: 0 solid transparent; border-right-width: 5px; border-image: url("../shells/iphoneos/art/ui/UISwitchRightCap.png") 0 4 0 0 fill / 0 5px 0 0 stretch; }
+
+.ios-uislider { position: relative; top: 1px; flex: 1; height: 23px; touch-action: none; --at: 1; }
+.ios-uislider::before, .ios-uislider__fill {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 100%;
+  height: 9px;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-right-width: 5px;
+  border-image: url("../shells/iphoneos/art/ui/UISliderWhiteCap.png") 0 4 0 0 fill / 0 5px 0 0 stretch;
+}
+.ios-uislider .ios-uislider__fill {
+  width: calc(11.5px + (100% - 23px) * var(--at));
+  border-width: 0 0 0 5px;
+  border-image: url("../shells/iphoneos/art/ui/UISliderBlueCap.png") 0 0 0 4 fill / 0 0 0 5px stretch;
+}
+.ios-uislider__knob { position: absolute; left: calc((100% - 23px) * var(--at)); width: 23px; height: 23px; background: url("../shells/iphoneos/art/ui/UISliderHandle.png"); }
+.ios-uislider[data-down] .ios-uislider__knob { background-image: url("../shells/iphoneos/art/ui/UISliderHandleDown.png"); }
+.ios-cell--brightness::after { content: ""; flex: none; width: 24px; height: 24px; margin: 0 1px 0 13px; background: url("../shells/iphoneos/art/settings/MoreBright.png"); }
+.ios-cell--brightness .ios-uislider::after { content: ""; position: absolute; left: -29px; top: 3px; width: 16px; height: 16px; background: url("../shells/iphoneos/art/settings/LessBright.png"); }
+.ios .ios-cell--brightness { padding-left: 40px; }
+
+/* One strip of unpressed segments, with the chosen one laid over it. */
+.ios-segments { display: flex; height: 30px; border: 0 solid transparent; border-image: url("../shells/iphoneos/art/ui/UISegmentBarButton.png") 0 6 fill / 0 6px stretch; }
+.ios .ios-segments button {
+  position: relative;
+  width: 55px;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0;
+  font: bold 12px/30px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  text-align: center;
+  --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --text-start: floor 0.25;
+  background: none;
+  border: 0 solid transparent;
+}
+.ios .ios-segments button:not(:first-child, :last-child) { padding-right: 3px; }
+.ios .ios-segments button:first-child { padding-right: 9px; border-left-width: 6px; border-image-width: 0 0 0 6px; --text-start: floor; }
+.ios .ios-segments button:last-child { padding-left: 7px; border-right-width: 6px; border-image-width: 0 6px 0 0; --text-start: floor; }
+.ios-segments button:not(:last-child)::before { content: ""; position: absolute; inset: 1px 0 1px auto; width: 1px; background: rgba(0, 7, 20, 0.2); }
+.ios-segments button[aria-selected="true"]:not(:first-child)::before { inset: 1px auto 1px 0; width: 1px; content: ""; position: absolute; background: rgba(27, 60, 90, 0.2); }
+.ios-segments button:has(+ [aria-selected="true"])::before { content: none; }
+.ios .ios-segments button[aria-selected="true"] { background: url("../shells/iphoneos/art/ui/UISegmentBarButtonHighlightedFill.png") repeat-x; background-clip: padding-box; }
+.ios .ios-segments button[aria-selected="true"]:first-child { border-image: url("../shells/iphoneos/art/ui/UISegmentBarButtonHighlightedLeftCap.png") 0 0 0 6 / 0 0 0 6px; }
+.ios .ios-segments button[aria-selected="true"]:last-child { border-image: url("../shells/iphoneos/art/ui/UISegmentBarButtonHighlightedRightCap.png") 0 6 0 0 / 0 6px 0 0; }
+
+.ios-tabbar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 6;
+  height: 49px;
+  display: flex;
+  background: url("../shells/iphoneos/art/ui/UIButtonBarBlackOpaqueBackgroundTall.png") repeat-x;
+}
+.ios .ios-tab { position: relative; flex: 1; height: 49px; text-align: center; color: #999; }
+.ios-tab[aria-selected="true"]::before { content: ""; position: absolute; inset: 3px 2px 2px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); }
+.ios-tab i { position: absolute; inset: 3px 0 auto; height: 37px; background: center no-repeat; }
+.ios-tab span { --text-start: round 0.07; position: absolute; inset: 36px 0 auto; font: bold 10px/11px Helvetica, "Helvetica Neue", Arial, sans-serif; }
+.ios .ios-tab[aria-selected="true"] { color: #fff; }
+/* Bitmaps whose height is odd against the 37pt box: whole pixels, not halves. */
+.ios-tab i[data-icon="stopwatch"] { background-position-y: -2px; }
+.ios-tab i[data-icon="artists"] { background-position-y: 0; }
+.ios-tab i[data-icon="playlists"], .ios-tab i[data-icon="songs"] { background-position-y: 2px; }
+.ios-tab i[data-icon="albums"] { background-position-y: 3px; }
+.ios-tab i[data-icon="worldclock"] { background-image: url("../shells/iphoneos/art/clock/worldclock_Off.png"); }
+.ios-tab[aria-selected="true"] i[data-icon="worldclock"] { background-image: url("../shells/iphoneos/art/clock/worldclock_On.png"); }
+.ios-tab i[data-icon="alarmclock"] { background-image: url("../shells/iphoneos/art/clock/alarmclock_Off.png"); }
+.ios-tab[aria-selected="true"] i[data-icon="alarmclock"] { background-image: url("../shells/iphoneos/art/clock/alarmclock_On.png"); }
+.ios-tab i[data-icon="stopwatch"] { background-image: url("../shells/iphoneos/art/clock/stopwatch_Off.png"); }
+.ios-tab[aria-selected="true"] i[data-icon="stopwatch"] { background-image: url("../shells/iphoneos/art/clock/stopwatch_On.png"); }
+.ios-tab i[data-icon="timer"] { background-image: url("../shells/iphoneos/art/clock/timer_Off.png"); }
+.ios-tab[aria-selected="true"] i[data-icon="timer"] { background-image: url("../shells/iphoneos/art/clock/timer_On.png"); }
+.ios-tab i[data-icon="playlists"] { background-image: url("../shells/iphoneos/art/music/BarPlaylists.png"); }
+.ios-tab[aria-selected="true"] i[data-icon="playlists"] { background-image: url("../shells/iphoneos/art/music/BarPlaylists_Sel.png"); }
+.ios-tab i[data-icon="artists"] { background-image: url("../shells/iphoneos/art/music/BarArtists.png"); }
+.ios-tab[aria-selected="true"] i[data-icon="artists"] { background-image: url("../shells/iphoneos/art/music/BarArtists_Sel.png"); }
+.ios-tab i[data-icon="songs"] { background-image: url("../shells/iphoneos/art/music/BarSongs.png"); }
+.ios-tab[aria-selected="true"] i[data-icon="songs"] { background-image: url("../shells/iphoneos/art/music/BarSongs_Sel.png"); }
+.ios-tab i[data-icon="albums"] { background-image: url("../shells/iphoneos/art/music/BarAlbums.png"); }
+.ios-tab[aria-selected="true"] i[data-icon="albums"] { background-image: url("../shells/iphoneos/art/music/BarAlbums_Sel.png"); }
+
+.ios .ios-glass {
+  height: 47px;
+  padding-bottom: 2px;
+  font: bold 25px/43px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #fff;
+  text-align: center;
+  --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --text-start: floor;
+  border: 0 solid transparent;
+  border-width: 0 10px;
+  box-sizing: border-box;
+}
+.ios .ios-glass[data-color="green"] { border-image: url("../shells/iphoneos/art/clock/button_green.png") 0 10 fill / 0 10px stretch; }
+.ios .ios-glass[data-color="green"]:active { border-image-source: url("../shells/iphoneos/art/clock/button_green_pressed.png"); }
+.ios .ios-glass[data-color="red"] { border-image: url("../shells/iphoneos/art/clock/button_red.png") 0 10 fill / 0 10px stretch; }
+.ios .ios-glass[data-color="red"]:active { border-image-source: url("../shells/iphoneos/art/clock/button_red_pressed.png"); }
+.ios .ios-glass[data-color="silver"] { border-image: url("../shells/iphoneos/art/clock/button_silver.png") 0 10 fill / 0 10px stretch; }
+.ios .ios-glass[data-color="silver"]:active { border-image-source: url("../shells/iphoneos/art/clock/button_silver_pressed.png"); }
+.ios .ios-glass:disabled { color: #b3b3b3; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.2); }
+
+.ios-picker { position: relative; height: 216px; background: url("../shells/iphoneos/art/ui/UITimerPickerBackground.png") repeat-x; }
+/* The metal either side is the frame's own outer column, carried to the edge. */
+.ios-picker::before, .ios-picker::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 24px;
+  background: url("../shells/iphoneos/art/ui/UITimerPickerFrameLeft-Bar.png") 0 0 / 360px 216px no-repeat;
+  image-rendering: pixelated;
+}
+.ios-picker::after { inset: 0 0 0 auto; width: 25px; }
+.ios-wheel {
+  position: absolute;
+  top: 0;
+  left: 35px;
+  width: 124px;
+  height: 216px;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-image: url("../shells/iphoneos/art/ui/UITimerPickerWheelBackground.png") 0 3 fill / 0 3px stretch;
+}
+.ios-wheel + .ios-wheel { left: 161px; }
+.ios-wheel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: url("../shells/iphoneos/art/ui/UITimerPickerSelectionBarAboveWheel.png") 0 86px repeat-x, url("../shells/iphoneos/art/ui/UITimerPickerViewShadowsAboveWheel.png") repeat-x;
+}
+.ios-wheel__rows {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  padding: 86px 0;
+  overflow: hidden auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.ios-wheel__rows::-webkit-scrollbar { display: none; }
+.ios-wheel__rows > div {
+  height: 44px;
+  font: bold 25px/46px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  text-align: center;
+  scroll-snap-align: center;
+  color: #000;
+  --text-shadow: 0 1px 0 #fff;
+  --text-start: floor;
+}
+.ios-wheel[data-unit] .ios-wheel__rows > div { width: 43px; text-align: right; }
+.ios-wheel[data-unit] + .ios-wheel[data-unit] .ios-wheel__rows > div { width: 48px; }
+.ios-wheel__unit { position: absolute; z-index: 1; left: 48px; top: 86px; font: bold 21px/46px Helvetica, "Helvetica Neue", Arial, sans-serif; --text-shadow: 0 1px 0 #fff; pointer-events: none; }
+.ios-wheel + .ios-wheel .ios-wheel__unit { left: 53px; }
+.ios-wheel::before {
+  content: "";
+  position: absolute;
+  inset: 86px 0 auto;
+  height: 44px;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-image: url("../shells/iphoneos/art/ui/UITimerPickerSelectionBar.png") 0 4 fill / 0 4px stretch;
+}
+/* The frame lies over the wheels: two ends and a stretched middle. */
+.ios-picker__frame {
+  position: absolute;
+  inset: 0 24px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    url("../shells/iphoneos/art/ui/UITimerPickerFrameLeft-Bar.png") 0 0 no-repeat,
+    url("../shells/iphoneos/art/ui/UITimerPickerFrameRight-Bar.png") 100% 0 no-repeat,
+    url("../shells/iphoneos/art/ui/UITimerPickerFrameMiddle.png") 14px 0 / calc(100% - 28px) 216px no-repeat;
+}
+
+/* Editing ---------------------------------------------------------------- */
+
+.ios-buttonbar { position: absolute; inset: auto 0 0; z-index: 4; height: 44px; background: url("../shells/iphoneos/art/ui/UIButtonBarDefaultBackground.png") repeat-x; }
+/* Edit is as wide as the Done it turns into. */
+.ios .ios-buttonbar > button { position: absolute; top: 8px; left: 6px; min-width: 51px; }
+.ios .ios-buttonbar > button[data-side="right"] { left: auto; right: 6px; }
+.ios-modal { position: absolute !important; inset: 0; z-index: 10; }
+
+/* The red and green buttons, and the Delete that slides in from the right. */
+.ios-edit { position: relative; }
+.ios .ios-edit__control { position: absolute; z-index: 2; left: 6px; top: 10px; width: 29px; height: 29px; background: url("../shells/iphoneos/art/ui/UIRemoveControlMinus.png"); }
+.ios .ios-edit__control--add { background-image: url("../shells/iphoneos/art/ui/UIRemoveControlPlus.png"); }
+.ios-edit__control i { position: absolute; left: 8px; top: 12px; width: 13px; height: 3px; background: url("../shells/iphoneos/art/ui/UIRemoveControlMinusCenter.png"); transition: transform 0.2s; }
+.ios-edit[data-asking] .ios-edit__control i { transform: rotate(-90deg); }
+.ios-edit__slot { position: absolute; z-index: 2; right: 0; top: 7px; width: 69px; height: 33px; overflow: hidden; pointer-events: none; }
+.ios .ios-edit__delete {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 63px;
+  height: 33px;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-width: 0 8px;
+  border-image: url("../shells/iphoneos/art/ui/UIRemoveControlRed.png") 0 8 fill / 0 8px stretch;
+  font: bold 14px/34px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.2);
+  --text-start: floor 0.05;
+  visibility: hidden;
+  transform: translateX(69px);
+  transition: transform 0.2s, visibility 0s 0.2s;
+}
+.ios .ios-edit__delete:active { border-image-source: url("../shells/iphoneos/art/ui/UIRemoveControlPressedRed.png"); }
+.ios-edit[data-asking] .ios-edit__slot { pointer-events: auto; }
+.ios .ios-edit[data-asking] .ios-edit__delete { visibility: visible; transform: none; transition: transform 0.2s; }
+.ios-edit__grab { position: absolute; z-index: 2; right: 0; top: 0; width: 39px; height: 47px; touch-action: none; background: url("../shells/iphoneos/art/ui/UITableGrabber.png") 10px 15px no-repeat; }
+.ios-edit[data-dragging] { z-index: 3; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+.ios-edit[data-id]:not([data-dragging]) { transition: transform 0.2s; }
+
+/* Typing ------------------------------------------------------------------ */
+
+.ios-field { position: relative; flex: 1; display: flex; align-items: center; min-width: 0; }
+.ios .ios-field__input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  appearance: none;
+  background: none;
+  font: 17px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: #324f85;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ios .ios-field__input:focus { outline: 0; box-shadow: none; }
+.ios .ios-field__input::placeholder { color: #b3b3b3; opacity: 1; }
+.ios .ios-field__input:disabled { color: #7f7f7f; -webkit-text-fill-color: #7f7f7f; opacity: 1; }
+.ios .ios-field__clear { flex: none; display: none; width: 29px; height: 42px; margin-right: -5px; background: url("../shells/iphoneos/art/ui/UITextFieldClearButton.png") center no-repeat; }
+.ios-field[data-empty="false"]:focus-within .ios-field__clear { display: block; }
+
+/* Sheets and alerts ------------------------------------------------------ */
+
+.ios-veil { position: absolute; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.5); overflow: hidden; }
+.ios-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 14px 20px 20px;
+  background: rgba(50, 58, 70, 0.86) url("../shells/iphoneos/art/ui/UIAlertSheetDefaultBackground.png") repeat-x;
+  color: #fff;
+  text-align: center;
+}
+.ios-sheet p { padding-bottom: 12px; font-size: 14px; line-height: 18px; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); }
+.ios .ios-sheet button {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: 7px;
+  box-sizing: border-box;
+  font: bold 20px/45px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  text-align: center;
+  color: #000;
+  --text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  border: 0 solid transparent;
+  border-width: 0 12px;
+  border-image: url("../shells/iphoneos/art/ui/UIAlertSheetDefaultButton.png") 0 12 fill / 0 12px stretch;
+}
+.ios .ios-sheet button:active { border-image-source: url("../shells/iphoneos/art/ui/UIAlertSheetDefaultButtonPressed.png"); color: #fff; --text-shadow: none; }
+.ios .ios-sheet button[data-style="destroy"] { border-image-source: url("../shells/iphoneos/art/ui/UIAlertSheetDefaultDestroyButton.png"); color: #fff; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); }
+.ios .ios-sheet button[data-style="destroy"]:active { border-image-source: url("../shells/iphoneos/art/ui/UIAlertSheetDefaultDestroyButtonPressed.png"); }
+.ios .ios-sheet button[data-style="cancel"] { margin-top: 14px; border-image-source: url("../shells/iphoneos/art/ui/UIAlertSheetDefaultCancelButton.png"); color: #fff; --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); }
+
+.ios-veil--alert { display: grid; place-items: center; }
+.ios-alert {
+  position: relative;
+  width: 284px;
+  padding: 15px 11px 15px;
+  box-sizing: border-box;
+  color: #fff;
+  text-align: center;
+  --text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  border: 0 solid transparent;
+  border-image: url("../shells/iphoneos/art/ui/UIPopupAlertSheetBackground.png") 30 20 fill / 30px 20px stretch;
+}
+.ios .ios-alert h2 { font: bold 18px/22px Helvetica, "Helvetica Neue", Arial, sans-serif; }
+.ios .ios-alert p { padding-top: 6px; font-size: 16px; line-height: 20px; }
+.ios .ios-alert button {
+  display: block;
+  width: 100%;
+  height: 43px;
+  margin-top: 16px;
+  box-sizing: border-box;
+  font: bold 18px/42px Helvetica, "Helvetica Neue", Arial, sans-serif;
+  text-align: center;
+  border: 0 solid transparent;
+  border-width: 0 5px;
+  border-image: url("../shells/iphoneos/art/ui/UIPopupAlertSheetDefaultButton.png") 0 5 fill / 0 5px stretch;
+}
+.ios .ios-alert button:active { border-image-source: url("../shells/iphoneos/art/ui/UIPopupAlertSheetButtonPress.png"); }

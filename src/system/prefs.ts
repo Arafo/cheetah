@@ -1,3 +1,18 @@
+/** Without an address it is a folder. `parent` is the folder it is in, if any. */
+export interface IOSBookmark {
+  id: string;
+  title: string;
+  url?: string;
+  parent?: string;
+}
+
+export interface IOSContact {
+  id: string;
+  /** A wallpaper id, from the phone's only album. */
+  photo?: string;
+  items: { kind: string; label?: string; value: string }[];
+}
+
 export interface Prefs {
   appearance: 'blue' | 'graphite';
   dockPosition: 'bottom' | 'left' | 'right';
@@ -7,6 +22,20 @@ export interface Prefs {
   hasBooted: boolean;
   /** 'auto' picks by viewport and pointer; the others force a shell. */
   shellOverride: 'auto' | 'aqua' | 'iphoneos';
+  /** A file name from /Library/Wallpaper; the lock screen shows it. */
+  iosWallpaper: string;
+  /** 0 to 1, as the Settings slider has it. */
+  iosBrightness: number;
+  ios24Hour: boolean;
+  /** The visitor's own, in order. The ones Safari comes with are not stored. */
+  iosBookmarks: IOSBookmark[];
+  /** Addresses of the built-in bookmarks they deleted. */
+  iosDeletedBookmarks: string[];
+  /** People they added; the card the phone comes with is not stored. */
+  iosContacts: IOSContact[];
+  /** Time zone ids on the World Clock tab. */
+  iosCities: string[];
+  iosAlarms: { hour: number; minute: number; on: boolean }[];
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -17,6 +46,14 @@ export const DEFAULT_PREFS: Prefs = {
   centeredAppleMenu: false,
   hasBooted: false,
   shellOverride: 'auto',
+  iosWallpaper: '101',
+  iosBrightness: 1,
+  ios24Hour: false,
+  iosBookmarks: [],
+  iosDeletedBookmarks: [],
+  iosContacts: [],
+  iosCities: ['America/Los_Angeles', 'Europe/Madrid'],
+  iosAlarms: [],
 };
 
 const KEY = 'aqua.prefs';
