@@ -1,0 +1,73 @@
+/* Questions, and the small windows the system opens for itself. */
+
+.ask { display: grid; grid-template-columns: 80px 1fr; min-height: 128px; padding: 17px 20px 19px; }
+.ask__icon { width: 64px; height: 64px; margin: -3px 0 0 -2px; }
+.ask__body { padding: 1px 0 0 4px; max-width: 250px; }
+.ask__text { margin: 0; line-height: 17px; }
+.ask__text--strong { font-weight: 700; white-space: nowrap; }
+.ask__info { margin: 9px 0 0; font-size: 11px; line-height: 14px; }
+.ask__buttons { margin-right: 1px; grid-column: 1 / -1; align-self: end; display: flex; justify-content: flex-end; gap: 14px; }
+.desktop .ask__buttons .btn-aqua { min-width: 78px; padding: 0 18px; }
+
+.dialog-layer { position: absolute; inset: 22px 0 0; z-index: 9500; }
+.dialog {
+  position: absolute;
+  top: 174px;
+  left: 50%;
+  width: 417px;
+  margin-left: -209px;
+  background: var(--stripes) 0 22px / 100% 4px;
+  border-radius: 7px 7px 0 0;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.79);
+}
+.dialog__bar { height: 22px; border: 0 solid transparent; border-image: url("../aqua/titlebar.png") 0 12 fill / 0 12px stretch; }
+
+/* Wider than its window if it needs to be; hidden behind the title bar as it slides. */
+.sheet-slot {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  z-index: 5;
+  padding: 0 24px 24px;
+  overflow: hidden;
+  transform: translateX(-50%);
+}
+.window[data-small="true"] > .sheet-slot { top: 16px; }
+.sheet {
+  width: 417px;
+  background: url("../aqua/sheet.png");
+  opacity: 0.95;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* About boxes, Force Quit and Finder Preferences. The last two are laid out by hand. */
+.about { height: 100%; margin: -14px; padding: 11px 0 0; text-align: center; }
+.window__body:has(> .about), .window__body:has(> .laid-out) { --stripe: -2px; }
+.window__body:has(> .force) { --stripe: -1px; }
+.about__icon { display: block; width: 64px; height: 64px; margin: 5px auto 8px; }
+.about p { margin: 0 0 8px; }
+.about-mac { height: 100%; margin: -14px; text-align: center; }
+.about-mac img { display: block; margin: 12px 0 0 60px; }
+.about-mac p { margin: 0; }
+.about-mac__version { font-size: 10px; line-height: 14px; margin: 3px 1px 8px 0 !important; }
+.about-mac__facts { display: grid; grid-template-columns: 132px 1fr; gap: 2px 7px; margin: 0; text-align: left; }
+.about-mac__facts dt { text-align: right; }
+.about-mac__facts dd { margin: 0; }
+.about-mac__legal { font-size: 10px; line-height: 14px; margin: 27px 6px 0 0 !important; }
+
+.laid-out { position: absolute; inset: 0; overflow: hidden; }
+.desktop .laid-out .btn-aqua { padding: 0; }
+.fprefs .ends { margin: 5px -12px 0 -15px; }
+.force__list { height: 158px; overflow-y: scroll; }
+.force__row { display: flex; align-items: center; gap: 8px; width: 100%; height: 22px; padding: 0 4px; border: 0; background: none; text-align: left; }
+.desktop .force__row { font: 12px/18px Helvetica, Arial, sans-serif; }
+.force__row img { width: 16px; height: 16px; }
+.force__row span { padding-bottom: 3px; }
+.force__row[aria-selected="true"] { background: #c2c2c2; }
+.force small { font-size: 10px; line-height: 13px; white-space: pre-line; }
+
+.fprefs__well { width: 93px; height: 75px; box-sizing: border-box; border: 0 solid transparent; border-image: url("../aqua/image-well.png") 11 9 10 fill / 11px 9px 10px stretch; padding: 5px; }
+.fprefs__well span { display: block; width: 100%; height: 100%; background: center / cover; }
+
+/* Asleep, or switched off. */
+.dark { position: fixed; inset: 0; z-index: 20000; background: #000; cursor: none; }

@@ -2,7 +2,9 @@ import type { AppContext, AppInstance } from '../types';
 import { h } from '../../ui/aqua';
 import { runCommand } from './commands';
 
-const PROMPT = 'rafa@cheetah ~ %';
+/** What tcsh said on a 10.0 that had not been given a name. */
+const PROMPT = '[localhost:~] rafa% ';
+const LETTER = 6;
 
 export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
   container.style.padding = '0';
@@ -13,10 +15,17 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
     attrs: { type: 'text', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Terminal input' },
   });
 
+  const cursor = h('span', { className: 'term__cursor' });
   const line = h('div', { className: 'term__line' }, [
     h('span', { className: 'term__prompt', text: PROMPT }),
     input,
+    cursor,
   ]);
+
+  const place = () => {
+    cursor.style.left = `${(PROMPT.length + (input.selectionStart ?? input.value.length)) * LETTER}px`;
+  };
+  for (const type of ['input', 'keyup', 'click', 'focus']) input.addEventListener(type, place);
 
   const screen = h('div', { className: 'term' }, [output, line]);
   container.append(screen);
@@ -25,34 +34,35 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
     output.append(h('div', { className: `term__row ${className}`.trim(), text }));
   };
 
-  print('Last login: ' + new Date().toDateString());
+  print('Welcome to Darwin!');
   print("Type 'help' for a list of commands.");
   print('');
 
   const history: string[] = [];
-  let cursor = 0;
+  let at = 0;
 
   input.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.key === 'ArrowUp') {
       e.preventDefault();
-      if (cursor > 0) input.value = history[--cursor] ?? '';
+      if (at > 0) input.value = history[--at] ?? '';
       return;
     }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      cursor = Math.min(history.length, cursor + 1);
-      input.value = history[cursor] ?? '';
+      at = Math.min(history.length, at + 1);
+      input.value = history[at] ?? '';
       return;
     }
     if (e.key !== 'Enter') return;
 
     const value = input.value;
-    print(`${PROMPT} ${value}`, 'term__row--echo');
+    print(PROMPT + value, 'term__row--echo');
     input.value = '';
+    place();
 
     if (value.trim()) {
       history.push(value);
-      cursor = history.length;
+      at = history.length;
     }
 
     const result = runCommand(value);
@@ -73,7 +83,9 @@ export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
   });
 
   screen.addEventListener('click', () => input.focus());
+  place();
   queueMicrotask(() => input.focus());
+  ctx.window?.setTitle('/bin/tcsh  (ttyp1)');
 
   return {
     unmount() {

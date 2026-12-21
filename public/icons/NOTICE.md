@@ -3,7 +3,7 @@
 `app/` is the exception: the site's own Home Screen icon, original work, drawn in
 `scripts/app-icon.svg` and rendered to 180, 192 and 512 pixels.
 
-The PNG files in this directory are **not original work**. They come from three
+The PNG files in this directory are **not original work**. They come from two
 sources, retrieved at the repository owner's direction.
 
 ## Source 1 - the Mac OS X 10.0 install media (preferred)
@@ -12,37 +12,30 @@ Extracted from the repository owner's own copy of `Mac OS X Install CD.dmg`. The
 Apple's shipping 10.0 icons, taken from the OS itself rather than from a recreation or
 a third-party archive, so they are correct by construction.
 
-| File | Original `.icns` |
+| File | Original |
 | --- | --- |
-| `finder.png` | `System/Library/CoreServices/Finder.app/…/Finder.icns` |
-| `sysprefs.png` | `Applications/System Preferences.app/…/SystemPrefApp.icns` |
-| `preview.png` | `Applications/Preview.app/…/Preview.icns` |
-| `contact.png` | `Applications/Mail.app/…/Mail.icns` - the 10.0 postage stamp |
-| `terminal.png` | `Applications/Utilities/Terminal.app/…/Terminal.icns` |
-| `document.png` | `…/GenericDocumentIcon.icns` |
-| `pdf.png` | `…/PDF.icns` |
-| `safari.png` | `…/GenericInternetLocation.icns` - the network globe |
+| `finder.png` | `Finder.app/…/Finder.icns` |
+| `sysprefs.png`, `prefs/showall.png` | `System Preferences.app/…/PrefApp.icns` |
+| `preview.png`, `pdf.png` | `Preview.app/…/preview.icns`, `PDF.icns` |
+| `contact.png` | `Mail.app/…/app.icns`, the 10.0 postage stamp |
+| `terminal.png` | `Utilities/Terminal.app/…/icon.icns` |
+| `text.png`, `document.png` | `TextEdit.app/…/txt.icns`; the generic document, or `rtf.icns` where it has no small size |
+| `folder.png`, `folder-apps.png`, `folder-docs.png`, `home.png` | `HIToolbox.rsrc`, `icns` -3999, -21638, -21640, -21666 |
+| `disk.png`, `network.png`, `trash.png`, `caution.png` | `HIToolbox.rsrc`, `icns` -3995, -20785, -3993, -3821 |
+| `tb-*.png`, `computer-16.png` | `Finder.app/…/*.icns`; `tb-back.png` is `HIToolbox.rsrc` -20721 |
+| `prefs/*.png` | the TIFF inside each `/System/Library/Preferences/*.preference` |
+| `safari.png` | `GenericInternetLocation.icns`, the network globe |
+
+`*-16.png` are the small sizes the same files carry: Apple drew them separately, and a list
+or a title bar shows them rather than a shrunken large one.
 
 Safari did not exist in 10.0 (the browser was Internet Explorer 5), so its Dock tile is
 a stand-in either way; the globe at least comes from the same OS.
 
-How they were extracted, if it needs repeating: mount the ISO read-only, then
-
-```bash
-lsbom -s "…/Essentials.pkg/Contents/Resources/Essentials.bom" | grep '\.icns$'
-gzcat "…/Essentials.pax.gz" | pax -r -s ',.*,,' …
-sips -s format png -Z 96 in.icns --out out.png
-```
-
-Six of these came out blank at first - `folder` and the toolbar glyphs `computer`,
-`home`, `favorites`, `applications`, `docs` - each with exactly 2 distinct colours
-against 2,000–8,000 for the ones above. A colour-count check caught them before any
-reached the site.
-
-**That diagnosis was half right.** The cause was not that the icons were empty but
-that `sips` cannot read them: they carry no PNG and no large size, so it renders the
-1-bit `ICN#` and returns a silhouette. Five of the six are recovered and shipped -
-see "Finder's toolbar icons" below. Only `folder` is still third-party.
+All but `safari.png` are written by `node reference/cheetah/assets.mjs "/Volumes/Macintosh HD"`,
+at the size they are stored in. `sips` cannot read most of them: they carry no PNG and no
+large size, so it renders the 1-bit mask and returns a silhouette. `reference/icns.ts`
+unpacks them.
 
 ## Source 2 - Gettysburg icon archive
 
@@ -54,37 +47,6 @@ see "Finder's toolbar icons" below. Only `folder` is still third-party.
 
 Also Apple's artwork. iTunes 1.0 was a separate download, not on the install CD, so it
 cannot come from Source 1.
-
-## Source 3 - B00merang-Artwork/Mac-OS-X-Cheetah
-
-    https://github.com/B00merang-Artwork/Mac-OS-X-Cheetah
-
-A GTK icon theme recreating Cheetah, using freedesktop naming. Now used only where
-Source 1 could not supply a usable file.
-
-| File | Original | Used for |
-| --- | --- | --- |
-| `folder.png` | `places/folder.png` | Folders - the ruled blue 10.0 folder |
-
-Several icons in that theme were rejected as wrong-era: its `computer` is a modern
-Cinema Display, its `rhythmbox` is the iTunes 10 circle, and its `preferences-system`
-is the later gears rather than the 10.0 panel.
-
-All files are downscaled to 96 px, which keeps them sharp at the Dock's 52 px tiles.
-
-## Finder's toolbar icons
-
-`tb-home.png`, `tb-computer.png`, `tb-favorites.png`, `tb-apps.png` and
-`tb-docs.png` are Apple's, from `Finder.app/Contents/Resources/*.icns`.
-
-These were written off as blank the first time the media was mined. They carry no
-PNG and no large size - only `ICN#`, `icl8`, `il32` and `l8mk` - so `sips` renders
-the 1-bit `ICN#` and returns a two-colour silhouette. The artwork was there all
-along, run-length packed in `il32`; `reference/icns.ts` unpacks it.
-
-`new_folder.icns` decodes fine too but carries a **+** badge, being the toolbar's
-New Folder button rather than the generic folder, so `folder.png` is still the
-B00merang one.
 
 ## palabro.png
 
@@ -116,15 +78,11 @@ which is what stays legible once the cover art is down at a 52 px Dock tile.
 
 ## Licensing
 
-**No source grants redistribution rights.**
+**Neither source grants redistribution rights.**
 
 Sources 1 and 2 are Apple's copyrighted artwork. Extracting icons from media you own
 is not the same as being licensed to redistribute them, and Source 1 does not improve
 the licensing position over Source 2 - only the accuracy.
-
-Source 3 **carries no licence file at all**. On GitHub that means all rights reserved
-by default - the absence of a licence is not permission - and it is a derivative of
-Apple's artwork regardless.
 
 Including these in a public repository or on a deployed site redistributes them. Apple
 has historically not pursued hobby tribute projects over this, but that is tolerance,

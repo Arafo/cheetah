@@ -16,7 +16,8 @@ These now come from `/Library/Desktop Pictures/` on the installed system rather
 than from the fandom wiki they were originally taken from - same pictures, but
 Apple's files rather than someone's re-upload of them.
 
-Re-encoded to a maximum width of 1440 px at JPEG quality 72.
+`aqua-blue.jpg` and `aqua-graphite.jpg` are Apple's own files, byte for byte. The other two are
+re-encoded to a maximum width of 1440 px at JPEG quality 72.
 
 ## ipod/
 

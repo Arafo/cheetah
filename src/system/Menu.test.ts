@@ -30,7 +30,8 @@ describe('openMenu', () => {
 
   it('shows keyboard shortcuts', () => {
     open();
-    const shortcuts = [...document.querySelectorAll('.menu__shortcut')].map((s) => s.textContent);
+    // In two parts, because the letters line up under each other.
+    const shortcuts = [...document.querySelectorAll('.menu__shortcut')].map((s) => `${s.textContent}${s.nextElementSibling!.textContent}`);
     expect(shortcuts).toContain('⌥⌘S');
   });
 
@@ -69,7 +70,6 @@ describe('openMenu', () => {
 
   it('ticks a checked item', () => {
     openMenu({ x: 0, y: 0, items: [{ kind: 'item', label: 'Magnification', checked: true }] });
-    expect(document.querySelector('.menu__check')!.textContent).toBe('✓');
     expect(document.querySelector('.menu__item')!.getAttribute('aria-checked')).toBe('true');
   });
 

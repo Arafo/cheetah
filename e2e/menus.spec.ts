@@ -19,7 +19,7 @@ test('a submenu opens on hover and nests a second level', async ({ page }) => {
   await dock.hover();
   await expect(dock.locator('.menu--sub').first()).toBeVisible();
   await expect(dock).toContainText('Dock Preferences');
-  await expect(dock).toContainText('Position on Screen');
+  await expect(dock).toContainText('Turn Hiding On');
 });
 
 test('an apple menu item does real work', async ({ page }) => {
@@ -44,7 +44,7 @@ test('app menus open and close a window', async ({ page }) => {
   await expect(page.locator('.window')).toHaveCount(1);
 
   await page.locator('.menubar__item', { hasText: 'File' }).click();
-  await page.locator('.menu__item', { hasText: 'Close Window' }).click();
+  await page.locator('.menu__item', { hasText: 'Close' }).click();
 
   await expect(page.locator('.window')).toHaveCount(0);
 });
@@ -74,8 +74,8 @@ test('right-clicking the desktop opens a contextual menu', async ({ page }) => {
   await page.locator('.desktop').click({ button: 'right', position: { x: 950, y: 480 } });
 
   const menu = page.locator('.menu--root');
-  await expect(menu).toContainText('New Finder Window');
-  await expect(menu).toContainText('Change Desktop Background');
+  // All there was: the picture is chosen in the Finder's Preferences.
+  await expect(menu.locator('.menu__item')).toHaveText(['Help', 'New Folder']);
 });
 
 test('right-clicking a dock tile lists its windows', async ({ page }) => {
@@ -97,15 +97,15 @@ test('a dock contextual menu can quit an app', async ({ page }) => {
   await expect(page.locator('.window')).toHaveCount(0);
 });
 
-test('right-clicking a finder row offers Open', async ({ page }) => {
+test('right-clicking a finder icon offers Open', async ({ page }) => {
   await page.goto('/');
   await page.locator('.dock__tile[aria-label="Finder"]').click();
-  await page.locator('.finder__row', { hasText: 'Applications' }).click();
-  await page.locator('.finder__row', { hasText: 'Terminal' }).click({ button: 'right' });
+  await page.locator('[data-place="applications"]').click();
+  await page.locator('.finder__icon', { hasText: 'Terminal' }).click({ button: 'right' });
 
   await expect(page.locator('.menu--root')).toContainText('Open');
   await page.locator('.menu__item', { hasText: 'Open' }).first().click();
-  await expect(page.locator('.window[data-focused="true"]')).toContainText('Last login');
+  await expect(page.locator('.window[data-focused="true"]')).toContainText('Welcome to Darwin');
 });
 
 test('the View menu enters and leaves full screen', async ({ page }) => {
@@ -120,4 +120,15 @@ test('the View menu enters and leaves full screen', async ({ page }) => {
   await view.click();
   await page.locator('.menu__item', { hasText: 'Exit Full Screen' }).click();
   await expect.poll(full).toBe(false);
+});
+
+test('force quit closes an application after asking', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.menubar__apple').click();
+  await page.locator('.menu__item', { hasText: 'Force Quit' }).click();
+  await page.locator('.force__row', { hasText: 'Résumé' }).click();
+  await page.locator('.force button', { hasText: /^Force Quit$/ }).click();
+  await page.locator('.sheet button', { hasText: 'Force Quit' }).click();
+  await expect(page.locator('.window')).toHaveCount(1);
+  await expect(page.locator('.force__row')).toHaveCount(1);
 });

@@ -3,6 +3,7 @@ import './styles/aqua.css';
 import './styles/menubar.css';
 import './styles/menu.css';
 import './styles/dock.css';
+import './styles/dialogs.css';
 import './styles/content.css';
 import './styles/finder.css';
 import './styles/sysprefs.css';

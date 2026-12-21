@@ -169,7 +169,7 @@ export function mount(container: HTMLElement, ctx: IOSAppContext): AppInstance {
         { label: 'General', icon: general, chevron: true, onTap: () => nav.push({ title: 'General', view: generalScreen() }) },
         {
           label: 'Interface',
-          icon: 'icons/finder.png',
+          icon: 'icons/ipod/finder.png',
           value: interfaceLabel,
           chevron: true,
           className: 'settings-interface',

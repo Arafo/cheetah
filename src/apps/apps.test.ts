@@ -139,14 +139,16 @@ describe('Preview', () => {
 });
 
 describe('Finder', () => {
-  const rows = () => container.querySelectorAll<HTMLElement>('.finder__row');
-  const rowNamed = (name: string) =>
-    [...rows()].find((r) => r.textContent?.includes(name))!;
+  const view = (name: string) => container.querySelector<HTMLButtonElement>(`[data-view="${name}"][type="button"]`)!.click();
+  const named = (name: string, selector = '.finder__icon') =>
+    [...container.querySelectorAll<HTMLElement>(selector)].find((r) => r.textContent?.includes(name))!;
+  const twice = (el: HTMLElement) => el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  const names = (selector: string) => [...container.querySelectorAll(selector)].map((e) => e.textContent);
 
-  it('opens in column view, the headline 10.0 feature', () => {
+  it('opens on the Computer, in icon view, as 10.0 did', () => {
     mountFinder(container, ctx);
-    expect(container.querySelector('.finder__columns')!.getAttribute('data-view')).toBe('column');
-    expect(container.querySelector('[data-view="column"][aria-pressed="true"]')).not.toBeNull();
+    expect(names('.finder__icon')).toEqual(['Macintosh HD', 'Network']);
+    expect(container.querySelector('[data-view="icon"][aria-pressed="true"]')).not.toBeNull();
   });
 
   it('has no sidebar, which did not exist until Panther', () => {
@@ -154,56 +156,77 @@ describe('Finder', () => {
     expect(container.querySelector('.finder__sidebar')).toBeNull();
   });
 
-  it('lists the top level of the disk', () => {
+  it('opens a folder in the same window, and goes back', () => {
     mountFinder(container, ctx);
-    expect(rows().length).toBeGreaterThan(2);
-    expect(container.textContent).toContain('Applications');
-  });
-
-  it('opens a second column when a folder is selected', () => {
-    mountFinder(container, ctx);
-    rowNamed('Applications').click();
-    expect(container.querySelectorAll('.finder__column')).toHaveLength(2);
-  });
-
-  it('shows a preview pane for a leaf selection', () => {
-    mountFinder(container, ctx);
-    rowNamed('Applications').click();
-    rowNamed('Terminal').click();
-    expect(container.querySelector('.finder__preview')).not.toBeNull();
-    expect(container.querySelector('.finder__preview-kind')!.textContent).toBe('Application');
+    const back = container.querySelector<HTMLButtonElement>('.finder__back')!;
+    expect(back.disabled).toBe(true);
+    twice(named('Macintosh HD'));
+    twice(named('Applications'));
+    expect(named('Terminal')).toBeDefined();
+    back.click();
+    expect(names('.finder__icon')).toEqual(['Applications', 'Users']);
+    back.click();
+    expect(back.disabled).toBe(true);
   });
 
   it('launches an app on double click', () => {
+    ctx.what = 'applications';
     mountFinder(container, ctx);
-    rowNamed('Applications').click();
-    rowNamed('Terminal').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    twice(named('Terminal'));
     expect(ctx.openApp).toHaveBeenCalledWith('terminal');
   });
 
-  it('switches to list view with column headers', () => {
+  it('adds a column for a folder and a preview for anything else', () => {
+    ctx.what = 'disk';
     mountFinder(container, ctx);
-    container.querySelector<HTMLButtonElement>('[data-view="list"]')!.click();
-    expect(container.querySelector('.finder__listhead')!.textContent).toContain('Size');
+    view('column');
+    const before = container.querySelectorAll('.finder__column').length;
+    named('Applications', '.finder__row').click();
+    expect(container.querySelectorAll('.finder__column')).toHaveLength(before + 1);
+    named('Terminal', '.finder__row').click();
+    expect(container.querySelector('.finder__preview')!.textContent).toContain('Application');
   });
 
-  it('switches to icon view', () => {
+  it('sorts the list by the column that is clicked, and the other way on a second click', () => {
+    ctx.what = 'applications';
     mountFinder(container, ctx);
-    container.querySelector<HTMLButtonElement>('[data-view="icon"]')!.click();
-    expect(container.querySelectorAll('.finder__tile').length).toBeGreaterThan(2);
+    view('list');
+    const sizes = () => names('.finder__listrow .finder__col--size');
+    container.querySelector<HTMLButtonElement>('button.finder__col--size')!.click();
+    const up = sizes();
+    expect(up[0]).toMatch(/KB/);
+    container.querySelector<HTMLButtonElement>('button.finder__col--size')!.click();
+    expect(sizes()).toEqual([...up].reverse());
   });
 
-  it('reports the item count in the status bar', () => {
+  it('opens a folder in place in the list with its triangle', () => {
+    ctx.what = 'disk';
     mountFinder(container, ctx);
-    expect(container.querySelector('.finder__status')!.textContent).toMatch(/\d+ items/);
+    view('list');
+    expect(names('.finder__name')).toEqual(['Applications', 'Users']);
+    container.querySelector<HTMLButtonElement>('.finder__listrow:last-child .finder__arrow')!.click();
+    expect(names('.finder__name')).toEqual(['Applications', 'Users', 'rafa']);
   });
 
-  it('walks back with the toolbar back button', () => {
-    mountFinder(container, ctx);
-    rowNamed('Applications').click();
-    expect(container.querySelectorAll('.finder__column')).toHaveLength(2);
-    container.querySelector<HTMLButtonElement>('.finder__tool')!.click();
-    expect(container.querySelectorAll('.finder__column')).toHaveLength(1);
+  it('counts the items in the status bar once it is shown', () => {
+    const finder = mountFinder(container, ctx);
+    const bar = container.querySelector<HTMLElement>('.finder__status')!;
+    expect(bar.hidden).toBe(true);
+    const show = finder.menus!().find((m) => m.title === 'View')!.items
+      .find((i) => i.kind === 'item' && i.label === 'Show Status Bar');
+    if (show?.kind === 'item') show.action!();
+    expect(bar.hidden).toBe(false);
+    expect(bar.textContent).toMatch(/^2 items/);
+  });
+
+  it('goes to a folder that is typed in', () => {
+    const finder = mountFinder(container, ctx);
+    const go = finder.menus!().find((m) => m.title === 'Go')!.items
+      .find((i) => i.kind === 'item' && i.label === 'Go To Folder…');
+    if (go?.kind === 'item') go.action!();
+    container.querySelector<HTMLInputElement>('.goto input')!.value = '~/Documents';
+    [...container.querySelectorAll<HTMLButtonElement>('.goto button')].find((b) => b.textContent === 'Go')!.click();
+    expect(names('.finder__icon')).toContain('about.txt');
   });
 });
 
@@ -251,67 +274,66 @@ describe('Terminal', () => {
 describe('System Preferences', () => {
   const openPane = (id: string) =>
     container.querySelector<HTMLButtonElement>(`.pref__pane[data-pane="${id}"]`)!.click();
+  const field = <E extends HTMLElement>(pref: string) => container.querySelector<E>(`[data-pref="${pref}"]`)!;
+  const showAll = () => container.querySelector<HTMLButtonElement>('.pref__tool[aria-label="Show All"]')!;
 
-  it('opens on the categorised pane grid, not a flat form', () => {
+  it('opens on every pane 10.0 had, in alphabetical order and without categories', () => {
     mountSysprefs(container, ctx);
-    expect(container.querySelectorAll('.pref__cattitle').length).toBeGreaterThan(1);
-    expect(container.querySelectorAll('.pref__pane').length).toBeGreaterThan(3);
+    const names = [...container.querySelectorAll('.pref__pane')].map((p) => p.textContent!);
+    expect(names).toHaveLength(21);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
   });
 
-  it('disables Show All until a pane is open', () => {
+  it('gives every pane something to show, and comes back with Show All', () => {
     mountSysprefs(container, ctx);
-    const showAll = container.querySelector<HTMLButtonElement>('.pref__toolbtn')!;
-    expect(showAll.disabled).toBe(true);
-    openPane('general');
-    expect(showAll.disabled).toBe(false);
+    for (const id of [...container.querySelectorAll<HTMLElement>('.pref__pane')].map((p) => p.dataset.pane!)) {
+      openPane(id);
+      expect(container.querySelector('.pref__body')!.textContent, id).not.toBe('');
+      showAll().click();
+      expect(container.querySelectorAll('.pref__pane')).toHaveLength(21);
+    }
   });
 
-  it('returns to the grid from Show All', () => {
+  it('opens straight on a pane when asked for one', () => {
+    ctx.what = 'dock';
     mountSysprefs(container, ctx);
-    openPane('general');
-    container.querySelector<HTMLButtonElement>('.pref__toolbtn')!.click();
-    expect(container.querySelectorAll('.pref__pane').length).toBeGreaterThan(3);
+    expect(field('dockSize')).not.toBeNull();
   });
 
   it('writes the appearance back to preferences', () => {
     mountSysprefs(container, ctx);
     openPane('general');
-    const el = container.querySelector<HTMLSelectElement>('[data-pref="appearance"]')!;
+    const el = field<HTMLSelectElement>('appearance');
     el.value = 'graphite';
     el.dispatchEvent(new Event('change'));
     expect(ctx.prefs.get().appearance).toBe('graphite');
   });
 
+  it('sizes the Dock from its slider', () => {
+    mountSysprefs(container, ctx);
+    openPane('dock');
+    const el = field<HTMLInputElement>('dockSize');
+    el.value = '40';
+    el.dispatchEvent(new Event('input'));
+    expect(ctx.prefs.get().dockSize).toBe(40);
+  });
+
   it('toggles the Public Beta Apple menu', () => {
     mountSysprefs(container, ctx);
-    openPane('general');
-    const box = container.querySelector<HTMLInputElement>('[data-pref="centeredAppleMenu"]')!;
+    openPane('displays');
+    const box = field<HTMLInputElement>('centeredAppleMenu');
     box.checked = true;
     box.dispatchEvent(new Event('change'));
     expect(ctx.prefs.get().centeredAppleMenu).toBe(true);
   });
 
-  it('exposes the shell override in Displays', () => {
+  it('starts up as iPhone OS from Startup Disk, once Restart is pressed', () => {
     mountSysprefs(container, ctx);
-    openPane('displays');
-    const el = container.querySelector<HTMLSelectElement>('[data-pref="shellOverride"]')!;
-    el.value = 'iphoneos';
-    el.dispatchEvent(new Event('change'));
+    openPane('startup');
+    container.querySelector<HTMLButtonElement>('[data-system="iphoneos"]')!.click();
+    expect(ctx.prefs.get().shellOverride).toBe('auto');
+    [...container.querySelectorAll('button')].find((b) => b.textContent === 'Restart')!.click();
     expect(ctx.prefs.get().shellOverride).toBe('iphoneos');
-  });
-
-  it('changes the desktop picture', () => {
-    mountSysprefs(container, ctx);
-    openPane('desktop');
-    container.querySelector<HTMLButtonElement>('[data-wallpaper="aqua-graphite"]')!.click();
-    expect(ctx.prefs.get().wallpaper).toBe('aqua-graphite');
-  });
-
-  it('marks the selected wallpaper', () => {
-    mountSysprefs(container, ctx);
-    openPane('desktop');
-    const selected = container.querySelectorAll('.pref__wall[aria-checked="true"]');
-    expect(selected).toHaveLength(1);
   });
 });
 

@@ -29,6 +29,9 @@
  * recognisable but blue-violet orbs, which is a good sign you have the geometry
  * right and the channel order wrong.
  *
+ * Colours are already multiplied by the alpha, so divide them back before writing a
+ * PNG (`cheetah/assets.mjs` does).
+ *
  * Frames are laid out as: 0 normal, 1 with its glyph, 2 inactive, 3 pressed. The
  * remainder are further disabled variants. The orb occupies 13x13 inside the
  * 19x19 frame and carries no shadow - what looks like a shadow on screen is

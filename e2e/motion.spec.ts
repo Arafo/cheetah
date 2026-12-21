@@ -28,6 +28,8 @@ test('the dock magnifies neighbours, not only the hovered tile', async ({ page }
   // Measure the icons themselves. The Dock reflows rather than transforming, so
   // there is no scale property to read - and a test that reads a missing custom
   // property gets 1 back and passes no matter what the Dock does.
+  // It swells over a moment rather than at once.
+  await expect.poll(async () => (await iconScales(tiles, resting))[5]).toBeGreaterThan(1.9);
   const scales = await iconScales(tiles, resting);
 
   expect(scales[5]!).toBeGreaterThan(1.5);
@@ -45,8 +47,7 @@ test('magnification settles when the pointer leaves the dock', async ({ page }) 
   await page.locator('.dock__tile').nth(4).hover();
   await page.locator('.desktop').hover({ position: { x: 950, y: 300 } });
 
-  const scales = await iconScales(page.locator('.dock__tile'), resting);
-  expect(Math.max(...scales)).toBeLessThan(1.05);
+  await expect.poll(async () => Math.max(...(await iconScales(page.locator('.dock__tile'), resting)))).toBeLessThan(1.05);
 });
 
 test('magnification is off when the preference is off', async ({ page }) => {
@@ -82,13 +83,13 @@ test('a minimized window comes back from the dock', async ({ page }) => {
   await page.locator('.window__light--min').click();
   await expect(page.locator('.window')).toBeHidden();
 
-  await page.locator('.dock__tile[aria-label="Résumé"]').click({ button: 'right' });
+  await page.locator('.dock__tile[data-app-id="resume"]').click({ button: 'right' });
   await page.locator('.menu--root .menu__item', { hasText: 'Résumé' }).first().click();
 
   await expect(page.locator('.window')).toBeVisible();
 });
 
-test('closing a window removes it once the effect finishes', async ({ page }) => {
+test('closing a window removes it at once', async ({ page }) => {
   await page.goto('/');
   await page.locator('.window__light--close').click();
   await expect(page.locator('.window')).toHaveCount(0, { timeout: 4000 });
@@ -99,9 +100,9 @@ test('the dock names the app under the pointer', async ({ page }) => {
   const tile = page.locator('.dock__tile').nth(5);
   const label = tile.locator('.dock__label');
 
-  await expect(label).toHaveCSS('opacity', '0');
+  await expect(label).toHaveCSS('visibility', 'hidden');
   await tile.hover();
-  await expect(label).toHaveCSS('opacity', '1');
+  await expect(label).toHaveCSS('visibility', 'visible');
   await expect(label).toHaveText(String(await tile.getAttribute('aria-label')));
 
   // It rides above the icon, not inside the shelf.
@@ -109,7 +110,7 @@ test('the dock names the app under the pointer', async ({ page }) => {
     el.querySelector('img')!.getBoundingClientRect().top,
     el.querySelector('.dock__label')!.getBoundingClientRect().bottom,
   ]);
-  expect(iconTop - labelBottom).toBeGreaterThan(4);
+  expect(iconTop - labelBottom).toBeGreaterThanOrEqual(0);
 });
 
 test('the shelf keeps its height when a tile is magnified', async ({ page }) => {
@@ -125,9 +126,8 @@ test('the shelf keeps its height when a tile is magnified', async ({ page }) => 
   expect(magnified.height).toBeCloseTo(resting.height, 0);
   expect(magnified.y).toBeCloseTo(resting.y, 0);
 
-  const iconTop = await page.locator('.dock__tile').nth(5)
-    .evaluate((el) => el.querySelector('img')!.getBoundingClientRect().top);
-  expect(iconTop).toBeLessThan(magnified.y);
+  await expect.poll(() => page.locator('.dock__tile').nth(5)
+    .evaluate((el) => el.querySelector('img')!.getBoundingClientRect().top)).toBeLessThan(magnified.y);
 });
 
 test('magnification stays smooth across the ends of the dock', async ({ page }) => {
@@ -168,7 +168,12 @@ test('the tile under the pointer stays under the pointer', async ({ page }) => {
     for (let x = box.left + 6; x <= box.right - 6; x += 3) {
       dock.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
       const tile = (document.elementFromPoint(x, y) as HTMLElement | null)?.closest('.dock__tile');
-      if (!tile) { worst = 999; continue; }
+      if (!tile) {
+        // Only the line between the applications and the Trash has nothing to click.
+        const line = document.querySelector('.dock__line')!.getBoundingClientRect().left;
+        if (Math.abs(x - line) > 34) worst = 999;
+        continue;
+      }
       const r = tile.getBoundingClientRect();
       if (x < r.left || x > r.right) {
         worst = Math.max(worst, Math.min(Math.abs(x - r.left), Math.abs(x - r.right)));

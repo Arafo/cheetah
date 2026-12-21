@@ -3,52 +3,51 @@
   top: 0;
   left: 0;
   right: 0;
-  height: var(--menubar-height);
+  height: 22px;
   display: flex;
-  align-items: center;
-  gap: 17px;
-  padding: 0 8px;
-  /* Measured: flat 4px pinstripes, no vertical gradient. The real menu bar
-     has no ramp at all - adding one was making it look like a toolbar. */
-  background: var(--pinstripe-menu);
-  border-bottom: 1px solid var(--menubar-border);
-  /* The pinstripe field is 20px, then a single #d4d4d4 row, then the border -
-     22px all told. HIToolbox's own theme metrics table calls it `mbht` = 20,
-     which is what confirmed the field was 20 and not the 21 that fitting the
-     total to the border implied. */
-  box-shadow:
-    inset 0 -1px 0 #d4d4d4,
-    0 1px 2px rgba(0, 0, 0, 0.14);
-  /* Measured: Lucida Grande at 14px. Cap height came out at exactly 10px on the
-     real menu bar, which is 14px in this face - 11px was noticeably small. */
+  background: url("../aqua/menubar.png");
+  box-shadow: 0 6.7px 9.2px rgba(0, 0, 0, 0.596);
   font-size: 14px;
-  color: #000000;
-  /* And there is a real drop shadow: the ramp below each glyph fell to #acacac
-     then #c9c9c9 over two rows, far too gradual to be antialiasing. */
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.36);
+  line-height: 22px;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.3);
   z-index: 9000;
-  user-select: none;
 }
+/* The screen's rounded top corners are drawn on the bar. */
+.menubar::before, .menubar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 22px;
+  background: url("../aqua/menubar-caps.png");
+  pointer-events: none;
+}
+.menubar::after { left: auto; right: 0; background-position-x: 100%; }
 
 .menubar__apple {
-  border: none;
-  background: none;
-  line-height: 1;
-  padding: 0 5px;
-  display: flex;
-  align-items: center;
-  cursor: default;
-}
-.menubar__applelogo { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
-
-.menubar[data-apple-centered="true"] .menubar__apple {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 10px;
+  top: 0;
+  z-index: 1;
+  width: 35px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: var(--art-apple) 8px 0 no-repeat;
 }
+.menubar[data-apple-centered="true"] .menubar__apple { left: calc(50% - 17px); }
 
+.menubar__titles { display: flex; margin-left: 45px; }
+.menubar__item { height: 22px; box-sizing: border-box; padding: 0 10px 0 8px; white-space: pre; }
 .menubar__app { font-weight: 700; }
-.menubar__clock { margin-left: auto; }
-.menubar__item { cursor: default; }
+.menubar__clock { margin-left: auto; padding-right: 12px; }
+
+.menubar__apple[data-menu-open] { background: var(--art-apple) 8px -22px no-repeat, var(--art-menu-title-on); }
+.menubar__item[data-menu-open] { background: var(--art-menu-title-on); color: #fff; text-shadow: none; }
+
+/* A dialog that must be answered first takes the menus away. */
+.menubar[data-modal="true"] .menubar__item { color: rgba(0, 0, 0, 0.5); text-shadow: none; }
+
 .menubar__item:focus-visible,
-.menubar__apple:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
+.menubar__apple:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }

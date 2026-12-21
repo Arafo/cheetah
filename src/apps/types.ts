@@ -1,4 +1,5 @@
 import type { Size } from '../system/geometry';
+import type { MenuDefinition } from '../system/Menu';
 import type { PrefsStore } from '../system/prefs';
 import type { IOSAppContext, StatusBarStyle } from '../shells/iphoneos/types';
 
@@ -9,9 +10,30 @@ export type ShellId = 'aqua' | 'iphoneos';
  * document.body, or each other - so a third shell costs one shell, not N app rewrites.
  */
 export interface AppContext {
-  openApp(appId: string): void;
+  /** `what` names something inside the app: a folder, a preference pane. */
+  openApp(appId: string, what?: string): void;
   closeSelf(): void;
   prefs: PrefsStore;
+  /** The desktop window it is in. The phone has none. */
+  window?: AppWindow;
+  /** What `openApp` was asked to open, when it was asked for something. */
+  what?: string;
+}
+
+export interface AppWindow {
+  setTitle(title: string, icon?: string): void;
+  setSize(size: Size): void;
+  /** Slides a message out of the title bar. Resolves with the button pressed. */
+  sheet(message: SheetSpec): Promise<string>;
+}
+
+export interface SheetSpec {
+  text: string;
+  /** The smaller line under it. */
+  info?: string;
+  icon?: string;
+  /** Left to right. The last is the default one. */
+  buttons: string[];
 }
 
 export interface AppInstance {
@@ -19,6 +41,10 @@ export interface AppInstance {
   onResize?(w: number, h: number): void;
   /** Goes up one level inside the app. False when it is already at its root. */
   back?(): boolean;
+  /** Its own menus, between the app menu and Window. Asked for each time one opens. */
+  menus?(): MenuDefinition[];
+  /** Shows something else in the window that is open already. False to get a new one. */
+  open?(what: string): boolean;
 }
 
 /**
@@ -45,6 +71,10 @@ interface ManifestBase {
   ios?: IOSRendition;
   shells: ShellId[];
   inDock: boolean;
+  /** What the desktop's menu bar calls it, when that is not its name. */
+  menuName?: string;
+  /** Its desktop window has a toolbar, and so the lozenge that hides it. */
+  toolbar?: boolean;
 }
 
 /** An app that runs here, in a window or a Springboard view. */

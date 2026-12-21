@@ -16,8 +16,8 @@ describe('createPrefs', () => {
   it('merges partial updates instead of replacing', () => {
     const p = createPrefs();
     p.set({ appearance: 'graphite' });
-    p.set({ dockPosition: 'left' });
-    expect(p.get()).toMatchObject({ appearance: 'graphite', dockPosition: 'left' });
+    p.set({ dockSize: 48 });
+    expect(p.get()).toMatchObject({ appearance: 'graphite', dockSize: 48 });
   });
 
   it('notifies subscribers on change', () => {

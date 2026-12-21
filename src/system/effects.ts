@@ -1,9 +1,9 @@
 /**
  * Window motion.
  *
- * Aqua's character is as much movement as pixels: windows scale into existence and
- * get sucked into the Dock rather than blinking in and out. Everything here degrades
- * to an instant state change under `prefers-reduced-motion`.
+ * Windows in 10.0 open and close at once; what moves is a window going into the Dock, an
+ * icon while its application starts, and the puff when something is thrown away.
+ * Everything here degrades to an instant change under `prefers-reduced-motion`.
  */
 
 export function prefersReducedMotion(): boolean {
@@ -23,103 +23,104 @@ function settled(animation: Animation | null): Promise<void> {
   return animation.finished.catch(() => undefined).then(() => undefined);
 }
 
-export function animateOpen(el: HTMLElement): Promise<void> {
-  if (!canAnimate(el)) return Promise.resolve();
-  return settled(
-    el.animate(
-      [
-        { transform: 'scale(0.86)', opacity: 0 },
-        { transform: 'scale(1)', opacity: 1 },
-      ],
-      { duration: 170, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
-    ),
-  );
-}
+/* -------------------------------------------------------------------- genie */
 
-export function animateClose(el: HTMLElement): Promise<void> {
-  if (!canAnimate(el)) return Promise.resolve();
-  return settled(
-    el.animate(
-      [
-        { transform: 'scale(1)', opacity: 1 },
-        { transform: 'scale(0.92)', opacity: 0 },
-      ],
-      { duration: 120, easing: 'ease-in' },
-    ),
-  );
+/** How long a window takes to go down into the Dock, or to come back. */
+export const GENIE_MS = 580;
+/** The sides are fully drawn in by here, and the slide starts here, of the whole. */
+const PINCHED_BY = 0.45;
+const SLIDES_FROM = 0.28;
+
+export interface GenieRow {
+  /** Which row of the window is drawn, from its top. */
+  row: number;
+  left: number;
+  right: number;
 }
 
 /**
- * The genie.
+ * Where the row of the window at screen height `y` is drawn, `t` of the way down.
  *
- * A true genie warps the window through a funnel, which needs a mesh the DOM cannot
- * express. This approximates it the way it reads to the eye: the window narrows
- * horizontally far faster than it shortens, leans toward its Dock tile, and is drawn
- * down into it. `clip-path` does the funnelling; the transform does the travel.
+ * Measured frame by frame off 10.0, with Shift held to slow it: the window is never
+ * squashed. Its sides first bend to a cosine that runs from the window's edges, at its
+ * top, to the edges of its place in the Dock, and then it slides down between them.
+ * Null where the window does not reach.
  */
-export function animateGenie(el: HTMLElement, target: DOMRect | null): Promise<void> {
-  if (!canAnimate(el)) return Promise.resolve();
-
-  const from = el.getBoundingClientRect();
-  if (from.width === 0 || from.height === 0) return Promise.resolve();
-
-  const destination = target ?? new DOMRect(from.left, window.innerHeight, from.width, 1);
-  const dx = destination.left + destination.width / 2 - (from.left + from.width / 2);
-  const dy = destination.top + destination.height / 2 - (from.top + from.height / 2);
-
-  return settled(
-    el.animate(
-      [
-        {
-          transform: 'translate(0, 0) scale(1, 1)',
-          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
-          opacity: 1,
-        },
-        {
-          transform: `translate(${dx * 0.45}px, ${dy * 0.5}px) scale(0.55, 0.78)`,
-          clipPath: 'polygon(22% 0%, 78% 0%, 92% 100%, 8% 100%)',
-          opacity: 0.92,
-          offset: 0.55,
-        },
-        {
-          transform: `translate(${dx}px, ${dy}px) scale(0.06, 0.22)`,
-          clipPath: 'polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%)',
-          opacity: 0.15,
-        },
-      ],
-      { duration: 340, easing: 'cubic-bezier(0.4, 0, 0.7, 0.35)' },
-    ),
-  );
+export function genieRow(from: DOMRect, to: DOMRect, y: number, t: number): GenieRow | null {
+  const pinch = 0.5 - Math.cos(Math.PI * Math.min(1, t / PINCHED_BY)) / 2;
+  const slide = Math.max(0, (t - SLIDES_FROM) / (1 - SLIDES_FROM)) * (to.bottom - from.top);
+  const row = y - from.top - slide;
+  if (row < 0 || row >= from.height || y > to.bottom) return null;
+  const down = Math.min(1, Math.max(0, (y - from.top) / Math.max(1, to.top - from.top)));
+  const bend = pinch * (0.5 - Math.cos(Math.PI * down) / 2);
+  return {
+    row,
+    left: from.left + (to.left - from.left) * bend,
+    right: from.right + (to.right - from.right) * bend,
+  };
 }
 
-/** The reverse, when a minimized window is restored from the Dock. */
-export function animateUngenie(el: HTMLElement, source: DOMRect | null): Promise<void> {
-  if (!canAnimate(el)) return Promise.resolve();
+/** Kept from the way down, because a window in the Dock cannot be photographed. */
+const pictures = new WeakMap<HTMLElement, HTMLCanvasElement>();
 
-  const to = el.getBoundingClientRect();
-  if (to.width === 0 || to.height === 0) return Promise.resolve();
+export async function playGenie(
+  el: HTMLElement,
+  picture: HTMLCanvasElement | null,
+  target: DOMRect | null,
+  down: boolean,
+): Promise<void> {
+  if (picture) pictures.set(el, picture);
+  const shot = picture ?? pictures.get(el);
+  if (!shot || !canAnimate(el)) return;
 
-  const origin = source ?? new DOMRect(to.left, window.innerHeight, to.width, 1);
-  const dx = origin.left + origin.width / 2 - (to.left + to.width / 2);
-  const dy = origin.top + origin.height / 2 - (to.top + to.height / 2);
+  const at = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
+  const from = new DOMRect(at.x, at.y, parseFloat(el.style.width), parseFloat(el.style.height));
+  const to = target ?? new DOMRect(from.left + from.width / 2 - 32, window.innerHeight - 69, 64, 64);
 
-  return settled(
-    el.animate(
-      [
-        {
-          transform: `translate(${dx}px, ${dy}px) scale(0.06, 0.22)`,
-          clipPath: 'polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%)',
-          opacity: 0.15,
-        },
-        {
-          transform: 'translate(0, 0) scale(1, 1)',
-          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
-          opacity: 1,
-        },
-      ],
-      { duration: 300, easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)' },
-    ),
-  );
+  const density = window.devicePixelRatio || 1;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'genie';
+  canvas.width = window.innerWidth * density;
+  canvas.height = window.innerHeight * density;
+  const c = canvas.getContext('2d')!;
+  (el.parentElement ?? document.body).append(canvas);
+  el.style.visibility = 'hidden';
+
+  const paint = (t: number) => {
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    const scale = shot.height / from.height;
+    for (let py = Math.floor(from.top * density); py < to.bottom * density; py++) {
+      const r = genieRow(from, to, py / density, t);
+      if (!r) continue;
+      c.drawImage(
+        shot,
+        0, Math.min(shot.height - 1, r.row * scale), shot.width, 1,
+        r.left * density, py, (r.right - r.left) * density, 1,
+      );
+    }
+  };
+
+  // Shift slows it down, as it did.
+  const length = GENIE_MS * (shiftHeld ? 7 : 1);
+  await new Promise<void>((done) => {
+    let start = 0;
+    const step = (now: number) => {
+      start ||= now;
+      const t = Math.min(1, (now - start) / length);
+      paint(down ? t : 1 - t);
+      if (t < 1) requestAnimationFrame(step);
+      else done();
+    };
+    paint(down ? 0 : 1);
+    requestAnimationFrame(step);
+  });
+  el.style.visibility = '';
+  canvas.remove();
+}
+
+let shiftHeld = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', (e) => (shiftHeld = e.shiftKey), true);
 }
 
 /** The puff of smoke when something is dragged off the Dock. */
@@ -154,9 +155,12 @@ export function poof(x: number, y: number): void {
 /* ------------------------------------------------------------- launch bounce */
 
 /** One hop, in ms. */
-export const BOUNCE_PERIOD = 620;
-/** How far the icon leaves the shelf, in px. */
-export const BOUNCE_HEIGHT = 44;
+export const BOUNCE_PERIOD = 690;
+/**
+ * How far the icon leaves the shelf, in hundredths of its own height: 17px for one of 64
+ * at rest, 29px for one magnified to 115.
+ */
+export const BOUNCE_HEIGHT = 26.5;
 
 /**
  * The hop a Dock icon makes while its application starts.
@@ -172,7 +176,7 @@ export const BOUNCE_HEIGHT = 44;
 export function bounceFrames(height = BOUNCE_HEIGHT, steps = 24): Keyframe[] {
   return Array.from({ length: steps + 1 }, (_, i) => {
     const t = i / steps;
-    return { transform: `translateY(${-(4 * height * t * (1 - t)).toFixed(2)}px)` };
+    return { transform: `translateY(${-(4 * height * t * (1 - t)).toFixed(2)}%)` };
   });
 }
 

@@ -291,8 +291,33 @@ export const iosIcons: Record<string, string> = {
 /** Document icons used by Finder for non-application leaves. */
 export const documentIcons = {
   pdf: ASSET.pdf,
-  text: ASSET.document,
+  text: 'icons/text.png',
 } as const;
+
+/** The system's own places, out of HIToolbox's icon family resources. */
+export const placeIcons = {
+  computer: 'icons/tb-computer.png',
+  disk: 'icons/disk.png',
+  network: 'icons/network.png',
+  folder: ASSET.folder,
+  applications: 'icons/folder-apps.png',
+  documents: 'icons/folder-docs.png',
+  home: 'icons/home.png',
+  favorites: 'icons/tb-favorites.png',
+  trash: 'icons/trash.png',
+} as const;
+
+/** Icons Apple drew again for 16px. Any other is scaled down, as it was then. */
+const DRAWN_SMALL = new Set([
+  'finder', 'sysprefs', 'preview', 'contact', 'terminal', 'pdf', 'text', 'document', 'folder',
+  'disk', 'network', 'folder-apps', 'folder-docs', 'home',
+]);
+
+export function smallIcon(icon: string): string {
+  if (icon === placeIcons.computer) return 'icons/computer-16.png';
+  const name = /^icons\/([\w-]+)\.png$/.exec(icon)?.[1];
+  return name && DRAWN_SMALL.has(name) ? `icons/${name}-16.png` : icon;
+}
 
 /**
  * Finder's toolbar icons - Apple's own, out of Finder.app/Contents/Resources.
@@ -304,6 +329,7 @@ export const documentIcons = {
  * unpacks it.
  */
 export const toolbarIcons = {
+  back: 'icons/tb-back.png',
   computer: 'icons/tb-computer.png',
   home: 'icons/tb-home.png',
   favorites: 'icons/tb-favorites.png',

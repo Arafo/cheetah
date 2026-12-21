@@ -5,17 +5,13 @@
   font-size: 11px;
   color: #7a7a7a;
   margin: 6px 0 0;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .cv-section { margin: 0 0 18px; }
 .cv-section__title {
   font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #6a6a6a;
+  font-weight: 700;
+  color: #000;
   margin: 0 0 6px;
   padding-bottom: 3px;
   border-bottom: 1px solid var(--sep);
@@ -32,7 +28,7 @@
 .cv-link__label { color: var(--text-dim); min-width: 84px; }
 .cv-link__anchor { color: #1f5fa8; text-decoration: none; }
 .cv-link__anchor:hover { text-decoration: underline; }
-.cv-link__anchor:focus-visible { outline: 2px solid #1f6feb; outline-offset: 2px; }
+.cv-link__anchor:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
 
 .cv-role { margin: 0 0 14px; }
 .cv-role:last-child { margin-bottom: 0; }
@@ -70,11 +66,11 @@
   font: 11px var(--font-ui);
   color: var(--text);
 }
-.proj-tile:hover { background: rgba(0, 0, 0, 0.04); }
-.proj-tile[aria-pressed="true"] { background: #3f6595; color: #fff; border-color: #2f4d75; }
-.proj-tile:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
+.proj-tile[aria-pressed="true"] img { filter: brightness(0.5); }
+.proj-tile[aria-pressed="true"] .proj-tile__name { background: var(--highlight); }
+.proj-tile:focus-visible { outline: 1px dotted #000; }
 .proj-tile img { width: 44px; height: 44px; display: block; margin: 0 auto 5px; }
-.proj-tile__name { display: block; word-break: break-word; }
+.proj-tile__name { display: inline-block; padding: 0 3px; word-break: break-word; }
 .proj-tile__star { color: #d9a33c; }
 
 .proj-detail {
@@ -92,21 +88,3 @@
   border: 1px solid var(--sep);
   background: #fff;
 }
-
-.finder-list { font-size: 12px; }
-.finder-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border: none;
-  background: none;
-  width: 100%;
-  text-align: left;
-  font: 12px var(--font-ui);
-  cursor: default;
-}
-.finder-row:nth-child(odd) { background: #eef2f7; }
-.finder-row:hover { background: #dfe7f1; }
-.finder-row:focus-visible { outline: 2px solid #1f6feb; outline-offset: -2px; }
-.finder-row img { width: 16px; height: 16px; }

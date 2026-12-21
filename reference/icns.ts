@@ -1,7 +1,7 @@
 /**
  * Decodes classic `.icns` icons that `sips` renders as blank silhouettes.
  *
- *   node reference/icns.ts <icon.icns> <out.png>
+ *   node reference/icns.ts <icon.icns> <out.png> [16|32|48|128]
  *
  * Mac OS X 10.0 icons predate the PNG-in-icns era. The Finder's toolbar icons
  * carry only four chunks:
@@ -59,16 +59,26 @@ export function unpack(src: Buffer, expected: number): Uint8Array {
   return out;
 }
 
-export function decodeIcns(path: string): { width: number; height: number; pixels: Uint8Array } {
-  const found = chunks(readFileSync(path));
-  const rgb = found.find((c) => c.type === 'il32');
-  const mask = found.find((c) => c.type === 'l8mk');
-  if (!rgb) throw new Error(`${path}: no il32 chunk`);
+/** The colour and mask chunk for each size. 10.0 went up to 128. */
+const SIZES = { 16: ['is32', 's8mk'], 32: ['il32', 'l8mk'], 48: ['ih32', 'h8mk'], 128: ['it32', 't8mk'] } as const;
+export type IconSize = keyof typeof SIZES;
 
-  const side = 32;
+/** Which sizes a family holds, small to large. */
+export const sizesIn = (file: Buffer): IconSize[] => {
+  const types = new Set(chunks(file).map((c) => c.type));
+  return ([16, 32, 48, 128] as IconSize[]).filter((s) => types.has(SIZES[s][0]));
+};
+
+export function decodeFamily(file: Buffer, side: IconSize = 32): { width: number; height: number; pixels: Uint8Array } {
+  const found = chunks(file);
+  const [colour, alpha] = SIZES[side];
+  const rgb = found.find((c) => c.type === colour);
+  const mask = found.find((c) => c.type === alpha);
+  if (!rgb) throw new Error(`no ${colour} chunk`);
+
   const plane = side * side;
-  // A 32x32 il32 usually opens with four zero bytes that are not part of the
-  // packed stream. Skipping them when present is what keeps the planes aligned.
+  // An it32, and usually a 32x32 il32, opens with four zero bytes that are not part
+  // of the packed stream. Skipping them is what keeps the planes aligned.
   const body =
     rgb.body.length > 4 && rgb.body.readUInt32BE(0) === 0 ? rgb.body.subarray(4) : rgb.body;
   const planes = unpack(body, plane * 3);
@@ -83,13 +93,15 @@ export function decodeIcns(path: string): { width: number; height: number; pixel
   return { width: side, height: side, pixels };
 }
 
+export const decodeIcns = (path: string, side: IconSize = 32) => decodeFamily(readFileSync(path), side);
+
 function main(): void {
-  const [input, output] = process.argv.slice(2);
+  const [input, output, side = '32'] = process.argv.slice(2);
   if (!input || !output) {
-    console.error('usage: node reference/icns.ts <icon.icns> <out.png>');
+    console.error('usage: node reference/icns.ts <icon.icns> <out.png> [16|32|48|128]');
     process.exit(1);
   }
-  const img = decodeIcns(input);
+  const img = decodeIcns(input, Number(side) as IconSize);
   writeFileSync(output, encodePng(img));
   const opaque = Array.from({ length: img.width * img.height })
     .filter((_, i) => img.pixels[i * 4 + 3]! > 8).length;

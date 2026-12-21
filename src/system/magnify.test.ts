@@ -1,74 +1,46 @@
 import { describe, it, expect } from 'vitest';
-import { tileScale, baseCentre, MAX_BOOST, FALLOFF } from './magnify';
+import { REACH, lens } from './magnify';
 
-describe('tileScale', () => {
-  it('peaks directly under the pointer', () => {
-    expect(tileScale(0)).toBeCloseTo(1 + MAX_BOOST, 5);
+/** The width of the icon whose left edge is `from` icons right of the pointer. */
+const width = (from: number, size = 64, large = 128) =>
+  lens((from + 1) * size, size, large) - lens(from * size, size, large);
+
+describe('lens', () => {
+  it('leaves the point under the pointer where it is', () => {
+    expect(lens(0, 64, 128)).toBe(0);
   });
 
-  it('is symmetric either side', () => {
-    expect(tileScale(-40)).toBeCloseTo(tileScale(40), 10);
+  it('draws the icon under the pointer nearly as large as asked, as the real one does', () => {
+    // 10.0.3 at 64 and 128: 126px across with the pointer on the middle of an icon.
+    expect(width(-0.5)).toBeGreaterThan(125);
+    expect(width(-0.5)).toBeLessThan(128);
   });
 
-  it('decays monotonically with distance', () => {
-    const samples = [0, 20, 40, 60, 80, 120, 200].map((d) => tileScale(d));
-    for (let i = 1; i < samples.length; i++) {
-      expect(samples[i]!).toBeLessThan(samples[i - 1]!);
+  it('grows the neighbours too, less the further they are', () => {
+    const widths = [-0.5, 0.5, 1.5].map((n) => width(n));
+    expect(widths[1]!).toBeLessThan(widths[0]!);
+    expect(widths[2]!).toBeLessThan(widths[1]!);
+    expect(widths[2]!).toBeGreaterThan(64);
+  });
+
+  it('only pushes along what is out of its reach', () => {
+    expect(width(REACH)).toBeCloseTo(64, 10);
+    expect(width(10)).toBeCloseTo(64, 10);
+    expect(lens(1000, 64, 128)).toBeGreaterThan(1000);
+  });
+
+  it('is the same to either side', () => {
+    expect(lens(-90, 64, 128)).toBeCloseTo(-lens(90, 64, 128), 10);
+  });
+
+  it('never swaps or squeezes two icons', () => {
+    for (let d = -400; d < 400; d += 5) {
+      expect(lens(d + 1, 64, 128) - lens(d, 64, 128)).toBeGreaterThan(0.999);
     }
   });
 
-  it('lifts neighbours, not just the hovered tile', () => {
-    // The whole point: a tile one slot away must still grow noticeably.
-    expect(tileScale(52)).toBeGreaterThan(1.2);
-  });
-
-  it('settles back to unscaled far away', () => {
-    // The measured lens is wide - 208px of falloff - so "far" is most of the Dock.
-    expect(tileScale(1000)).toBeCloseTo(1, 4);
-  });
-
-  it('matches the real Dock at the pointer and one tile out', () => {
-    // Measured at maximum magnification: the hovered icon doubles, and adjacent
-    // centres go from 64px to 123px apart, where spacing is 64*(sa+sb)/2.
-    //
-    // The neighbour is sampled at its *undeformed* distance of 64px, which is
-    // where the Dock evaluates the curve - not at the 123px it is pushed out to.
-    // Sampling at 123 is what produced a too-flat curve and 115px of spacing.
-    expect(tileScale(0)).toBeCloseTo(2.0, 2);
-    const spacing = (64 * (tileScale(0) + tileScale(64))) / 2;
-    expect(spacing).toBeGreaterThan(120);
-    expect(spacing).toBeLessThan(126);
-  });
-
-  it('never shrinks a tile', () => {
-    for (const d of [0, 10, 50, 100, 500, 5000]) {
-      expect(tileScale(d)).toBeGreaterThanOrEqual(1);
-    }
-  });
-
-  it('honours a custom boost', () => {
-    expect(tileScale(0, 0.2)).toBeCloseTo(1.2, 5);
-  });
-
-  it('spreads wider with a larger falloff', () => {
-    expect(tileScale(100, MAX_BOOST, FALLOFF * 2)).toBeGreaterThan(tileScale(100));
-  });
-});
-
-describe('baseCentre', () => {
-  it('centres a row on the Dock centre', () => {
-    expect(baseCentre(0, 1, 64)).toBe(0);
-    expect(baseCentre(0, 2, 64)).toBe(-32);
-    expect(baseCentre(1, 2, 64)).toBe(32);
-  });
-
-  it('spaces tiles by the pitch', () => {
-    const a = baseCentre(3, 9, 64);
-    const b = baseCentre(4, 9, 64);
-    expect(b - a).toBe(64);
-  });
-
-  it('is symmetric about the middle', () => {
-    expect(baseCentre(0, 5, 64)).toBe(-baseCentre(4, 5, 64));
+  it('does nothing when the large size is no larger', () => {
+    expect(lens(50, 64, 64)).toBe(50);
+    expect(lens(50, 64, 32)).toBe(50);
   });
 });

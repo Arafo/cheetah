@@ -15,8 +15,19 @@ export interface IOSContact {
 
 export interface Prefs {
   appearance: 'blue' | 'graphite';
-  dockPosition: 'bottom' | 'left' | 'right';
   dockMagnification: boolean;
+  /** An icon at rest and under the pointer, in px. */
+  dockSize: number;
+  dockLargeSize: number;
+  dockHiding: boolean;
+  /** Icons hop while their application starts. */
+  dockAnimateOpening: boolean;
+  /** Finder Preferences: disks on the desktop. */
+  desktopDisks: boolean;
+  /** Finder Preferences: how big the desktop's icons are, in px. */
+  desktopIconSize: number;
+  /** Behind selected text and rows. */
+  highlight: string;
   wallpaper: string;
   centeredAppleMenu: boolean;
   hasBooted: boolean;
@@ -40,8 +51,14 @@ export interface Prefs {
 
 export const DEFAULT_PREFS: Prefs = {
   appearance: 'blue',
-  dockPosition: 'bottom',
   dockMagnification: true,
+  dockSize: 64,
+  dockLargeSize: 128,
+  dockHiding: false,
+  dockAnimateOpening: true,
+  desktopDisks: true,
+  desktopIconSize: 48,
+  highlight: 'graphite',
   wallpaper: 'aqua-blue',
   centeredAppleMenu: false,
   hasBooted: false,

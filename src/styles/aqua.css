@@ -6,373 +6,14 @@ html, body {
   overflow: hidden;
   font-family: var(--font-ui);
   font-size: 13px;
-  color: var(--text);
+  color: #1a1a1a;
   -webkit-font-smoothing: antialiased;
 }
 
 #root { height: 100%; }
 
-/* background-image is set from the wallpaper preference by AquaShell. */
-.desktop {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  background-color: #16305a;
-  background-size: cover;
-  background-position: center;
-}
-
-/* ===========================================================================
-   Windows
-   Aqua windows read as physical objects: a bright rim catching light along the
-   top, a deep soft shadow beneath, and the pinstriped body behind the content.
-   =========================================================================== */
-
-.window {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--window-radius) var(--window-radius) 5px 5px;
-  background: var(--pinstripe-light);
-  overflow: hidden;
-  /* Measured off two real windows: the shadow reaches about #22 directly under
-     the bottom edge over a #f1 background and fades over ~19px, while at the sides
-     it only reaches #73 over white and fades over ~16px. So it is strong and
-     offset downwards, not the broad even haze that was here - that read about
-     0.25 alpha under the edge where the real thing is nearer 0.85, which is why
-     the windows looked like they were printed on the desktop rather than floating
-     above it. */
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 4px 9px rgba(0, 0, 0, 0.6),
-    0 10px 22px rgba(0, 0, 0, 0.45);
-}
-
-.window[data-focused="false"] {
-  /* A background window keeps a shadow but a markedly smaller one, which is part
-     of how the stack reads as a stack. */
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.26),
-    0 2px 5px rgba(0, 0, 0, 0.28),
-    0 6px 14px rgba(0, 0, 0, 0.22);
-}
-
-.window[data-minimized="true"] { display: none; }
-/* The genie needs the window on screen while it plays. */
-.window[data-minimized="true"][data-animating="genie"] { display: flex; pointer-events: none; }
-
-.window__titlebar {
-  height: var(--titlebar-height);
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 7px;
-  border-bottom: 1px solid var(--titlebar-border);
-  cursor: default;
-  user-select: none;
-  /* Measured: the 4px pinstripe beat modulating a ramp from #f4f4f4 to #dcdcdc. */
-  background:
-    var(--pinstripe-overlay),
-    linear-gradient(180deg, #f4f4f4 0%, #dcdcdc 100%);
-}
-
-.window[data-focused="false"] .window__titlebar {
-  /* Measured behind a front window: the same 4px pinstripe, but on a markedly
-     darker and distinctly blue ramp (b - r is about 20). The near-white flat
-     gradient that was here read as another active window. */
-  background:
-    var(--pinstripe-overlay),
-    linear-gradient(180deg, #c4cbd6 0%, #b9c3d2 100%);
-}
-
-/* ---------------------------------------------------------- traffic lights
-
-   Apple's own bitmaps, lifted out of HIToolbox's Extras.rsrc on the installed
-   system - the file that holds every Aqua control as a named `pxm#` resource
-   ("WindowLargeCloseBox" and friends). See reference/extras-rsrc.ts for the
-   format and public/aqua/NOTICE.md for provenance.
-
-   17x17 assets around a 13px orb: the extra two pixels each side are the soft
-   halo the artwork carries, which is the shadow that shows up under each orb on
-   screen. 17 + the 5px gap gives the 22px centre spacing measured on the real
-   title bar.
-
-   The glyphs are part of the artwork rather than CSS text, so the x/-/+ come out
-   exactly as drawn and only when a state that has them is showing. */
-
-.window__light {
-  width: 17px;
-  height: 17px;
-  border: none;
-  border-radius: 50%;
-  padding: 0;
-  flex-shrink: 0;
-  cursor: default;
-  background: center / 17px 17px no-repeat url("../aqua/light-close.png");
-}
-
-.window__light--close { background-image: url("../aqua/light-close.png"); }
-.window__light--min   { background-image: url("../aqua/light-min.png"); }
-.window__light--zoom  { background-image: url("../aqua/light-zoom.png"); }
-
-/* Symbols appear only when the pointer is over the title bar, as in 10.0. */
-.window__titlebar:hover .window__light--close { background-image: url("../aqua/light-close-over.png"); }
-.window__titlebar:hover .window__light--min   { background-image: url("../aqua/light-min-over.png"); }
-.window__titlebar:hover .window__light--zoom  { background-image: url("../aqua/light-zoom-over.png"); }
-
-.window__light--close:active { background-image: url("../aqua/light-close-down.png"); }
-.window__light--min:active   { background-image: url("../aqua/light-min-down.png"); }
-.window__light--zoom:active  { background-image: url("../aqua/light-zoom-down.png"); }
-
-/* A background window's orbs go pale - near-white with only their edge left, so
-   they read as hollow rings against the title bar. Apple shipped that as its own
-   frame rather than dimming the colour. */
-.window[data-focused="false"] .window__light--close,
-.window[data-focused="false"] .window__titlebar:hover .window__light--close { background-image: url("../aqua/light-close-off.png"); }
-.window[data-focused="false"] .window__light--min,
-.window[data-focused="false"] .window__titlebar:hover .window__light--min { background-image: url("../aqua/light-min-off.png"); }
-.window[data-focused="false"] .window__light--zoom,
-.window[data-focused="false"] .window__titlebar:hover .window__light--zoom { background-image: url("../aqua/light-zoom-off.png"); }
-
-.window__light:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
-
-.window__title {
-  flex: 1;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 500;
-  color: #2f2f2f;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
-  pointer-events: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.window[data-focused="false"] .window__title { color: #a0a0a0; text-shadow: none; }
-
-/* The toolbar-toggle lozenge at the right of a 10.0 title bar. */
-.window__lozenge {
-  /* Measured: 22x10, outlined #555 on top, #3c3c3c beneath and #929292 at the
-     sides, over a gel that is bright at the top *and* the bottom with a waist in
-     between - the same lozenge as an Aqua push button. */
-  width: 22px;
-  height: 10px;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  border: 1px solid;
-  border-color: #555555 #929292 #3c3c3c;
-  border-radius: 5px;
-  padding: 0;
-  cursor: default;
-  background: linear-gradient(
-    180deg,
-    #f7f7f7 0%,
-    #f4f4f4 20%,
-    #cacaca 50%,
-    #e0e0e0 72%,
-    #ffffff 100%
-  );
-}
-.window__lozenge:active,
-.window__lozenge[aria-pressed="true"] {
-  background: linear-gradient(180deg, #c4c4c4 0%, #e2e2e2 100%);
-}
-.window[data-focused="false"] .window__lozenge {
-  background: #e8e8e8;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
-}
-.window__lozenge:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
-
-/* Apps opt in by marking their own toolbar; the lozenge just flips the flag. */
-.window[data-toolbar-hidden="true"] .finder__toolbar,
-.window[data-toolbar-hidden="true"] .pref__toolbar,
-.window[data-toolbar-hidden="true"] .safari__toolbar,
-.window[data-toolbar-hidden="true"] .safari__bookmarks { display: none; }
-
-.window__body { flex: 1; overflow: auto; padding: 14px; }
-
-.resize-edge { position: absolute; }
-.resize-edge--n  { top: -3px; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
-.resize-edge--s  { bottom: -3px; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
-.resize-edge--e  { right: -3px; top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
-.resize-edge--w  { left: -3px; top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
-.resize-edge--ne { top: -3px; right: -3px; width: 11px; height: 11px; cursor: nesw-resize; }
-.resize-edge--nw { top: -3px; left: -3px; width: 11px; height: 11px; cursor: nwse-resize; }
-.resize-edge--se { bottom: -3px; right: -3px; width: 11px; height: 11px; cursor: nwse-resize; }
-.resize-edge--sw { bottom: -3px; left: -3px; width: 11px; height: 11px; cursor: nesw-resize; }
-
-/* ===========================================================================
-   Scrollbars
-
-   Aqua's gel scrollbar is its most recognisable control, and its absence was
-   the main reason this read as flat. The thumb is a 9-slice of the real asset
-   so it stretches without distorting its rounded caps.
-   =========================================================================== */
-
-.window ::-webkit-scrollbar { width: 15px; height: 15px; }
-
-.window ::-webkit-scrollbar-track {
-  background-image: url("../aqua/scroll-track-v.png");
-  background-repeat: repeat-y;
-  background-size: 15px 8px;
-}
-.window ::-webkit-scrollbar-track:horizontal {
-  background-image: url("../aqua/scroll-track-h.png");
-  background-repeat: repeat-x;
-  background-size: 8px 15px;
-}
-
-.window ::-webkit-scrollbar-thumb {
-  border-style: solid;
-  /* The thumb is Apple's own blue gel, composed from "V Scroll Thumb Caps -
-     Active" and "V Scroll Thumb Fill - Active": 13px of cap at each end with a
-     single tile row stretched between them. The GTK theme's grey thumb was the
-     most obviously wrong thing left on screen. */
-  border-width: 13px 0;
-  border-image: url("../aqua/scroll-thumb-v.png") 13 0 fill stretch;
-  min-height: 28px;
-}
-.window ::-webkit-scrollbar-thumb:horizontal {
-  border-width: 0 13px;
-  border-image: url("../aqua/scroll-thumb-h.png") 0 13 fill stretch;
-  min-width: 28px;
-}
-
-.window ::-webkit-scrollbar-button:vertical:start {
-  display: block;
-  height: 15px;
-  background: url("../aqua/scroll-up.png") no-repeat center / 100% 100%;
-}
-.window ::-webkit-scrollbar-button:vertical:end {
-  display: block;
-  height: 15px;
-  background: url("../aqua/scroll-down.png") no-repeat center / 100% 100%;
-}
-.window ::-webkit-scrollbar-button:horizontal:start {
-  display: block;
-  width: 15px;
-  background: url("../aqua/scroll-left.png") no-repeat center / 100% 100%;
-}
-.window ::-webkit-scrollbar-button:horizontal:end {
-  display: block;
-  width: 15px;
-  background: url("../aqua/scroll-right.png") no-repeat center / 100% 100%;
-}
-
-.window ::-webkit-scrollbar-corner { background: #e6e6e6; }
-
-/* Firefox has no ::-webkit-scrollbar; give it the closest it supports. */
-@supports (scrollbar-color: auto) {
-  .window * { scrollbar-color: #6fa8dd #e6e6e6; scrollbar-width: auto; }
-}
-
-/* ===========================================================================
-   Gel buttons - 9-sliced from the real lozenge so the caps keep their shape.
-   =========================================================================== */
-
-.btn-aqua {
-  position: relative;
-  /* 21px, which is both the height of the artwork's button rows and what the
-     real Continue button measured in the installer. It was 26px, inherited from
-     the GTK asset, which stretched Apple's art by a fifth. */
-  height: 21px;
-  padding: 0;
-  font: 11px/21px var(--font-ui);
-  color: #2b2b2b;
-  cursor: default;
-  background: none;
-  /* Apple's own push button, composed from "Push Button Caps" (the two ends
-     butted together in one 40px frame) and "Push Button Fill" (a tileable
-     column). Only the left and right caps are curved, so only the sides are
-     sliced; slicing top and bottom would collapse the text box to nothing. */
-  border-style: solid;
-  border-width: 0 20px;
-  border-image: url("../aqua/button.png") 0 20 fill stretch;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
-  vertical-align: middle;
-  /* The artwork's own drop shadow is cropped off rather than sliced, because
-     stretching it into the box is what made the button look like it was floating
-     in a dark halo. Measured under the real one: #a1 immediately below the edge,
-     back to the background over about six rows. */
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  border-radius: 11px;
-}
-
-/* No hover state: 10.0 push buttons do not react to the pointer at all, and the
-   GTK theme's hover asset was inventing behaviour the original never had. */
-.btn-aqua:active { border-image-source: url("../aqua/button-pressed.png"); }
-.btn-aqua:focus-visible { outline: 2px solid #1f6feb; outline-offset: 2px; }
-
-/* The default button is Apple's blue asset rather than a CSS approximation -
-   the previous note here said the theme shipped no blue default button, which
-   was true of the GTK theme and not of HIToolbox. It still pulses about every
-   two seconds, as 10.0's did, but now by breathing the real artwork rather than
-   by cross-fading two hand-mixed gradients. */
-.btn-aqua--default {
-  border-image-source: url("../aqua/button-default.png");
-  color: #ffffff;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
-  animation: aqua-throb 2.1s ease-in-out infinite;
-}
-
-.btn-aqua--default:active {
-  border-image-source: url("../aqua/button-default-pressed.png");
-  animation: none;
-}
-
-@keyframes aqua-throb {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.14); }
-}
-
-:root[data-appearance="graphite"] .btn-aqua--default {
-  animation: none;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0) 49%),
-    linear-gradient(180deg, #c2c2c2 0%, #8f8f8f 48%, #7c7c7c 52%, #adadad 100%);
-  box-shadow: inset 0 0 0 1px rgba(60, 60, 60, 0.75), 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-/* ===========================================================================
-   Form controls
-   =========================================================================== */
-
-select {
-  font: 11px var(--font-ui);
-  padding: 2px 22px 2px 9px;
-  border: none;
-  border-radius: 11px;
-  color: #222;
-  cursor: default;
-  appearance: none;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0) 49%),
-    linear-gradient(180deg, #fbfbfb 0%, #e6e6e6 48%, #d8d8d8 52%, #efefef 100%);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.18);
-}
-
-input[type="checkbox"] {
-  appearance: none;
-  width: 15px;
-  height: 15px;
-  border: none;
-  cursor: default;
-  background: url("../aqua/check-off.png") no-repeat center / 100% 100%;
-}
-input[type="checkbox"]:checked { background-image: url("../aqua/check-on.png"); }
-input[type="checkbox"]:indeterminate { background-image: url("../aqua/check-mixed.png"); }
-input[type="checkbox"]:focus-visible { outline: 2px solid #1f6feb; outline-offset: 1px; }
-
-/* ===========================================================================
-   Selection
-   =========================================================================== */
-
+/* What the phone's few text fields inherit. The desktop replaces all of it below. */
 ::selection { background: #b4d2f0; color: #10233a; }
-
-/* Aqua's focus ring is a soft blue halo, not a hairline outline. */
 input[type="text"]:focus,
 input[type="search"]:focus,
 select:focus,
@@ -383,6 +24,377 @@ textarea:focus {
     0 0 0 3px rgba(106, 160, 220, 0.55),
     0 0 6px 1px rgba(106, 160, 220, 0.4);
 }
+
+/* ===========================================================================
+   The screen. Numbers in this file are read off a running 10.0.3; how is in
+   reference/cheetah.
+   =========================================================================== */
+
+/* 10.0 drew plain area coverage at fractional positions: no hinting, no kerning. */
+.desktop, .menu-layer {
+  color: var(--text);
+  font: 13px/16px var(--font-ui);
+  text-rendering: geometricPrecision;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  cursor: url("../aqua/arrow.png") 1 1, default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.desktop button, .menu-layer button, .desktop select, .desktop label { cursor: inherit; }
+:where(.desktop) button { font: inherit; color: inherit; }
+.desktop :is(input[type="text"], input[type="search"], input:not([type]), textarea) { cursor: text; }
+
+/* background-image is set from the wallpaper preference by AquaShell. */
+.desktop {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #2c569f center / cover;
+}
+.desktop ::selection { background: var(--highlight); color: inherit; }
+
+/* ===========================================================================
+   Windows
+   Square at the foot, no outline: the shadow alone sets a window off.
+   =========================================================================== */
+
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 7px 7px 0 0;
+  outline: none;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.79);
+}
+.window[data-focused="false"] { box-shadow: 0 3px 4.7px rgba(0, 0, 0, 0.66); }
+.window[data-hidden="true"],
+.window[data-minimized="true"] { display: none; }
+/* Still laid out while its picture is on the way down. */
+.window[data-minimized="true"][data-animating="genie"] { display: flex; pointer-events: none; }
+
+.genie { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8500; pointer-events: none; }
+
+.window__titlebar {
+  position: relative;
+  flex: 0 0 22px;
+  height: 22px;
+  border: 0 solid transparent;
+  border-image: url("../aqua/titlebar.png") 0 12 fill / 0 12px stretch;
+}
+/* The art is three quarters opaque: what is behind a background window shows through. */
+.window[data-focused="false"] .window__titlebar { border-image-source: url("../aqua/titlebar-off.png"); }
+
+/* Six states to a strip: at rest, pressed, in the background, pointed at, and the empty
+   ring of a button that does nothing here. */
+.window__lights { position: absolute; left: 0; top: 0; z-index: 1; }
+.window__light {
+  position: absolute;
+  top: 2px;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: none;
+  background: 0 0 no-repeat;
+}
+.window__light--close { left: 6px; background-image: var(--art-light-close); }
+.window__light--min { left: 28px; background-image: var(--art-light-min); }
+.window__light--zoom { left: 50px; background-image: var(--art-light-zoom); }
+/* Pointing at one shows the marks on all three. */
+.window__lights:has(.window__light:hover) .window__light { background-position-y: -57px; }
+.window .window__light:active:hover { background-position-y: -19px; }
+.window[data-focused="false"] .window__light:not(:hover, :active) { background-position-y: -38px; }
+.window[data-focused="false"] .window__lights:has(.window__light:hover) .window__light:not(:active) { background-position-y: -57px; }
+.window .window__light:disabled,
+.window .window__lights:has(.window__light:hover) .window__light:disabled { background-position-y: -76px; }
+.window__light:focus-visible,
+.window__lozenge:focus-visible { outline: 1px dotted #000; outline-offset: -2px; }
+
+.window__title {
+  position: absolute;
+  inset: 0 78px;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+.window[data-focused="false"] .window__title { color: rgba(0, 0, 0, 0.5); text-shadow: none; }
+.window__proxy { width: 16px; height: 16px; margin: 0 3px 0 0; vertical-align: -3px; }
+.window[data-focused="false"] .window__proxy { opacity: 0.5; }
+
+/* The button that hides the toolbar. */
+.window__lozenge {
+  position: absolute;
+  right: 5px;
+  top: 3px;
+  width: 26px;
+  height: 15px;
+  padding: 0;
+  border: none;
+  background: var(--art-lozenge) 0 0 no-repeat;
+}
+.window__lozenge:active { background-position-y: -15px; }
+.window[data-focused="false"] .window__lozenge { background-position-y: -30px; }
+.window[data-toolbar-hidden="true"] .toolbar { display: none; }
+
+.window__body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  background: var(--stripes) 0 var(--stripe, 0) / 100% 4px;
+}
+
+/* The corner is the only place to resize from. */
+.window__grow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 15px;
+  height: 15px;
+  background: url("../aqua/grow.png") 0 -30px;
+}
+
+/* The low title bar: its three buttons only show their colours when pointed at. */
+.window[data-small="true"] { border-radius: 0; }
+.window[data-small="true"] > .window__titlebar { flex-basis: 16px; height: 16px; border-image: url("../aqua/titlebar-small.png") 0 fill / 0 stretch; background: url("../aqua/titlebar-small.png"); }
+.window[data-small="true"] .window__title { font-size: 10px; line-height: 14px; }
+.window[data-small="true"] .window__light { top: 1px; width: 13px; height: 14px; background-position-y: 0; }
+.window[data-small="true"] .window__light--close { left: 6px; background-image: url("../aqua/small-close.png"); }
+.window[data-small="true"] .window__light--min { left: 24px; background-image: url("../aqua/small-min.png"); }
+.window[data-small="true"] .window__light--zoom { left: 42px; background-image: url("../aqua/small-zoom.png"); }
+.window[data-small="true"] .window__lights:has(.window__light:hover) .window__light { background-position-y: -56px; }
+.window[data-small="true"] .window__light:active:hover { background-position-y: -14px; }
+.window[data-small="true"] .window__lights .window__light:disabled { background-position-y: -42px !important; }
+
+/* Icons on the desktop. */
+.deskicon {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  top: 33px;
+  right: 14px;
+  width: 120px;
+  padding: 0;
+  border: none;
+  background: none;
+  outline: none;
+  text-align: center;
+}
+.deskicon[hidden] { display: none; }
+.deskicon img { display: block; width: var(--size, 48px); height: var(--size, 48px); margin: 0 auto; position: relative; left: 3px; }
+.desktop .deskicon span {
+  display: inline-block;
+  padding: 0 4px;
+  font: bold 12px/16px var(--font-ui);
+  color: #fff;
+  text-shadow: 1px 1px 2px #000, 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.deskicon[data-selected="true"] img { filter: brightness(0.5); }
+.deskicon:focus-visible span { outline: 1px dotted #fff; }
+
+/* A toolbar under a title bar, and the strip along the foot of a window. */
+.toolbar {
+  flex: none;
+  background: var(--stripes-bright);
+  border-bottom: 1px solid var(--rule);
+}
+.statusbar {
+  flex: 0 0 16px;
+  height: 16px;
+  padding: 0 18px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-top: 1px solid var(--rule);
+  background: var(--stripes);
+}
+
+/* ===========================================================================
+   Scroll bars
+   The track's ends are cups the thumb comes to rest in, so they belong to the track and
+   the arrows are what is left of Apple's 28px pieces.
+   =========================================================================== */
+
+.desktop ::-webkit-scrollbar { width: 15px; height: 15px; }
+.desktop ::-webkit-scrollbar-track {
+  border: 0 solid transparent;
+  border-width: 12px 0;
+  border-image: url("../aqua/scroll-track-v.png") 12 0 fill stretch;
+}
+.desktop ::-webkit-scrollbar-track:horizontal {
+  border-width: 0 12px;
+  border-image: url("../aqua/scroll-track-h.png") 0 12 fill stretch;
+}
+.desktop ::-webkit-scrollbar-thumb {
+  min-height: 34px;
+  border: 0 solid transparent;
+  border-width: 17px 0;
+  border-image: var(--art-scroll-thumb-v) 17 0 fill stretch;
+}
+.desktop ::-webkit-scrollbar-thumb:horizontal {
+  min-width: 34px;
+  border-width: 0 17px;
+  border-image: var(--art-scroll-thumb-h) 0 17 fill stretch;
+}
+.desktop .window[data-focused="false"] ::-webkit-scrollbar-thumb:vertical { border-image-source: url("../aqua/scroll-thumb-v-off.png"); border-image-slice: 13 0 fill; border-width: 13px 0; }
+.desktop .window[data-focused="false"] ::-webkit-scrollbar-thumb:horizontal { border-image-source: url("../aqua/scroll-thumb-h-off.png"); border-image-slice: 0 13 fill; border-width: 0 13px; }
+
+.desktop ::-webkit-scrollbar-button { display: none; }
+.desktop ::-webkit-scrollbar-button:vertical:start:decrement:enabled { display: block; height: 16px; background: var(--art-scroll-up) 0 0 no-repeat; }
+.desktop ::-webkit-scrollbar-button:vertical:end:increment:enabled { display: block; height: 16px; background: var(--art-scroll-down) 0 -12px no-repeat; }
+.desktop ::-webkit-scrollbar-button:horizontal:start:decrement:enabled { display: block; width: 16px; background: var(--art-scroll-left) 0 0 no-repeat; }
+.desktop ::-webkit-scrollbar-button:horizontal:end:increment:enabled { display: block; width: 16px; background: var(--art-scroll-right) -12px 0 no-repeat; }
+.desktop ::-webkit-scrollbar-button:vertical:start:decrement:active { background-position-y: -28px; }
+.desktop ::-webkit-scrollbar-button:vertical:end:increment:active { background-position-y: -40px; }
+.desktop ::-webkit-scrollbar-button:horizontal:start:decrement:active { background-position-y: -15px; }
+.desktop ::-webkit-scrollbar-button:horizontal:end:increment:active { background-position-y: -15px; }
+/* Nothing to scroll: a bare gutter, no arrows. */
+.desktop ::-webkit-scrollbar-track:vertical:disabled { border: 0; background: url("../aqua/scroll-empty-v.png"); }
+.desktop ::-webkit-scrollbar-track:horizontal:disabled { border: 0; background: url("../aqua/scroll-empty-h.png"); }
+.desktop ::-webkit-scrollbar-corner { background: #fff url("../aqua/grow.png") 0 -15px; }
+
+/* What scrolls in the bottom right corner of a window stops short of the grow box. */
+.window:has(> .window__grow) :is(.window__body, .term, .grows)::-webkit-scrollbar-button:vertical:end:increment:enabled { height: 31px; }
+
+/* Firefox has none of the above; this is the nearest it offers. */
+@supports not selector(::-webkit-scrollbar) {
+  .window * { scrollbar-color: #4f93e8 #ececec; }
+}
+
+/* ===========================================================================
+   Controls. Apple's pictures carry their own soft shadow, so each is larger than the
+   control it draws: `border-image-outset` puts the overhang outside the box.
+   =========================================================================== */
+
+.btn-aqua {
+  height: 20px;
+  min-width: 68px;
+  padding: 0 14px;
+  border: 0 solid transparent;
+  border-image: var(--art-button) 0 20 fill / 0 20px / 4px 6px 8px stretch;
+  background: none;
+  font: 13px/19px var(--font-ui);
+  white-space: nowrap;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+}
+.desktop .btn-aqua, .desktop .btn-aqua--default { font: 13px/19px var(--font-ui); color: #000; }
+/* The default button breathes: its blue comes and goes over the plain one. */
+.btn-aqua--default { position: relative; z-index: 0; }
+.btn-aqua--default::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0 solid transparent;
+  border-image: var(--art-button-default) 0 20 fill / 0 20px / 4px 6px 8px stretch;
+  animation: aqua-pulse 1.4s ease-in-out infinite alternate;
+}
+.btn-aqua:active:not(:disabled) { border-image-source: var(--art-button-pressed); }
+.btn-aqua--default:active::before { content: none; }
+.window[data-focused="false"] .btn-aqua--default::before { content: none; }
+.btn-aqua:disabled { border-image-source: var(--art-button-disabled); }
+.desktop .btn-aqua:disabled { color: rgba(0, 0, 0, 0.5); }
+.btn-aqua:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+
+@keyframes aqua-pulse { from { opacity: 1; } to { opacity: 0.55; } }
+
+.desktop select {
+  appearance: none;
+  height: 20px;
+  padding: 0 28px 0 8px;
+  border: 0 solid transparent;
+  border-radius: 0;
+  border-image: var(--art-popup) 0 24 0 9 fill / 0 24px 0 9px / 2px 3px 4px stretch;
+  background: none;
+  font: 13px/18px var(--font-ui);
+  color: #000;
+}
+.desktop select:active, .desktop select[data-menu-open] { border-image-source: var(--art-popup-pressed); }
+.window[data-focused="false"] select { border-image-source: var(--art-popup-inactive); }
+.desktop select:disabled { border-image-source: var(--art-popup-disabled); color: rgba(0, 0, 0, 0.5); }
+.desktop select:focus { outline: none; box-shadow: none; }
+.desktop select:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+
+/* Strips of nine: off, on, mixed; the same pressed; the same disabled. */
+.desktop :is(input[type="checkbox"], input[type="radio"]) {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: var(--art-check) 0 0 no-repeat;
+  outline: none;
+}
+.desktop input[type="radio"] { background-image: var(--art-radio); }
+.desktop :is(input[type="checkbox"], input[type="radio"]):checked { background-position-y: -18px; }
+.desktop input[type="checkbox"]:indeterminate { background-position-y: -36px; }
+.desktop :is(input[type="checkbox"], input[type="radio"]):active { background-position-y: -54px; }
+.desktop :is(input[type="checkbox"], input[type="radio"]):checked:active { background-position-y: -72px; }
+.desktop :is(input[type="checkbox"], input[type="radio"]):disabled { background-position-y: -108px; }
+.desktop :is(input[type="checkbox"], input[type="radio"]):checked:disabled { background-position-y: -126px; }
+.desktop :is(input[type="checkbox"], input[type="radio"]):focus-visible { outline: 1px dotted #000; }
+
+.check { display: flex; align-items: flex-start; gap: 2px; line-height: 18px; }
+
+.desktop input[type="range"] {
+  appearance: none;
+  width: 128px;
+  height: 22px;
+  margin: 0;
+  outline: none;
+  background: none;
+}
+.desktop input[type="range"]::-webkit-slider-runnable-track {
+  height: 7px;
+  margin-bottom: 5px;
+  border: 0 solid transparent;
+  border-image: url("../aqua/slider-track.png") 0 4 fill / 0 4px stretch;
+}
+.desktop input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 22px;
+  margin-top: -5px;
+  border: 0 solid transparent;
+  border-image: var(--art-slider-thumb) 0 0 66 fill / 0 / 0 2px stretch;
+}
+.desktop input[type="range"]:active::-webkit-slider-thumb { border-image-slice: 22 0 44 fill; }
+.desktop input[type="range"]:disabled::-webkit-slider-thumb { border-image-slice: 44 0 22 fill; }
+.desktop input[type="range"]:focus-visible { outline: 1px dotted #000; }
+
+.desktop :is(input[type="text"], input[type="search"], input:not([type]), textarea) {
+  height: 22px;
+  padding: 0 4px;
+  border: 0 solid transparent;
+  border-image: url("../aqua/field.png") 3 fill / 3px stretch;
+  border-radius: 0;
+  background: #fff;
+  font: 13px/16px var(--font-ui);
+  color: #000;
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* Keyboard focus is a soft band in the highlight colour, all round. */
+.desktop :is(input[type="text"], input[type="search"], input:not([type]), textarea):focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(110, 110, 110, 0.75), 0 0 2px 2px rgba(110, 110, 110, 0.4);
+}
+
+/* A list or a picture let into the window. */
+.well { background: #fff; border: 1px solid; border-color: #8e8e8e #c0c0c0 #dcdcdc; }
 
 /* The puff when something is dragged off the Dock.
 
@@ -400,6 +412,6 @@ textarea:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-aqua--default { animation: none; }
+  .btn-aqua--default::before { animation: none; }
   * { transition-duration: 0.001ms !important; }
 }

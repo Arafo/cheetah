@@ -1,67 +1,76 @@
 import { test, expect } from '@playwright/test';
 
-test('a background window shows hollow rings, not coloured orbs', async ({ page }) => {
+test('a background window is pale, with empty rings and its shadow drawn in', async ({ page }) => {
   await page.goto('/');
   await page.locator('.dock__tile[aria-label="Contact"]').click();
-  await page.locator('.dock__tile[aria-label="Résumé"]').click();
 
-  const back = page.locator('.window[data-focused="false"]').first();
-  const front = page.locator('.window[data-focused="true"]').first();
+  const look = (focused: boolean) =>
+    page.locator(`.window[data-focused="${focused}"]`).evaluate((el) => ({
+      // Every state of a light is a row of one strip.
+      light: parseFloat(getComputedStyle(el.querySelector('.window__light--close')!).backgroundPositionY),
+      bar: getComputedStyle(el.querySelector('.window__titlebar')!).borderImageSource,
+      shadow: getComputedStyle(el).boxShadow,
+    }));
+  await expect(page.locator('.window')).toHaveCount(2);
+  // The pointer over a background window lights its buttons up, so take it away.
+  await page.mouse.move(1270, 600);
+  const [front, back] = [await look(true), await look(false)];
 
-  // Apple ships the unfocused state as its own frame in Extras.rsrc - a pale orb
-  // that reads as a hollow ring on the bar - rather than dimming the active one.
-  const backLight = back.locator('.window__light').first();
-  await expect(backLight).toHaveCSS('background-image', /light-close-off\.png/);
-
-  const frontLight = front.locator('.window__light').first();
-  await expect(frontLight).toHaveCSS('background-image', /light-close\.png/);
+  expect(front.light).toBe(0);
+  expect(back.light).toBe(-38);
+  expect(front.bar).toContain('titlebar.png');
+  expect(back.bar).toContain('titlebar-off.png');
+  expect(back.shadow).not.toBe(front.shadow);
 });
 
-test('a background title bar is darker and bluer than the active one', async ({ page }) => {
+test('a window resizes from its corner and from nowhere else', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.dock__tile[aria-label="Contact"]').click();
-  await page.locator('.dock__tile[aria-label="Résumé"]').click();
-
-  const ramp = async (focused: string) => {
-    const image = await page
-      .locator(`.window[data-focused="${focused}"] .window__titlebar`)
-      .first()
-      .evaluate((el) => getComputedStyle(el).backgroundImage);
-    const stop = /linear-gradient\(rgb\((\d+), (\d+), (\d+)\)/.exec(
-      image.slice(image.lastIndexOf('linear-gradient')),
-    )!;
-    return { r: Number(stop[1]), g: Number(stop[2]), b: Number(stop[3]) };
+  const win = page.locator('.window');
+  const before = (await win.boundingBox())!;
+  const drag = async (x: number, y: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 40, y - 30, { steps: 5 });
+    await page.mouse.up();
   };
 
-  const back = await ramp('false');
-  const front = await ramp('true');
-
-  // Measured: the inactive bar sits around #c4cbd6 against the active #f4f4f4,
-  // and carries a clear blue cast where the active one is neutral.
-  expect(back.r).toBeLessThan(front.r - 30);
-  expect(back.b - back.r).toBeGreaterThan(12);
-  expect(Math.abs(front.b - front.r)).toBeLessThan(3);
+  await drag(before.x + before.width - 1, before.y + 200);
+  expect(await win.boundingBox()).toEqual(before);
+  await drag(before.x + before.width - 5, before.y + before.height - 5);
+  const after = (await win.boundingBox())!;
+  expect([after.width, after.height]).toEqual([before.width - 40, before.height - 30]);
 });
 
-test('the title bar carries the toolbar lozenge at its right', async ({ page }) => {
+test('a double click on the title bar puts the window in the Dock, and its tile brings it back', async ({ page }) => {
   await page.goto('/');
-  const win = page.locator('.window').first();
+  const win = page.locator('.window');
+  await page.locator('.window__titlebar').dblclick({ position: { x: 120, y: 10 } });
+  await expect(win).toBeHidden({ timeout: 4000 });
+  await page.locator('.dock__tile--window').click();
+  await expect(win).toBeVisible();
+  await expect(page.locator('.dock__tile--window')).toHaveCount(0);
+});
+
+test('the lozenge hides the toolbar of a Finder window', async ({ page }) => {
+  await page.goto('/');
+  // Nothing without a toolbar has one.
+  await expect(page.locator('.window__lozenge')).toHaveCount(0);
+
+  await page.locator('.dock__tile[aria-label="Finder"]').click();
+  const win = page.locator('.window[data-focused="true"]');
+  await expect(win.locator('.finder__toolbar')).toBeVisible();
   const lozenge = win.locator('.window__lozenge');
+  // Measured on 10.0: 26x15 with its shadow, 5px from the right end of the bar.
+  expect(await lozenge.evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight])).toEqual([26, 15]);
+  await lozenge.click();
+  await expect(win.locator('.finder__toolbar')).toBeHidden();
+  await lozenge.click();
+  await expect(win.locator('.finder__toolbar')).toBeVisible();
+});
 
-  await expect(lozenge).toBeVisible();
-
-  // Poll for the box to settle. Windows scale into existence, so measuring
-  // immediately reads a box mid-animation - it came out 21.3px wide. Waiting on
-  // getAnimations() instead deadlocks: the default button pulses forever, so its
-  // `finished` never resolves.
-  await expect
-    .poll(async () => Math.round((await lozenge.boundingBox())!.width))
-    .toBe(22);
-
-  const box = (await lozenge.boundingBox())!;
-  const bar = (await win.locator('.window__titlebar').boundingBox())!;
-
-  // Measured on 10.0: 22x10, hard against the right end of the bar.
-  expect(box.height).toBeCloseTo(10, 0);
-  expect(bar.x + bar.width - (box.x + box.width)).toBeLessThan(12);
+test('a window too long for its frame scrolls with the real scroll bar', async ({ page }) => {
+  await page.goto('/');
+  const gutter = await page.locator('.window__body').evaluate((el: HTMLElement) => el.offsetWidth - el.clientWidth);
+  // Headless browsers may hide scroll bars altogether.
+  expect([0, 15]).toContain(gutter);
 });

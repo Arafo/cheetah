@@ -1,256 +1,214 @@
 import type { MenuDefinition, MenuItem } from './Menu';
 import type { PrefsStore } from './prefs';
-import type { WindowManager } from './WindowManager';
+import type { ManagedWindow, WindowManager } from './WindowManager';
 import { canFullscreen, isFullscreen, setFullscreen } from './fullscreen';
 
 /**
- * Menu bar contents.
+ * What the menus hold.
  *
- * The Apple menu follows the real 10.0 layout: About This Mac, the software and
- * preferences items, the Dock and Location submenus, Recent Items, Force Quit, the
- * power items, and Log Out with its shortcut.
+ * The Apple menu, the app menu and Window follow the real 10.0 word for word. What the
+ * original offered and a page cannot do stays in its place, greyed out.
  */
 
 export interface MenuContext {
   prefs: PrefsStore;
   wm: WindowManager;
-  openApp(appId: string): void;
-  activeAppName(): string;
+  openApp(appId: string, what?: string): void;
+  /** Always a new window, where `openApp` brings the one that is open forward. */
+  newWindow(appId: string): void;
+  /** The app in front: the Finder when no window is. */
+  activeApp(): { id: string; name: string };
+  /** Menus the app in front supplies itself. */
+  ownMenus(): MenuDefinition[] | null;
+  recentApps(): { id: string; name: string }[];
+  clearRecents(): void;
+  aboutThisMac(): void;
+  about(appId: string): void;
+  finderPreferences(): void;
+  forceQuit(): void;
+  sleep(): void;
+  leave(how: 'Restart' | 'Shut Down' | 'Log Out'): void;
 }
+
+const item = (label: string, action?: () => void, rest: Partial<Extract<MenuItem, { kind: 'item' }>> = {}): MenuItem => ({
+  kind: 'item',
+  label,
+  ...(action ? { action } : { enabled: false }),
+  ...rest,
+});
+const line: MenuItem = { kind: 'separator' };
 
 export function appleMenu(ctx: MenuContext): MenuItem[] {
   const p = ctx.prefs.get();
+  const recents = ctx.recentApps();
 
   return [
-    { kind: 'item', label: 'About This Mac', action: () => ctx.openApp('sysprefs') },
-    { kind: 'item', label: 'Get Mac OS X Software…', enabled: false },
-    { kind: 'item', label: 'System Preferences…', action: () => ctx.openApp('sysprefs') },
-    { kind: 'separator' },
+    item('About This Mac', () => ctx.aboutThisMac()),
+    item('Get Mac OS X Software…', () => ctx.openApp('safari')),
+    line,
+    item('System Preferences…', () => ctx.openApp('sysprefs')),
     {
       kind: 'submenu',
       label: 'Dock',
       items: [
-        {
-          kind: 'item',
-          label: p.dockMagnification ? 'Turn Magnification Off' : 'Turn Magnification On',
-          action: () => ctx.prefs.set({ dockMagnification: !p.dockMagnification }),
-        },
-        {
-          kind: 'submenu',
-          label: 'Position on Screen',
-          items: (['bottom', 'left', 'right'] as const).map((pos) => ({
-            kind: 'item' as const,
-            label: pos[0]!.toUpperCase() + pos.slice(1),
-            checked: p.dockPosition === pos,
-            action: () => ctx.prefs.set({ dockPosition: pos }),
-          })),
-        },
-        { kind: 'separator' },
-        { kind: 'item', label: 'Dock Preferences…', action: () => ctx.openApp('sysprefs') },
+        item(`Turn Magnification ${p.dockMagnification ? 'Off' : 'On'}`, () =>
+          ctx.prefs.set({ dockMagnification: !p.dockMagnification })),
+        item(`Turn Hiding ${p.dockHiding ? 'Off' : 'On'}`, () => ctx.prefs.set({ dockHiding: !p.dockHiding }), {
+          shortcut: '⌥⌘D',
+        }),
+        line,
+        item('Dock Preferences…', () => ctx.openApp('sysprefs', 'dock')),
       ],
     },
     {
       kind: 'submenu',
       label: 'Location',
-      items: [{ kind: 'item', label: 'Zaragoza, Spain', checked: true }],
+      items: [item('Zaragoza, Spain', () => undefined, { checked: true })],
     },
-    { kind: 'separator' },
+    line,
     {
       kind: 'submenu',
       label: 'Recent Items',
-      items: recentItems(ctx),
+      items: recents.length
+        ? [...recents.map((a) => item(a.name, () => ctx.openApp(a.id))), line, item('Clear Menu', () => ctx.clearRecents())]
+        : [item('Clear Menu')],
     },
-    { kind: 'separator' },
-    { kind: 'item', label: 'Force Quit…', shortcut: '⌥⌘⎋', enabled: false },
-    { kind: 'separator' },
-    { kind: 'item', label: 'Sleep', enabled: false },
-    { kind: 'item', label: 'Restart…', enabled: false },
-    { kind: 'item', label: 'Shut Down…', enabled: false },
-    { kind: 'separator' },
-    { kind: 'item', label: 'Log Out…', shortcut: '⇧⌘Q', enabled: false },
+    line,
+    item('Force Quit…', () => ctx.forceQuit()),
+    line,
+    item('Sleep', () => ctx.sleep()),
+    item('Restart', () => ctx.leave('Restart')),
+    item('Shut Down', () => ctx.leave('Shut Down')),
+    line,
+    item('Log Out…', () => ctx.leave('Log Out'), { shortcut: '⇧⌘Q' }),
   ];
 }
 
-function recentItems(ctx: MenuContext): MenuItem[] {
-  const open = ctx.wm.stack;
-  if (open.length === 0) return [{ kind: 'item', label: 'No Recent Items', enabled: false }];
-  return open
-    .slice(-5)
-    .reverse()
-    .map((w) => ({ kind: 'item' as const, label: w.title, action: () => ctx.wm.restore(w.id) }));
-}
-
-/** File/Edit/View/Window/Help, shared by every app unless it overrides them. */
-export function defaultAppMenus(ctx: MenuContext, appId: string | null): MenuDefinition[] {
-  const focused = ctx.wm.focused;
-  const hasWindow = focused !== null;
-
+/** Every title after the apple: the app's own, then what it brings, then Window and Help. */
+export function menusFor(ctx: MenuContext): MenuDefinition[] {
   return [
-    {
-      title: 'File',
-      items: [
-        { kind: 'item', label: 'New Finder Window', shortcut: '⌘N', action: () => ctx.openApp('finder') },
-        { kind: 'separator' },
-        {
-          kind: 'item',
-          label: 'Close Window',
-          shortcut: '⌘W',
-          enabled: hasWindow,
-          action: () => focused && ctx.wm.close(focused.id),
-        },
-      ],
-    },
-    {
-      title: 'Edit',
-      items: [
-        { kind: 'item', label: 'Undo', shortcut: '⌘Z', enabled: false },
-        { kind: 'item', label: 'Redo', shortcut: '⇧⌘Z', enabled: false },
-        { kind: 'separator' },
-        { kind: 'item', label: 'Cut', shortcut: '⌘X', enabled: false },
-        { kind: 'item', label: 'Copy', shortcut: '⌘C', enabled: false },
-        { kind: 'item', label: 'Paste', shortcut: '⌘V', enabled: false },
-        { kind: 'separator' },
-        { kind: 'item', label: 'Select All', shortcut: '⌘A', enabled: false },
-      ],
-    },
-    {
-      title: 'View',
-      items: [
-        {
-          kind: 'item',
-          label: 'Show Toolbar',
-          enabled: hasWindow,
-          action: () => toggleToolbar(focused?.id),
-        },
-        { kind: 'separator' },
-        {
-          kind: 'submenu',
-          label: 'Appearance',
-          items: (['blue', 'graphite'] as const).map((a) => ({
-            kind: 'item' as const,
-            label: a === 'blue' ? 'Blue' : 'Graphite',
-            checked: ctx.prefs.get().appearance === a,
-            action: () => ctx.prefs.set({ appearance: a }),
-          })),
-        },
-        // Not a 10.0 command: it hides the browser, which 10.0 had no reason to.
-        ...fullscreenItem(),
-      ],
-    },
-    {
-      title: 'Window',
-      items: [
-        {
-          kind: 'item',
-          label: 'Minimize',
-          shortcut: '⌘M',
-          enabled: hasWindow,
-          action: () => focused && ctx.wm.minimize(focused.id),
-        },
-        {
-          kind: 'item',
-          label: 'Cycle Through Windows',
-          shortcut: '⌘`',
-          enabled: ctx.wm.stack.length > 1,
-          action: () => ctx.wm.cycle(),
-        },
-        { kind: 'separator' },
-        ...windowList(ctx),
-      ],
-    },
-    {
-      title: 'Help',
-      items: [
-        {
-          kind: 'item',
-          label: `${appId ? titleCase(appId) : 'Mac OS X'} Help`,
-          action: () => ctx.openApp('resume'),
-        },
-        { kind: 'separator' },
-        { kind: 'item', label: 'Open the Terminal', action: () => ctx.openApp('terminal') },
-      ],
-    },
+    appMenu(ctx),
+    ...(ctx.ownMenus() ?? [fileMenu(ctx), editMenu(), viewMenu()]),
+    windowMenu(ctx),
+    { title: 'Help', items: [helpItem(ctx)] },
   ];
 }
 
-function fullscreenItem(): MenuItem[] {
-  if (!canFullscreen()) return [];
+function appMenu(ctx: MenuContext): MenuDefinition {
+  const { id, name } = ctx.activeApp();
+  const finder = id === 'finder';
+  const windows = ctx.wm.stack;
+  const mine = (w: ManagedWindow) => w.appId === id;
+  const others = windows.some((w) => !mine(w) && !w.hidden);
+
+  return {
+    title: name,
+    isApp: true,
+    items: [
+      item(finder ? 'About The Finder' : `About ${name}`, () => ctx.about(id)),
+      line,
+      ...(finder ? [item('Preferences…', () => ctx.finderPreferences()), line, item('Empty Trash…', undefined, { shortcut: '⇧⌘⌫' }), line] : []),
+      item(`Hide ${name}`, windows.some(mine) ? () => ctx.wm.setHidden(true, mine) : undefined, { shortcut: '⌘H' }),
+      item('Hide Others', others ? () => ctx.wm.setHidden(true, (w) => !mine(w)) : undefined),
+      item('Show All', () => ctx.wm.setHidden(false)),
+      ...(finder ? [] : [line, item(`Quit ${name}`, () => quit(ctx, id), { shortcut: '⌘Q' })]),
+    ],
+  };
+}
+
+export function quit(ctx: Pick<MenuContext, 'wm'>, appId: string): void {
+  for (const w of ctx.wm.stack.filter((x) => x.appId === appId)) ctx.wm.close(w.id);
+}
+
+function fileMenu(ctx: MenuContext): MenuDefinition {
+  return {
+    title: 'File',
+    items: [
+      item('New', () => ctx.newWindow(ctx.activeApp().id), { shortcut: '⌘N' }),
+      item('Open…', undefined, { shortcut: '⌘O' }),
+      line,
+      closeItem(ctx, 'Close'),
+      line,
+      item('Print…', undefined, { shortcut: '⌘P' }),
+    ],
+  };
+}
+
+export function closeItem(ctx: Pick<MenuContext, 'wm'>, label = 'Close Window'): MenuItem {
+  const focused = ctx.wm.focused;
+  return item(label, focused ? () => ctx.wm.close(focused.id) : undefined, { shortcut: '⌘W' });
+}
+
+/** Text fields take the keys themselves; from here only what a page is allowed to do. */
+export function editMenu(): MenuDefinition {
+  const run = (command: string) => (document.queryCommandEnabled?.(command) ? () => void document.execCommand(command) : undefined);
+  return {
+    title: 'Edit',
+    items: [
+      item('Undo', run('undo'), { shortcut: '⌘Z' }),
+      item('Redo', run('redo'), { shortcut: '⇧⌘Z' }),
+      line,
+      item('Cut', run('cut'), { shortcut: '⌘X' }),
+      item('Copy', run('copy'), { shortcut: '⌘C' }),
+      item('Paste', undefined, { shortcut: '⌘V' }),
+      item('Clear', run('delete')),
+      item('Select All', run('selectAll'), { shortcut: '⌘A' }),
+    ],
+  };
+}
+
+const viewMenu = (): MenuDefinition => ({ title: 'View', items: fullscreenItems().slice(1) });
+
+/** Not a 10.0 command: it hides the browser, which 10.0 had no reason to. */
+export function fullscreenItems(): MenuItem[] {
   const on = isFullscreen();
   return [
-    { kind: 'separator' },
-    {
-      kind: 'item',
-      label: on ? 'Exit Full Screen' : 'Enter Full Screen',
-      action: () => void setFullscreen(!on),
-    },
+    line,
+    item(on ? 'Exit Full Screen' : 'Enter Full Screen', canFullscreen() ? () => void setFullscreen(!on) : undefined),
   ];
 }
 
-function windowList(ctx: MenuContext): MenuItem[] {
-  const open = ctx.wm.stack;
-  if (open.length === 0) return [{ kind: 'item', label: 'No Windows Open', enabled: false }];
-  return open.map((w) => ({
-    kind: 'item' as const,
-    label: w.title,
-    checked: ctx.wm.focused?.id === w.id,
-    action: () => (w.minimized ? ctx.wm.restore(w.id) : ctx.wm.focus(w.id)),
-  }));
+function windowMenu(ctx: MenuContext): MenuDefinition {
+  const { wm } = ctx;
+  const { focused } = wm;
+  const { id } = ctx.activeApp();
+  const mine = wm.stack.filter((w) => w.appId === id);
+
+  return {
+    title: 'Window',
+    items: [
+      item('Minimize Window', focused ? () => wm.minimize(focused.id) : undefined, { shortcut: '⌘M' }),
+      line,
+      item('Bring All To Front', mine.length ? () => mine.forEach((w) => wm.focus(w.id)) : undefined),
+      ...(mine.length ? [line, ...windowList(ctx, mine)] : []),
+    ],
+  };
 }
 
-function toggleToolbar(windowId: string | undefined): void {
-  if (!windowId) return;
-  const el = document.querySelector<HTMLElement>(`[data-window-id="${windowId}"]`);
-  if (!el) return;
-  el.dataset.toolbarHidden = String(el.dataset.toolbarHidden !== 'true');
+function windowList(ctx: MenuContext, windows: ManagedWindow[]): MenuItem[] {
+  return windows.map((w) =>
+    item(w.title, () => ctx.wm.restore(w.id), { checked: ctx.wm.focused?.id === w.id, diamond: w.minimized }));
 }
 
-const titleCase = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+function helpItem(ctx: MenuContext): MenuItem {
+  const { id, name } = ctx.activeApp();
+  return item(id === 'finder' ? 'Mac Help' : `${name} Help`, () => ctx.openApp('resume'), { shortcut: '⌘?' });
+}
 
-/** Right-click menu for the desktop itself. */
+/** Control-click on the desktop. */
 export function desktopContextMenu(ctx: MenuContext): MenuItem[] {
-  return [
-    { kind: 'item', label: 'New Finder Window', action: () => ctx.openApp('finder') },
-    { kind: 'separator' },
-    {
-      kind: 'submenu',
-      label: 'Change Desktop Background',
-      items: [{ kind: 'item', label: 'Open Desktop Preferences…', action: () => ctx.openApp('sysprefs') }],
-    },
-    { kind: 'separator' },
-    { kind: 'item', label: 'Show Résumé', action: () => ctx.openApp('resume') },
-  ];
+  return [item('Help', () => ctx.openApp('resume')), line, item('New Folder')];
 }
 
-/** Right-click menu for a Dock tile. */
-export function dockContextMenu(
-  ctx: MenuContext,
-  appId: string,
-  appName: string,
-): MenuItem[] {
+/** What a Dock icon offers when it is held, or control-clicked. */
+export function dockMenu(ctx: MenuContext, appId: string, isRunning: boolean): MenuItem[] {
   const windows = ctx.wm.stack.filter((w) => w.appId === appId);
+  const show = item('Show In Finder', () => ctx.openApp('finder', 'applications'));
 
+  if (appId === 'trash') return [item('Open', () => ctx.openApp('finder', 'trash'))];
+  if (!isRunning) return [show];
   return [
-    ...(windows.length > 0
-      ? [
-          ...windows.map((w) => ({
-            kind: 'item' as const,
-            label: w.title,
-            checked: ctx.wm.focused?.id === w.id,
-            action: () => (w.minimized ? ctx.wm.restore(w.id) : ctx.wm.focus(w.id)),
-          })),
-          { kind: 'separator' as const },
-        ]
-      : []),
-    { kind: 'item', label: windows.length ? 'New Window' : `Open ${appName}`, action: () => ctx.openApp(appId) },
-    ...(windows.length > 0
-      ? [
-          { kind: 'separator' as const },
-          {
-            kind: 'item' as const,
-            label: 'Quit',
-            action: () => windows.forEach((w) => ctx.wm.close(w.id)),
-          },
-        ]
-      : []),
+    ...(windows.length ? [...windowList(ctx, windows), line] : []),
+    ...(appId === 'finder' ? [item('New Finder Window', () => ctx.newWindow('finder'))] : [show, item('Quit', () => quit(ctx, appId))]),
   ];
 }

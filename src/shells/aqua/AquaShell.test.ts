@@ -47,6 +47,15 @@ beforeEach(() => {
 const boot = () =>
   createAquaShell({ root, registry: createRegistry([demo, link]), prefs: createPrefs() });
 
+/** Chooses from the menu that is open. */
+const pick = (label: string) =>
+  [...document.querySelectorAll<HTMLElement>('.menu__item')].find((i) => i.textContent!.startsWith(label))!.click();
+const choose = (menu: string, label: string) => {
+  [...root.querySelectorAll('.menubar__item')].find((i) => i.textContent === menu)!
+    .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  pick(label);
+};
+
 describe('createAquaShell', () => {
   it('renders desktop, menu bar and dock', () => {
     boot();
@@ -121,10 +130,33 @@ describe('createAquaShell', () => {
     expect(document.documentElement.dataset.appearance).toBe('graphite');
   });
 
-  it('opens a second window for a second launch', async () => {
+  it('brings a running application forward instead of opening it twice', async () => {
     const shell = boot();
     await shell.openApp('demo');
+    root.querySelector<HTMLButtonElement>('.window__light--min')!.click();
     await shell.openApp('demo');
-    expect(root.querySelectorAll('.window')).toHaveLength(2);
+    expect(root.querySelectorAll('.window')).toHaveLength(1);
+    expect(root.querySelector<HTMLElement>('.window')!.dataset.minimized).toBe('false');
+  });
+
+  it('hides an application, windows and all, and shows it again', async () => {
+    const shell = boot();
+    await shell.openApp('demo');
+    choose('Demo', 'Hide Demo');
+    expect(root.querySelector<HTMLElement>('.window')!.dataset.hidden).toBe('true');
+    await shell.openApp('demo');
+    expect(root.querySelector<HTMLElement>('.window')!.dataset.hidden).toBe('false');
+  });
+
+  it('asks before logging out, and Cancel leaves everything as it was', async () => {
+    const shell = boot();
+    await shell.openApp('demo');
+    root.querySelector('.menubar__apple')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    pick('Log Out…');
+    const dialog = root.querySelector('.dialog')!;
+    expect(dialog.textContent).toContain('Are you sure you want to quit all applications and log out now?');
+    [...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Cancel')!.click();
+    expect(root.querySelector('.dialog')).toBeNull();
+    expect(root.querySelectorAll('.window')).toHaveLength(1);
   });
 });

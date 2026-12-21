@@ -110,41 +110,32 @@ someone re-measures it later looking for a bug that is not there.
 | Scrollbar track width | 15 px (x 753–767) | `::-webkit-scrollbar { width: 15px }` | ✓ exact |
 | Push button height | 21 px, borders `#838383` top / `#959595` bottom | 9-slice from the real asset | ✓ |
 | Push button ramp | rise to `#dddddd`, waist `#cbcbcb`, lower lobe to `#fdfdfd` | ditto, from the asset | ✓ |
-| Dock icon size | **56 px** at the default slider position | was 52 → **now 56** | fixed |
-| Dock icon gap | 8 px | was 6, then 12 → **now 8** | fixed |
-| Dock tile pitch | 64 px (from the running-app triangles) | 64 px | ✓ exact |
-| Dock shelf height | 74 px, flush to the screen bottom | 74 px | ✓ exact |
-| Dock padding | 8 px above the icons, 10 px below | was 5/7, then 16/5 → **now 8/10** | fixed |
-| Dock shelf surface | flat alpha blend, no blur, no outer glow | had a 9 px backdrop blur → **removed** | fixed |
-| Dock shelf fill | 4 px pinstripe over a ramp that darkens then lifts at the very bottom | was a plain white wash → **now pinstriped** | fixed |
-| Dock border | 1 px `#ced6e6` | was `rgba(255,255,255,.6)` → **now `#ced6e6`** | fixed |
+| Dock icon | 64 px, edge to edge, at the default size | 64 px | fixed |
+| Dock shelf | 74 px, flush to the screen bottom | 74 px | ✓ exact |
+| Dock separator | 1 px, in a gap between the applications and the Trash | same | fixed |
+| Dock label | white with a black shadow, no plate | same | fixed |
+
+Whole screens are now compared pixel by pixel instead: see `cheetah/RESULTS.md`.
 
 The button ramp is worth knowing explicitly even though the asset carries it: the
 lower lobe is *brighter* than the top one, which is the thing hand-drawn Aqua
 imitations usually get backwards. The traffic-light orbs share that property.
 
-**Measure a Dock icon that fills its box.** The first pass here read 52 px off the
-Finder icon, which is its blue *face* - inset inside the artwork. QuickTime,
-Displays and System Preferences all fill their boxes and measure 55–58 px, and every
-gap between icons measures 8, so the box is pitch − gap = 56. The 56 also
-independently corroborates the 2.0x magnification: the hovered icon measures 115 px,
-and 115/56 is 2.05 where 115/52 would be 2.21.
+**The Dock's cells are the icons.** Earlier notes here read 56 px icons 8 px apart. The
+artwork is 64 px with a transparent margin of its own, drawn edge to edge.
 
-### Still worth measuring
+**Magnification is a lens over the row**, not a size per icon: each point moves away from the
+pointer along a sine that ends three icons out. `src/system/magnify.ts` has the formula and
+fits every icon edge to within a pixel.
 
-Needs the desktop, so it needs the rig past Setup Assistant.
-
-| What | Why |
-| --- | --- |
-| Finder window chrome and column widths | Approximated |
-| Menu highlight blue | Appears in every menu and list |
-| Default button pulse period | Currently 2.1 s, chosen from memory |
-| Genie duration and easing | Currently 340 ms, an approximation |
-| **Launch bounce height and period** | Currently 44 px every 620 ms, from judgement |
+**The bounce** is a parabola 26.5% of the icon's height, every 690 ms. **The genie** bends the
+sides along a cosine and then slides the window between them; Shift slows it down, which is how
+it was measured (`src/system/effects.ts`).
 
 ### Driving the guest
 
-`point.sh` places the pointer at an absolute position and can click. It exists
+`cheetah/drive.mjs` is the one to use: it places the pointer, types, waits for the screen to
+settle and saves frames. `point.sh` is the older shell version and places the pointer at an absolute position and can click. It exists
 because the ADB mouse is relative and three things get in the way - acceleration, nc
 closing the socket at EOF, and ADB's 7-bit delta clamping coalesced moves. The header
 of that script documents each with its measurement. `find-cursor.ts` reads the
@@ -161,10 +152,6 @@ Two rules learned the hard way:
 
 Magnification was measured this way: Apple menu → Dock → Dock Preferences, slider to
 Max, then hover a middle tile.
-
-**Magnification at the stock setting does nothing.** The slider ships around 38% and
-a hovered tile is then byte-for-byte identical to an unhovered one. At Max it is
-dramatic. Unexplained, and worth knowing before concluding the feature is broken.
 
 ## Aqua's widget artwork is inside the image
 
@@ -244,12 +231,9 @@ printf 'sendkey shift\n' | nc -U reference/monitor.sock
 
 ### Two things that bite when driving it
 
-**The pointer cannot be placed accurately.** The ADB mouse is *relative* and the guest
-applies pointer acceleration, so `mouse_move 368 730` does not land at (368, 730) -
-one large jump overshot by better than 2x. Sending the same distance as 1px steps
-does not fix it either. Hovering a *particular* tile from the monitor socket is
-therefore unreliable; the hovered tile's name label is the only feedback that says
-where the pointer actually ended up.
+**The pointer has to be steered.** The ADB mouse is *relative* and the guest accelerates it,
+so one large `mouse_move` overshoots. `drive.mjs` moves, finds the pointer in the frame, and
+corrects until it is there.
 
 **It sleeps, and nothing here wakes it.** Once the guest sleeps, `sendkey` and
 `mouse_move` over the monitor socket do not bring it back - every capture is pure
@@ -261,10 +245,3 @@ The only way back is `quit` and reboot. Capture what you need in one sitting.
 Mac OS X then switches to its own stored mode. `CHEETAH_RES=1280x1024` shows a
 1280x1024 boot screen and a 1024x768 desktop. Changing it for real means System
 Preferences → Displays inside the guest.
-
-### The Dock separator
-
-The real Dock has a 1 px `#d3dbe8` divider (measured at x=640) between applications
-and the documents/Trash section. The site has no Trash, so there is nothing for a
-divider to divide and none is drawn. If a Trash is ever added, the divider goes with
-it.

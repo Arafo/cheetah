@@ -1,78 +1,70 @@
-.menu-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  pointer-events: none;
-}
+.menu-layer { position: fixed; inset: 0; z-index: 10000; pointer-events: none; }
 
+/* No border and square all round. The nine tenths opacity is in the artwork. */
 .menu {
   position: absolute;
-  min-width: 178px;
-  padding: 3px 0;
-  background: #ffffff;
-  border: 1px solid #999999;
-  border-radius: 0 0 5px 5px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.24);
-  font-size: 12px;
-  color: #111;
+  padding: 4px 0;
+  background: url("../aqua/menu.png");
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.447);
+  font-size: 14px;
+  line-height: 18px;
   pointer-events: auto;
-  user-select: none;
 }
-
-.menu--sub {
-  /* Nested, revealed on hover - no second layer to position or dismiss. */
-  display: none;
-  top: -4px;
-  left: 100%;
-  border-radius: 5px;
-  margin-left: -2px;
-}
+.menu--sub { display: none; top: -4px; left: 100%; }
 
 .menu__item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 10px 2px 4px;
   position: relative;
+  display: flex;
+  height: 19px;
+  padding: 0 32px 0 22px;
   white-space: nowrap;
-  cursor: default;
 }
+.menu__label { flex: 1; white-space: pre; }
+/* The keys line up on their letter: the modifiers end where it starts. */
+.menu:has(> .menu__item > .menu__key) > .menu__item { padding-right: 0; }
+.menu:has(> .menu__item > .menu__key) > .menu__item > .menu__label { padding-right: 17px; }
+.menu:has(> .menu__item > .menu__key) > .menu__item:not(:has(> .menu__key)) > .menu__label { padding-right: 32px; }
+.menu__key { flex: none; width: 23px; }
+.menu__shortcut { flex: none; }
 
-.menu__item:hover,
-.menu__item--submenu:hover {
-  background: var(--aqua-sel);
-  color: #ffffff;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+.menu__item:hover {
+  color: #fff;
+  background: var(--art-menu-item-on) 0 1px, #346cbe;
 }
+:root[data-appearance="graphite"] .menu__item:hover { background-color: #6d7a8a; }
+.menu__item[aria-disabled="true"] { color: rgba(0, 0, 0, 0.38); background: none; }
+/* Between being chosen and the menu fading, the row blinks once. */
+.menu__item[data-blink="true"] { color: #000; background: none; }
 
-.menu__item[aria-disabled="true"] { color: #b0b0b0; }
-.menu__item[aria-disabled="true"]:hover { background: transparent; color: #b0b0b0; }
+.menu__item:is([aria-checked="true"], [data-diamond])::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  background: url("../aqua/menu-check.png");
+}
+.menu__item[data-diamond]::before { background-image: url("../aqua/menu-bullet.png"); }
+.menu__item:is([aria-checked="true"], [data-diamond]):hover::before { background-position-y: -12px; }
 
+.menu__arrow { position: absolute; right: 12px; top: 5px; width: 8px; height: 10px; background: url("../aqua/menu-arrow.png"); }
+.menu__item:hover > .menu__arrow { background-position-y: -10px; }
 .menu__item--submenu:hover > .menu--sub { display: block; }
+.menu--sub { color: #000; }
 
-.menu__check { width: 13px; text-align: center; font-size: 10px; flex-shrink: 0; }
-.menu__label { flex: 1; }
-.menu__shortcut { color: #8a8a8a; margin-left: 22px; font-size: 11px; }
-.menu__item:hover > .menu__shortcut { color: #d6e2f0; }
-.menu__item[aria-disabled="true"] .menu__shortcut { color: #c8c8c8; }
-.menu__arrow { font-size: 8px; margin-left: 14px; }
+.menu__sep { height: 12px; }
 
-.menu__sep {
-  height: 1px;
-  margin: 4px 10px 4px 17px;
-  background: #d4d4d4;
+/* Out of a Dock icon: the same menu with a tail to say whose it is. */
+.menu--callout::after {
+  content: "";
+  position: absolute;
+  left: var(--tail);
+  top: 100%;
+  width: 27px;
+  height: 14px;
+  background: url("../aqua/menu-callout.png");
+  opacity: 0.9;
 }
-
-.menubar__titles { display: flex; gap: 14px; }
-.menubar__apple[data-menu-open],
-.menubar__item[data-menu-open] {
-  background: #3f6595;
-  color: #ffffff;
-  border-radius: 2px;
-}
-.menubar__apple[data-menu-open] { box-shadow: 0 0 0 3px #3f6595; }
-.menubar__item[data-menu-open] { box-shadow: 0 0 0 4px #3f6595; }
-
-@media (prefers-reduced-motion: reduce) {
-  .menu { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
-}
+.menu-layer[data-chosen], .menu-layer[data-closing] { pointer-events: none; }
+.menu-layer:is([data-chosen], [data-closing]) .menu { pointer-events: none; }

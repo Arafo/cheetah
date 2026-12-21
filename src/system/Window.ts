@@ -1,15 +1,22 @@
 import type { WindowManager } from './WindowManager';
-import type { Edge } from './geometry';
 import { attachDrag, attachResize } from './interactions';
-import { animateGenie, animateUngenie, animateOpen } from './effects';
+import { playGenie } from './effects';
+import { pictureOf } from './snapshot';
 
-const EDGES: Edge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 let titleSeq = 0;
 
 export interface WindowElementOptions {
   resizable?: boolean;
-  /** Where this window's Dock tile is, so the genie has something to aim at. */
+  /** Closing is all it does: the other two buttons are empty rings. */
+  noMinimize?: boolean;
+  /** The low title bar of a utility window. */
+  small?: boolean;
+  /** Has a toolbar, so the title bar gets the lozenge that hides it. */
+  toolbar?: boolean;
+  /** Where the window goes in the Dock, for the genie to aim at. */
   dockTarget?(): DOMRect | null;
+  /** The window's picture was taken: the Dock shows it while the window is down there. */
+  onPicture?(picture: HTMLCanvasElement | null): void;
 }
 
 export function createWindowElement(
@@ -26,15 +33,15 @@ export function createWindowElement(
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-labelledby', titleId);
   el.tabIndex = -1;
+  if (opts.small) el.dataset.small = 'true';
 
   const bar = document.createElement('div');
   bar.className = 'window__titlebar';
 
-  const light = (kind: string, label: string, glyph: string, onClick: () => void) => {
+  const light = (kind: string, label: string, onClick: () => void) => {
     const b = document.createElement('button');
     b.className = `window__light window__light--${kind}`;
     b.setAttribute('aria-label', label);
-    b.textContent = glyph;
     b.addEventListener('click', (e) => {
       e.stopPropagation();
       onClick();
@@ -42,95 +49,108 @@ export function createWindowElement(
     return b;
   };
 
-  bar.append(
-    light('close', 'Close window', '×', () => wm.close(id)),
-    light('min', 'Minimize window', '−', () => wm.minimize(id)),
-    light('zoom', 'Zoom window', '+', () => zoom(wm, id)),
+  const zoom = light('zoom', 'Zoom window', () => wm.toggleZoom(id));
+  // A window that cannot be resized shows an empty ring there.
+  zoom.disabled = !resizable;
+
+  const min = light('min', 'Minimize window', () => wm.minimize(id));
+  min.disabled = opts.noMinimize ?? false;
+
+  const lights = document.createElement('div');
+  lights.className = 'window__lights';
+  lights.append(
+    light('close', 'Close window', () => wm.close(id)),
+    min,
+    zoom,
   );
 
   const title = document.createElement('div');
   title.className = 'window__title';
   title.id = titleId;
-  bar.append(title);
-
-  // The lozenge at the right of a 10.0 title bar hides and shows the toolbar.
-  const lozenge = document.createElement('button');
-  lozenge.className = 'window__lozenge';
-  lozenge.setAttribute('aria-label', 'Hide toolbar');
-  lozenge.setAttribute('aria-pressed', 'false');
-  lozenge.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const hidden = el.dataset.toolbarHidden === 'true';
-    el.dataset.toolbarHidden = String(!hidden);
-    lozenge.setAttribute('aria-pressed', String(!hidden));
-    lozenge.setAttribute('aria-label', hidden ? 'Hide toolbar' : 'Show toolbar');
-  });
-  bar.append(lozenge);
+  bar.append(lights, title);
 
   const body = document.createElement('div');
   body.className = 'window__body';
 
   el.append(bar, body);
 
+  if (opts.toolbar) {
+    const lozenge = document.createElement('button');
+    lozenge.className = 'window__lozenge';
+    const show = (hidden: boolean) => {
+      el.dataset.toolbarHidden = String(hidden);
+      lozenge.setAttribute('aria-pressed', String(hidden));
+      lozenge.setAttribute('aria-label', hidden ? 'Show toolbar' : 'Hide toolbar');
+    };
+    show(false);
+    lozenge.addEventListener('click', (e) => {
+      e.stopPropagation();
+      show(el.dataset.toolbarHidden !== 'true');
+    });
+    bar.append(lozenge);
+  }
+
   if (resizable) {
-    for (const edge of EDGES) {
-      const h = document.createElement('div');
-      h.className = `resize-edge resize-edge--${edge}`;
-      h.dataset.edge = edge;
-      el.append(h);
-      attachResize(h, wm, id, edge);
-    }
+    const grow = document.createElement('div');
+    grow.className = 'window__grow';
+    el.append(grow);
+    attachResize(grow, wm, id, 'se');
   }
 
   attachDrag(bar, wm, id);
+  bar.addEventListener('dblclick', (e) => {
+    if (!min.disabled && !(e.target as Element).closest('button')) wm.minimize(id);
+  });
   el.addEventListener('pointerdown', () => wm.focus(id), true);
 
   let wasMinimized = false;
+
+  /** Down into the Dock, or back out of it. The window itself is hidden meanwhile. */
+  const genie = async (down: boolean, front: boolean) => {
+    el.dataset.animating = 'genie';
+    const picture = down ? await pictureOf(el, front) : null;
+    if (down) opts.onPicture?.(picture);
+    await playGenie(el, picture, opts.dockTarget?.() ?? null, down);
+    delete el.dataset.animating;
+    if (!down) opts.onPicture?.(null);
+  };
 
   const sync = () => {
     const w = wm.get(id);
     if (!w) return;
 
-    // Animate across the minimize boundary, then let CSS take over hiding it.
-    if (w.minimized !== wasMinimized) {
-      const target = opts.dockTarget?.() ?? null;
-      if (w.minimized) {
-        el.dataset.animating = 'genie';
-        void animateGenie(el, target).then(() => delete el.dataset.animating);
-      } else {
-        void animateUngenie(el, target);
-      }
-      wasMinimized = w.minimized;
-    }
-
+    const front = el.dataset.focused === 'true';
     el.style.left = `${w.rect.x}px`;
     el.style.top = `${w.rect.y}px`;
     el.style.width = `${w.rect.w}px`;
     el.style.height = `${w.rect.h}px`;
     el.style.zIndex = String(100 + wm.stack.findIndex((s) => s.id === id));
     el.dataset.focused = String(wm.focused?.id === id);
+    if (title.dataset.of !== `${w.icon ?? ''}|${w.title}`) {
+      title.dataset.of = `${w.icon ?? ''}|${w.title}`;
+      title.textContent = w.title;
+      if (w.icon) {
+        const icon = document.createElement('img');
+        icon.className = 'window__proxy';
+        icon.src = w.icon;
+        icon.alt = '';
+        title.prepend(icon);
+      }
+    }
+
+    if (w.minimized !== wasMinimized) {
+      wasMinimized = w.minimized;
+      void genie(w.minimized, front);
+    }
     el.dataset.minimized = String(w.minimized);
-    title.textContent = w.title;
+    el.dataset.hidden = String(w.hidden);
   };
 
   sync();
-  void animateOpen(el);
   const off = wm.subscribe(sync);
   (el as HTMLElement & { destroy?(): void }).destroy = off;
 
   return el;
-}
-
-function zoom(wm: WindowManager, id: string): void {
-  const w = wm.get(id);
-  if (!w) return;
-  const zoomed = w.rect.w > window.innerWidth * 0.8;
-  wm.setRect(
-    id,
-    zoomed
-      ? { x: 60, y: 60, w: 640, h: 460 }
-      : { x: 20, y: 32, w: window.innerWidth - 40, h: window.innerHeight - 100 },
-  );
 }
 
 export function getWindowBody(el: HTMLElement): HTMLElement {

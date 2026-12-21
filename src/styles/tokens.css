@@ -1,42 +1,92 @@
+/* The desktop's shared values. The phone uses --font-ui and nothing else from here. */
 :root {
   --font-ui: "Lucida Grande", "Lucida Sans Unicode", "Lucida Sans", Geneva, Verdana, sans-serif;
-  --menubar-height: 22px;
-  --titlebar-height: 22px;
-  --window-radius: 7px;
-  --aqua-blue: #3f6595;
-  --aqua-highlight: #7fa8d4;
-  --window-border: #656565;
-  --text: #1a1a1a;
+  --text: #000000;
   --text-dim: #555;
   --sep: #c8ccd2;
-  --shadow-window: 0 8px 22px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25);
-  /* Measured from Mac OS X 10.0 running under QEMU - see reference/README.md.
-     The period is 4px, not 2px: the stripes were twice as dense before, which is
-     why they read as texture rather than as pinstripes. Sampled down a column of
-     the installer's window body, menu bar and title bar. */
-  --pinstripe-light: repeating-linear-gradient(180deg,
-    #ffffff 0px, #ffffff 1px,
-    #f1f1f1 1px, #f1f1f1 2px,
-    #eaeaea 2px, #eaeaea 3px,
-    #f1f1f1 3px, #f1f1f1 4px);
-  --pinstripe-menu: repeating-linear-gradient(180deg,
-    #ffffff 0px, #ffffff 1px,
-    #fafafa 1px, #fafafa 2px,
-    #e9e9e9 2px, #e9e9e9 3px,
-    #fafafa 3px, #fafafa 4px);
-  /* The same 4px beat as a translucent overlay, for tinted surfaces. */
-  --pinstripe-overlay: repeating-linear-gradient(180deg,
-    rgba(255, 255, 255, 0.55) 0px, rgba(255, 255, 255, 0.55) 1px,
-    rgba(255, 255, 255, 0) 1px, rgba(255, 255, 255, 0) 2px,
-    rgba(0, 0, 0, 0.045) 2px, rgba(0, 0, 0, 0.045) 3px,
-    rgba(255, 255, 255, 0) 3px, rgba(255, 255, 255, 0) 4px);
-  --pinstripe-bar: var(--pinstripe-menu);
-  --menubar-border: #757575;
-  --titlebar-border: #7f7f7f;
-  --aqua-sel: linear-gradient(180deg, #6f9fd4 0%, #3f6595 52%, #35577f 100%);
+  --highlight: #b9b9b9;
+
+  /* The 4px beat of every plain surface. Read off the screen, row by row: a window's
+     body, and the brighter one of a toolbar. */
+  --stripes: repeating-linear-gradient(180deg, #e6e6e6 0 1px, #eeeeee 1px 2px, #ffffff 2px 3px, #eeeeee 3px 4px);
+  --stripes-bright: repeating-linear-gradient(180deg, #ffffff 0 1px, #fafafa 1px 2px, #e9e9e9 2px 3px, #fafafa 3px 4px);
+  /* A line across a window: the edge of a toolbar, a rule between settings. */
+  --rule: #a3a3a3;
+
+  /* Artwork that changes with the Appearance setting. */
+  --art-apple: url("../aqua/apple.png");
+  --art-button: url("../aqua/button.png");
+  --art-button-default: url("../aqua/button-default.png");
+  --art-button-disabled: url("../aqua/button-disabled.png");
+  --art-button-pressed: url("../aqua/button-pressed.png");
+  --art-check: url("../aqua/check.png");
+  --art-header-on: url("../aqua/header-on.png");
+  --art-header-on-sep: url("../aqua/header-on-sep.png");
+  --art-light-close: url("../aqua/light-close.png");
+  --art-light-min: url("../aqua/light-min.png");
+  --art-light-zoom: url("../aqua/light-zoom.png");
+  --art-lozenge: url("../aqua/lozenge.png");
+  --art-menu-item-on: url("../aqua/menu-item-on.png");
+  --art-menu-title-on: url("../aqua/menu-title-on.png");
+  --art-popup: url("../aqua/popup.png");
+  --art-popup-disabled: url("../aqua/popup-disabled.png");
+  --art-popup-inactive: url("../aqua/popup-inactive.png");
+  --art-popup-pressed: url("../aqua/popup-pressed.png");
+  --art-progress-on: url("../aqua/progress-on.png");
+  --art-radio: url("../aqua/radio.png");
+  --art-round-button: url("../aqua/round-button.png");
+  --art-scroll-down: url("../aqua/scroll-down.png");
+  --art-scroll-left: url("../aqua/scroll-left.png");
+  --art-scroll-right: url("../aqua/scroll-right.png");
+  --art-scroll-thumb-h: url("../aqua/scroll-thumb-h.png");
+  --art-scroll-thumb-v: url("../aqua/scroll-thumb-v.png");
+  --art-scroll-up: url("../aqua/scroll-up.png");
+  --art-segments: url("../aqua/segments.png");
+  --art-segments-on: url("../aqua/segments-on.png");
+  --art-slider-round: url("../aqua/slider-round.png");
+  --art-slider-thumb: url("../aqua/slider-thumb.png");
+  --art-small-close: url("../aqua/small-close.png");
+  --art-small-min: url("../aqua/small-min.png");
+  --art-small-zoom: url("../aqua/small-zoom.png");
+  --art-tab-bar: url("../aqua/tab-bar.png");
+  --art-tab-on: url("../aqua/tab-on.png");
 }
 
 :root[data-appearance="graphite"] {
-  --aqua-blue: #6b6b6b;
-  --aqua-highlight: #a8a8a8;
+  --art-apple: url("../aqua/graphite/apple.png");
+  --art-button: url("../aqua/graphite/button.png");
+  --art-button-default: url("../aqua/graphite/button-default.png");
+  --art-button-disabled: url("../aqua/graphite/button-disabled.png");
+  --art-button-pressed: url("../aqua/graphite/button-pressed.png");
+  --art-check: url("../aqua/graphite/check.png");
+  --art-header-on: url("../aqua/graphite/header-on.png");
+  --art-header-on-sep: url("../aqua/graphite/header-on-sep.png");
+  --art-light-close: url("../aqua/graphite/light-close.png");
+  --art-light-min: url("../aqua/graphite/light-min.png");
+  --art-light-zoom: url("../aqua/graphite/light-zoom.png");
+  --art-lozenge: url("../aqua/graphite/lozenge.png");
+  --art-menu-item-on: url("../aqua/graphite/menu-item-on.png");
+  --art-menu-title-on: url("../aqua/graphite/menu-title-on.png");
+  --art-popup: url("../aqua/graphite/popup.png");
+  --art-popup-disabled: url("../aqua/graphite/popup-disabled.png");
+  --art-popup-inactive: url("../aqua/graphite/popup-inactive.png");
+  --art-popup-pressed: url("../aqua/graphite/popup-pressed.png");
+  --art-progress-on: url("../aqua/graphite/progress-on.png");
+  --art-radio: url("../aqua/graphite/radio.png");
+  --art-round-button: url("../aqua/graphite/round-button.png");
+  --art-scroll-down: url("../aqua/graphite/scroll-down.png");
+  --art-scroll-left: url("../aqua/graphite/scroll-left.png");
+  --art-scroll-right: url("../aqua/graphite/scroll-right.png");
+  --art-scroll-thumb-h: url("../aqua/graphite/scroll-thumb-h.png");
+  --art-scroll-thumb-v: url("../aqua/graphite/scroll-thumb-v.png");
+  --art-scroll-up: url("../aqua/graphite/scroll-up.png");
+  --art-segments: url("../aqua/graphite/segments.png");
+  --art-segments-on: url("../aqua/graphite/segments-on.png");
+  --art-slider-round: url("../aqua/graphite/slider-round.png");
+  --art-slider-thumb: url("../aqua/graphite/slider-thumb.png");
+  --art-small-close: url("../aqua/graphite/small-close.png");
+  --art-small-min: url("../aqua/graphite/small-min.png");
+  --art-small-zoom: url("../aqua/graphite/small-zoom.png");
+  --art-tab-bar: url("../aqua/graphite/tab-bar.png");
+  --art-tab-on: url("../aqua/graphite/tab-on.png");
 }

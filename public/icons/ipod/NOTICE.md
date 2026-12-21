@@ -14,6 +14,7 @@ theme, a mockup, or a screenshot.
 | `calculator.png` | Calculator |
 | `calendar.png` | Calendar - the blank page; the shell writes today's date on it |
 | `clock.png` | Clock |
+| `finder.png` | Not the phone's: Mac OS X 10.0's Finder, for Settings > Interface, at the size that row was drawn for |
 | `youtube.png` | YouTube - the television, linking to the owner's channel |
 
 Native sizes are kept: 59×60. These are the real 1.x dimensions - the 57×57 convention

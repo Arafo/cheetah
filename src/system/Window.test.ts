@@ -50,14 +50,27 @@ describe('createWindowElement', () => {
     expect(el.querySelector('.window__light--zoom')!.getAttribute('aria-label')).toMatch(/zoom/i);
   });
 
-  it('omits resize handles when the window is not resizable', () => {
+  it('has no grow box when the window is not resizable', () => {
     const el = createWindowElement(wm, id, { resizable: false });
-    expect(el.querySelectorAll('.resize-edge')).toHaveLength(0);
+    expect(el.querySelectorAll('.window__grow')).toHaveLength(0);
   });
 
-  it('renders all eight resize handles when resizable', () => {
+  it('resizes from the one corner, as every window did until Lion', () => {
     const el = createWindowElement(wm, id, { resizable: true });
-    expect(el.querySelectorAll('.resize-edge')).toHaveLength(8);
+    expect(el.querySelectorAll('.window__grow')).toHaveLength(1);
+  });
+
+  it('minimises on a double click on the title bar', () => {
+    const el = createWindowElement(wm, id);
+    el.querySelector('.window__titlebar')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(wm.get(id)!.minimized).toBe(true);
+  });
+
+  it('has the button that hides a toolbar only where there is one', () => {
+    expect(createWindowElement(wm, id).querySelector('.window__lozenge')).toBeNull();
+    const el = createWindowElement(wm, id, { toolbar: true });
+    el.querySelector<HTMLButtonElement>('.window__lozenge')!.click();
+    expect(el.dataset.toolbarHidden).toBe('true');
   });
 
   it('marks the focused window', () => {

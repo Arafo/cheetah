@@ -1,321 +1,394 @@
 import type { AppContext, AppInstance } from '../types';
-import { h } from '../../ui/aqua';
+import { aquaButton, h } from '../../ui/aqua';
 import { openContextMenu } from '../../system/Menu';
-import { icons, toolbarIcons, documentIcons } from '../../ui/icons';
-import { cv } from '../../content/cv';
-import { sortedProjects } from '../../content/projects';
+import { smallIcon, toolbarIcons } from '../../ui/icons';
+import { KINDS, PLACES, placeAt } from './disk';
+import type { Item } from './disk';
+import { finderMenus } from './menus';
+import type { View } from './menus';
 
 /**
  * Finder, Mac OS X 10.0.
  *
- * Column view is the default because it was the headline addition in 10.0 and the
- * thing people remember. Deliberately no sidebar - that arrived in 10.3 Panther, and
- * putting one here would be the most common way to get this era wrong.
+ * One window that browses: a folder opened in it takes the place of the one before, and
+ * Back returns. Deliberately no sidebar - that arrived in 10.3 Panther, and putting one
+ * here would be the most common way to get this era wrong.
  */
 
-type Kind = 'folder' | 'app' | 'document';
+type SortKey = 'name' | 'modified' | 'size' | 'kind';
 
-interface Node {
-  id: string;
-  name: string;
-  kind: Kind;
-  icon: string;
-  appId?: string;
-  size?: string;
-  children?: Node[];
-  detail?: string;
-}
+/** A column of the browser is about this wide; as many as fit share the window. */
+const COLUMN_WIDTH = 271;
 
-function tree(): Node {
-  return {
-    id: 'computer',
-    name: 'Rafa’s Computer',
-    kind: 'folder',
-    icon: icons.finder,
-    children: [
-      {
-        id: 'applications',
-        name: 'Applications',
-        kind: 'folder',
-        icon: icons.projects,
-        children: [
-          { id: 'a-resume', name: 'Résumé', kind: 'app', icon: icons.resume, appId: 'resume', size: '2.4 MB' },
-          { id: 'a-projects', name: 'Projects', kind: 'app', icon: icons.projects, appId: 'projects', size: '1.8 MB' },
-          { id: 'a-contact', name: 'Contact', kind: 'app', icon: icons.contact, appId: 'contact', size: '900 KB' },
-          { id: 'a-preview', name: 'Preview', kind: 'app', icon: icons.preview, appId: 'preview', size: '3.1 MB' },
-          { id: 'a-safari', name: 'Safari', kind: 'app', icon: icons.safari, appId: 'safari', size: '4.6 MB' },
-          { id: 'a-terminal', name: 'Terminal', kind: 'app', icon: icons.terminal, appId: 'terminal', size: '1.1 MB' },
-          { id: 'a-itunes', name: 'iTunes', kind: 'app', icon: icons.itunes, appId: 'itunes', size: '5.2 MB' },
-          { id: 'a-doom', name: 'Doom', kind: 'app', icon: icons.doom, appId: 'doom', size: '6.8 MB' },
-          { id: 'a-sysprefs', name: 'System Preferences', kind: 'app', icon: icons.sysprefs, appId: 'sysprefs', size: '2.0 MB' },
-        ],
-      },
-      {
-        id: 'documents',
-        name: 'Documents',
-        kind: 'folder',
-        icon: icons.projects,
-        children: [
-          {
-            id: 'd-cv',
-            name: cv.pdfPath,
-            kind: 'document',
-            icon: documentIcons.pdf,
-            appId: 'preview',
-            size: '60 KB',
-            detail: 'A PDF résumé, generated at build time from the same data this site renders.',
-          },
-          {
-            id: 'd-about',
-            name: 'about.txt',
-            kind: 'document',
-            icon: documentIcons.text,
-            size: '2 KB',
-            detail: cv.bio[0] ?? '',
-          },
-        ],
-      },
-      {
-        id: 'projects',
-        name: 'Projects',
-        kind: 'folder',
-        icon: icons.projects,
-        children: sortedProjects().map((p) => ({
-          id: `p-${p.id}`,
-          name: p.name,
-          kind: 'folder' as const,
-          icon: icons.projects,
-          detail: p.description,
-        })),
-      },
-    ],
-  };
-}
-
-const ROOT = tree();
+const bytes = (size?: string) => {
+  const [n = '0', unit = ''] = (size ?? '').split(' ');
+  return Number(n) * ({ KB: 1e3, MB: 1e6, GB: 1e9 }[unit] ?? 0);
+};
 
 export function mount(container: HTMLElement, ctx: AppContext): AppInstance {
+  container.classList.add('finder');
   container.style.padding = '0';
 
-  // Path of selected nodes, one per visible column.
-  let path: Node[] = [ROOT];
-  let view: 'icon' | 'list' | 'column' = 'column';
-  const history: Node[][] = [];
+  let view: View = 'icon';
+  /** The way down from the top: the last is the folder shown. */
+  let path: Item[] = PLACES[ctx.what ?? 'computer'] ?? PLACES['computer']!;
+  let selected = new Set<string>();
+  let sort: { key: SortKey; down: boolean } = { key: 'name', down: false };
+  const opened = new Set<string>();
+  const history: Item[][] = [];
+  let status = false;
 
-  const columns = h('div', { className: 'finder__columns' });
-  const statusBar = h('div', { className: 'finder__status' });
+  const folder = () => path.at(-1)!;
+  const chosen = () => all(folder()).find((i) => selected.has(i.id));
+  const all = (i: Item): Item[] => (i.children ?? []).flatMap((c) => [c, ...all(c)]);
 
-  const back = h('button', {
-    className: 'finder__tool',
-    attrs: { type: 'button', 'aria-label': 'Back', title: 'Back' },
-    text: '◀',
-  });
-  back.addEventListener('click', () => {
-    const previous = history.pop();
-    if (previous) {
-      path = previous;
-      paint(false);
+  function goTo(next: Item[], remember = true): void {
+    if (remember) history.push(path);
+    path = next;
+    selected = new Set();
+    paint();
+  }
+
+  function open(item: Item | undefined): void {
+    if (!item) return;
+    if (item.children) goTo([...path, ...between(folder(), item)]);
+    else if (item.appId) ctx.openApp(item.appId);
+    else if (item.id.startsWith('p-')) ctx.openApp('projects', item.id.slice(2));
+  }
+
+  /** From just below `from` down to `to`: a list can open folders several levels in. */
+  function between(from: Item, to: Item): Item[] {
+    for (const c of from.children ?? []) {
+      if (c === to) return [c];
+      const rest = between(c, to);
+      if (rest.length) return [c, ...rest];
     }
+    return [];
+  }
+
+  /* ----------------------------------------------------------------- toolbar */
+
+  const back = h('button', { className: 'finder__back', attrs: { type: 'button', 'aria-label': 'Back' } });
+  back.addEventListener('click', () => {
+    const last = history.pop();
+    if (last) goTo(last, false);
   });
 
-  function viewButton(mode: typeof view, glyph: string, label: string): HTMLButtonElement {
-    const b = h('button', {
-      className: 'finder__view',
-      text: glyph,
-      attrs: { type: 'button', 'aria-label': label, title: label, 'aria-pressed': 'false' },
-    });
-    b.dataset.view = mode;
-    b.addEventListener('click', () => {
-      view = mode;
-      paint(false);
-    });
-    return b;
-  }
+  const views = h('div', { className: 'finder__views', attrs: { role: 'group', 'aria-label': 'View' } },
+    (['icon', 'list', 'column'] as const).map((mode) => {
+      const label = { icon: 'Icon view', list: 'List view', column: 'Column view' }[mode];
+      const b = h('button', { className: 'finder__view', attrs: { type: 'button', 'aria-label': label } });
+      b.dataset.view = mode;
+      b.addEventListener('click', () => setView(mode));
+      return b;
+    }));
 
-  const viewSwitch = h('div', { className: 'finder__viewswitch', attrs: { role: 'group', 'aria-label': 'View' } }, [
-    viewButton('icon', '▦', 'Icon view'),
-    viewButton('list', '▤', 'List view'),
-    viewButton('column', '▥', 'Column view'),
-  ]);
-
-  function shortcut(node: Node, label: string, glyph: string): HTMLButtonElement {
-    const b = h('button', { className: 'finder__place', attrs: { type: 'button' } });
-    b.append(
-      h('img', { attrs: { src: glyph, alt: '' } }),
+  function place(label: string, what: string, icon: string): HTMLElement {
+    const b = h('button', { className: 'finder__place', attrs: { type: 'button' } }, [
+      h('img', { attrs: { src: icon, alt: '', width: '32', height: '32' } }),
       h('span', { text: label }),
-    );
-    b.addEventListener('click', () => {
-      history.push([...path]);
-      path = node === ROOT ? [ROOT] : [ROOT, node];
-      paint(false);
-    });
+    ]);
+    b.dataset.place = what;
+    b.addEventListener('click', () => goTo(PLACES[what]!));
     return b;
   }
 
-  const toolbar = h('div', { className: 'finder__toolbar' }, [
-    h('div', { className: 'finder__toolitem' }, [back, h('span', { text: 'Back' })]),
-    h('div', { className: 'finder__toolitem' }, [viewSwitch, h('span', { text: 'View' })]),
+  const toolbar = h('div', { className: 'finder__toolbar toolbar' }, [
+    back, h('span', { className: 'finder__toollabel finder__toollabel--back', text: 'Back' }),
+    views, h('span', { className: 'finder__toollabel finder__toollabel--view', text: 'View' }),
+    h('i', { className: 'finder__divider' }),
     h('div', { className: 'finder__places' }, [
-      shortcut(ROOT, 'Computer', toolbarIcons.computer),
-      shortcut(ROOT, 'Home', toolbarIcons.home),
-      shortcut(ROOT.children![2]!, 'Favorites', toolbarIcons.favorites),
-      shortcut(ROOT.children![0]!, 'Applications', toolbarIcons.applications),
+      place('Computer', 'computer', toolbarIcons.computer),
+      place('Home', 'home', toolbarIcons.home),
+      place('Favorites', 'favorites', toolbarIcons.favorites),
+      place('Applications', 'applications', toolbarIcons.applications),
     ]),
   ]);
 
-  function open(node: Node): void {
-    if (node.appId) ctx.openApp(node.appId);
+  const statusBar = h('div', { className: 'finder__status statusbar' });
+  const body = h('div', { className: 'finder__body' });
+
+  /* ------------------------------------------------------------------- items */
+
+  function setView(next: View): void {
+    view = next;
+    paint();
   }
 
-  function select(depth: number, node: Node): void {
-    history.push([...path]);
-    path = [...path.slice(0, depth + 1), node];
-    paint(false);
+  /** What every item does in icon and list view. */
+  function live(el: HTMLElement, item: Item): HTMLElement {
+    el.dataset.itemId = item.id;
+    el.setAttribute('aria-selected', String(selected.has(item.id)));
+    el.addEventListener('click', (e) => {
+      if (!e.shiftKey && !e.metaKey) selected.clear();
+      if (e.metaKey && selected.has(item.id)) selected.delete(item.id);
+      else selected.add(item.id);
+      mark();
+    });
+    el.addEventListener('dblclick', () => open(item));
+    el.addEventListener('contextmenu', (e) => menuOn(e, item));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') open(item);
+    });
+    return el;
   }
 
-  function columnFor(parent: Node, depth: number): HTMLElement {
-    const selected = path[depth + 1];
-    const rows = (parent.children ?? []).map((child) => {
-      const row = h('button', {
-        className: 'finder__row',
-        attrs: {
-          type: 'button',
-          'aria-selected': String(selected?.id === child.id),
-          role: 'option',
-        },
+  /** Selecting must not rebuild the row that is about to get the second click. */
+  function mark(): void {
+    for (const el of body.querySelectorAll<HTMLElement>('[data-item-id]')) {
+      el.setAttribute('aria-selected', String(selected.has(el.dataset.itemId!)));
+    }
+  }
+
+  function menuOn(e: MouseEvent, item: Item): void {
+    if (!selected.has(item.id)) {
+      selected = new Set([item.id]);
+      mark();
+    }
+    openContextMenu(e, [
+      { kind: 'item', label: 'Help', action: () => ctx.openApp('resume') },
+      { kind: 'separator' },
+      { kind: 'item', label: 'Open', enabled: Boolean(item.appId || item.children || item.id.startsWith('p-')), action: () => open(item) },
+      { kind: 'item', label: 'Show Info', enabled: false },
+      { kind: 'separator' },
+      { kind: 'item', label: 'Duplicate', enabled: false },
+      { kind: 'item', label: 'Make Alias', enabled: false },
+      { kind: 'item', label: 'Move To Trash', enabled: false },
+    ]);
+  }
+
+  function paintIcons(): HTMLElement {
+    // The top of the disk is shown large, folders at half that.
+    const large = folder().id === 'computer';
+    const grid = h('div', { className: 'finder__icons' }, (folder().children ?? []).map((item) =>
+      live(h('button', { className: 'finder__icon', attrs: { type: 'button' } }, [
+        h('img', { attrs: { src: item.icon, alt: '', draggable: 'false' } }),
+        h('span', { text: item.name }),
+      ]), item)));
+    grid.dataset.size = large ? '64' : '32';
+    grid.addEventListener('pointerdown', (e) => {
+      if (e.target !== grid) return;
+      selected.clear();
+      mark();
+    });
+    return grid;
+  }
+
+  const COLUMNS: { key: SortKey; label: string }[] = [
+    { key: 'name', label: 'Name' },
+    { key: 'modified', label: 'Date Modified' },
+    { key: 'size', label: 'Size' },
+    { key: 'kind', label: 'Kind' },
+  ];
+
+  function sorted(items: Item[]): Item[] {
+    const by: Record<SortKey, (a: Item, b: Item) => number> = {
+      name: (a, b) => a.name.localeCompare(b.name),
+      modified: (a, b) => (Date.parse(a.modified) || 0) - (Date.parse(b.modified) || 0),
+      size: (a, b) => bytes(a.size) - bytes(b.size),
+      kind: (a, b) => KINDS[a.kind].localeCompare(KINDS[b.kind]),
+    };
+    const list = [...items].sort((a, b) => by[sort.key](a, b) || by.name(a, b));
+    return sort.down ? list.reverse() : list;
+  }
+
+  function paintList(): HTMLElement {
+    const head = h('div', { className: 'finder__listhead' }, COLUMNS.map(({ key, label }) => {
+      const on = sort.key === key;
+      const b = h('button', { className: `finder__col finder__col--${key}`, text: label, attrs: { type: 'button', 'aria-pressed': String(on) } });
+      if (on) b.dataset.down = String(sort.down);
+      b.addEventListener('click', () => {
+        sort = { key, down: on ? !sort.down : false };
+        paint();
       });
-      row.dataset.nodeId = child.id;
-      row.append(
-        h('img', { attrs: { src: child.icon, alt: '' } }),
-        h('span', { className: 'finder__name', text: child.name }),
-      );
-      // A chevron marks a folder you can drill into - only folders get one.
-      if (child.children) {
-        row.append(h('span', { className: 'finder__chevron', text: '▶' }));
+      return b;
+    }));
+
+    const rows: HTMLElement[] = [];
+    const add = (items: Item[], depth: number) => {
+      for (const item of sorted(items)) {
+        const isOpen = opened.has(item.id);
+        const arrow = item.children
+          ? h('button', { className: 'finder__arrow', attrs: { type: 'button', 'aria-label': isOpen ? 'Close' : 'Open', 'aria-expanded': String(isOpen) } })
+          : null;
+        arrow?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isOpen) opened.delete(item.id);
+          else opened.add(item.id);
+          paint();
+        });
+        rows.push(live(h('div', { className: 'finder__listrow', attrs: { role: 'row', tabindex: '0' } }, [
+          h('span', { className: 'finder__col--name', style: { paddingLeft: `${32 + depth * 20}px` } }, [
+            arrow,
+            h('img', { attrs: { src: smallIcon(item.icon), alt: '', width: '16', height: '16', draggable: 'false' } }),
+            h('span', { className: 'finder__name', text: item.name }),
+          ]),
+          h('span', { className: 'finder__col--modified', text: item.modified }),
+          h('span', { className: 'finder__col--size', text: item.size ?? '--' }),
+          h('span', { className: 'finder__col--kind', text: KINDS[item.kind] }),
+        ]), item));
+        if (isOpen && item.children) add(item.children, depth + 1);
       }
-      row.addEventListener('click', () => select(depth, child));
-      row.addEventListener('dblclick', () => open(child));
-      row.addEventListener('contextmenu', (e) => {
-        select(depth, child);
-        openContextMenu(e, [
-          { kind: 'item', label: 'Open', enabled: Boolean(child.appId), action: () => open(child) },
-          { kind: 'separator' },
-          { kind: 'item', label: 'Get Info', enabled: false },
-          { kind: 'item', label: 'Duplicate', enabled: false },
-          { kind: 'item', label: 'Move to Trash', enabled: false },
+    };
+    add(folder().children ?? [], 0);
+    const list = h('div', { className: 'finder__rows' }, rows);
+    list.addEventListener('scroll', () => { head.style.transform = `translateX(${-list.scrollLeft}px)`; });
+    return h('div', { className: 'finder__list' }, [head, list]);
+  }
+
+  function paintColumns(): HTMLElement {
+    // The way down, and what is chosen at the end of it.
+    const leaf = chosen();
+    const columns: HTMLElement[] = path.map((item, depth) =>
+      h('div', { className: 'finder__column', attrs: { role: 'listbox', 'aria-label': item.name } }, sortedByName(item).map((child) => {
+        const row = h('button', {
+          className: 'finder__row',
+          attrs: { type: 'button', role: 'option', 'aria-selected': String(path[depth + 1] === child || (depth === path.length - 1 && leaf === child)) },
+        }, [
+          h('img', { attrs: { src: smallIcon(child.icon), alt: '', width: '16', height: '16', draggable: 'false' } }),
+          h('span', { className: 'finder__name', text: child.name }),
         ]);
-      });
-      row.addEventListener('keydown', (e: KeyboardEvent) => {
-        if (e.key === 'Enter') open(child);
-      });
-      return row;
-    });
-
-    return h('div', { className: 'finder__column', attrs: { role: 'listbox' } }, rows);
+        row.dataset.nodeId = child.id;
+        const choose = () => {
+          const above = path.slice(0, depth + 1);
+          path = child.children ? [...above, child] : above;
+          selected = new Set(child.children ? [] : [child.id]);
+          paint();
+        };
+        row.addEventListener('click', (e) => {
+          // The first click rebuilt the row, so the browser's own dblclick is lost.
+          if (e.detail === 2 && !child.children) open(child);
+          else choose();
+        });
+        row.addEventListener('contextmenu', (e) => {
+          choose();
+          menuOn(e, child);
+        });
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !child.children) {
+            e.preventDefault();
+            open(child);
+          }
+        });
+        return row;
+      })));
+    if (leaf) columns.push(preview(leaf));
+    const el = h('div', { className: 'finder__columns' }, columns);
+    return el;
   }
 
-  /** The rightmost column becomes a preview pane when the selection is a leaf. */
-  function previewPane(node: Node): HTMLElement {
-    return h('div', { className: 'finder__preview' }, [
-      h('img', { attrs: { src: node.icon, alt: '' }, className: 'finder__preview-icon' }),
-      h('div', { className: 'finder__preview-name', text: node.name }),
-      h('div', {
-        className: 'finder__preview-kind',
-        text: node.kind === 'app' ? 'Application' : node.kind === 'folder' ? 'Folder' : 'Document',
-      }),
-      node.size ? h('div', { className: 'finder__preview-kind', text: node.size }) : null,
-      node.detail ? h('p', { className: 'finder__preview-detail', text: node.detail }) : null,
-      node.appId
-        ? (() => {
-            const b = h('button', { className: 'btn-aqua', text: 'Open', attrs: { type: 'button' } });
-            b.addEventListener('click', () => open(node));
-            return b;
-          })()
-        : null,
+  const sortedByName = (item: Item) => [...(item.children ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+
+  /** What the last column says about something that is not a folder. */
+  function preview(item: Item): HTMLElement {
+    const day = item.modified.split(',')[0];
+    const lines = [
+      `Kind:  ${KINDS[item.kind]}`,
+      item.size && `Size:  ${item.size}`,
+      `Created:  ${day}`,
+      `Modified:  ${day}`,
+    ].filter(Boolean) as string[];
+    return h('div', { className: 'finder__column finder__preview' }, [
+      h('img', { className: 'finder__previewicon', attrs: { src: item.icon, alt: '', width: '128', height: '128' } }),
+      h('div', { className: 'finder__facts' }, [
+        ...lines.map((text) => h('div', { text })),
+        item.detail ? h('p', { text: item.detail }) : null,
+      ]),
     ]);
   }
 
-  function paintIcons(parent: Node): HTMLElement {
-    return h(
-      'div',
-      { className: 'finder__icons' },
-      (parent.children ?? []).map((child) => {
-        const tile = h('button', { className: 'finder__tile', attrs: { type: 'button' } });
-        tile.dataset.nodeId = child.id;
-        tile.append(
-          h('img', { attrs: { src: child.icon, alt: '' } }),
-          h('span', { text: child.name }),
-        );
-        tile.addEventListener('dblclick', () => (child.children ? select(path.length - 1, child) : open(child)));
-        tile.addEventListener('click', () => tile.focus());
-        return tile;
-      }),
-    );
+  /** Columns share the window evenly, as many as are at least their usual width. */
+  function fitColumns(): void {
+    const width = body.clientWidth;
+    if (!width) return;
+    body.style.setProperty('--column', `${width / Math.max(1, Math.round(width / COLUMN_WIDTH))}px`);
   }
 
-  function paintList(parent: Node): HTMLElement {
-    const header = h('div', { className: 'finder__listhead' }, [
-      h('span', { text: 'Name' }),
-      h('span', { text: 'Size' }),
-      h('span', { text: 'Kind' }),
-    ]);
-    const rows = (parent.children ?? []).map((child) => {
-      const row = h('button', { className: 'finder__listrow', attrs: { type: 'button' } });
-      row.dataset.nodeId = child.id;
-      row.append(
-        h('span', { className: 'finder__name' }, [
-          h('img', { attrs: { src: child.icon, alt: '' } }),
-          h('span', { text: child.name }),
-        ]),
-        h('span', { text: child.size ?? '--' }),
-        h('span', { text: child.kind === 'app' ? 'Application' : child.kind === 'folder' ? 'Folder' : 'Document' }),
-      );
-      row.addEventListener('dblclick', () => (child.children ? select(path.length - 1, child) : open(child)));
-      return row;
-    });
-    return h('div', { className: 'finder__list' }, [header, ...rows]);
-  }
-
-  function paint(record = true): void {
-    if (record) history.push([...path]);
-
+  function paint(): void {
     back.disabled = history.length === 0;
-    for (const b of viewSwitch.querySelectorAll<HTMLButtonElement>('.finder__view')) {
-      b.setAttribute('aria-pressed', String(b.dataset.view === view));
-    }
-
-    const current = path[path.length - 1]!;
-    columns.dataset.view = view;
-
+    for (const b of views.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.view === view));
+    body.dataset.view = view;
+    body.replaceChildren(view === 'icon' ? paintIcons() : view === 'list' ? paintList() : paintColumns());
     if (view === 'column') {
-      const panes: HTMLElement[] = [];
-      for (let depth = 0; depth < path.length; depth++) {
-        const node = path[depth]!;
-        if (node.children) panes.push(columnFor(node, depth));
-      }
-      const leaf = path[path.length - 1]!;
-      if (!leaf.children) panes.push(previewPane(leaf));
-      columns.replaceChildren(...panes);
-      columns.scrollLeft = columns.scrollWidth;
-    } else if (view === 'icon') {
-      const folder = current.children ? current : path[path.length - 2] ?? ROOT;
-      columns.replaceChildren(paintIcons(folder));
-    } else {
-      const folder = current.children ? current : path[path.length - 2] ?? ROOT;
-      columns.replaceChildren(paintList(folder));
+      fitColumns();
+      body.firstElementChild!.scrollLeft = 1e6;
     }
-
-    const folder = current.children ? current : path[path.length - 2] ?? ROOT;
-    const count = folder.children?.length ?? 0;
+    const count = folder().children?.length ?? 0;
     statusBar.textContent = `${count} item${count === 1 ? '' : 's'}, 21.7 GB available`;
+    statusBar.hidden = !status;
+    ctx.window?.setTitle(folder().name, smallIcon(folder().icon));
   }
 
-  container.append(h('div', { className: 'finder' }, [toolbar, columns, statusBar]));
-  paint(false);
+  /* ------------------------------------------------------------ Go To Folder */
+
+  function askFolder(): void {
+    container.querySelector('.goto')?.remove();
+    const field = h('input', { attrs: { type: 'text', 'aria-label': 'Go to the folder:' } });
+    const shut = () => sheet.remove();
+    const go = () => {
+      const found = placeAt(field.value);
+      if (!found) return field.select();
+      shut();
+      goTo(found);
+    };
+    const goButton = aquaButton('Go', go, { isDefault: true });
+    const sheet = h('div', { className: 'goto', attrs: { role: 'dialog', 'aria-label': 'Go To Folder' } }, [
+      h('label', { text: 'Go to the folder:' }),
+      field,
+      h('div', { className: 'goto__buttons' }, [aquaButton('Cancel', shut), goButton]),
+    ]);
+    sheet.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') go();
+      if (e.key === 'Escape') shut();
+      e.stopPropagation();
+    });
+    container.append(sheet);
+    field.focus({ preventScroll: true });
+  }
+
+  container.append(toolbar, statusBar, body);
+  paint();
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitColumns);
+  observer?.observe(body);
+
+  const frame = () => container.closest<HTMLElement>('.window');
 
   return {
+    open(what) {
+      const next = PLACES[what];
+      if (!next) return false;
+      goTo(next);
+      return true;
+    },
+    menus: () =>
+      finderMenus({
+        openFolder: (what) => ctx.openApp('finder', what),
+        close: ctx.closeSelf,
+        window: {
+          view,
+          toolbar: frame()?.dataset.toolbarHidden !== 'true',
+          status,
+          canOpen: selected.size > 0,
+          canGoUp: path.length > 1,
+          setView,
+          toggleToolbar: () => frame()?.querySelector<HTMLButtonElement>('.window__lozenge')?.click(),
+          toggleStatus: () => {
+            status = !status;
+            paint();
+          },
+          open: () => open(chosen()),
+          selectAll: () => {
+            selected = new Set((folder().children ?? []).map((i) => i.id));
+            if (view === 'column') paint();
+            else mark();
+          },
+          goTo: askFolder,
+        },
+      }),
     unmount() {
+      observer?.disconnect();
       container.innerHTML = '';
+      container.classList.remove('finder');
       container.removeAttribute('style');
     },
   };
