@@ -33,14 +33,16 @@ const lock = (y: number) => at(h('div', { className: 'pref__lock' }, [h('i'), hi
 
 const APPEARANCES: [string, string][] = [['blue', 'Blue'], ['graphite', 'Graphite']];
 const COLOURS: [string, string][] = [
-  ['graphite', 'Graphite'], ['silver', 'Silver'], ['blue', 'Blue'], ['gold', 'Gold'],
-  ['red', 'Red'], ['orange', 'Orange'], ['green', 'Green'], ['purple', 'Purple'],
+  ['graphite', 'Graphite'], ['silver', 'Silver'], ['blue', 'Blue'], ['yellow', 'Yellow'],
+  ['orange', 'Orange'], ['green', 'Green'], ['purple', 'Purple'],
 ];
 
 function general({ prefs }: AppContext): HTMLElement[] {
-  const swatched = (select: HTMLSelectElement) => {
-    const swatch = h('i', { className: 'pref__swatch' });
-    const paint = () => { swatch.dataset.colour = select.value; };
+  // An appearance's swatch is shaded like a button of it, a highlight's is flat.
+  const swatched = (select: HTMLSelectElement, sheen: '' | 'sheen-') => {
+    const swatch = h('i', { className: 'swatch' });
+    const paint = () => { swatch.dataset.colour = sheen + select.value; };
+    for (const o of select.options) o.dataset.swatch = sheen + o.value;
     select.addEventListener('change', paint);
     paint();
     select.style.paddingLeft = '36px';
@@ -48,11 +50,12 @@ function general({ prefs }: AppContext): HTMLElement[] {
   };
   const appearance = choose(prefs, 'appearance', 'Appearance', APPEARANCES);
   const highlight = choose(prefs, 'highlight', 'Highlight color', COLOURS);
+  if (!highlight.value) highlight.value = 'graphite';
   appearance.style.width = highlight.style.width = '207px';
   return [
-    name('Appearance:', 228, 18), at(swatched(appearance), 235, 16),
+    name('Appearance:', 228, 18), at(swatched(appearance, 'sheen-'), 235, 16),
     at(hint('for the overall look of buttons, menus and windows'), 236, 42),
-    name('Highlight color:', 227, 74), at(swatched(highlight), 235, 72),
+    name('Highlight color:', 227, 74), at(swatched(highlight, ''), 235, 72),
     at(hint('for selected text and lists'), 236, 98),
     rule(12, 130, 570),
     name('Click in the scroll bar to:', 227, 148),

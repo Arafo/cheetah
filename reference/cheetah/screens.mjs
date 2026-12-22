@@ -55,6 +55,7 @@ const applications = (p) => p.locator('[data-place="applications"]').click();
 const prefs = (...steps) => then(closeAll, dock('System Preferences'), place(53, 65), ...steps, settle());
 // Another window shows round the edges of the captured one.
 const BEHIND = [[640, 50, 670, 430], [35, 345, 670, 430]];
+const GRAPHITE = { prefs: { appearance: 'graphite' } };
 const FINDER = [240, 90, 830, 560];
 
 /*
@@ -146,6 +147,16 @@ export const SCREENS = {
   'sp-date': { shot: 'sp-date', at: '15:57:15', area: [35, 50, 670, 515], go: prefs(press('Date & Time')), skip: [[640, 50, 670, 545]] },
   'sp-startup': { shot: 'sp-startup', at: '15:46', area: [35, 50, 670, 375], go: prefs(press('Startup Disk')), skip: [[640, 50, 670, 430], [60, 150, 635, 290], [530, 310, 640, 345]] },
   'sp-general': { shot: 'sp-general', at: '15:46', area: [35, 50, 670, 380], go: prefs(press('General')), skip: BEHIND },
+  // The same again in Graphite. The Finder's window is behind the preferences, and they behind it.
+  'g-menubar': { ...GRAPHITE, shot: 'graphite-general', at: '17:15', area: [0, 0, 1024, 50], go: prefs() },
+  'g-general': { ...GRAPHITE, shot: 'graphite-general', at: '17:15', area: [53, 65, 648, 348], go: prefs(press('General')) },
+  'g-popup': { ...GRAPHITE, shot: 'graphite-popup', at: '17:15', area: [230, 130, 580, 200], skip: [[378, 178, 394, 200]], go: prefs(press('General'), (p) => p.locator('[data-pref="appearance"]').click(), (p) => p.mouse.move(900, 600)) },
+  'g-sysprefs': { ...GRAPHITE, shot: 'graphite-sysprefs', at: '17:15', area: [53, 65, 648, 398], go: prefs() },
+  'g-dock': { ...GRAPHITE, shot: 'graphite-dock', at: '17:16', area: [53, 65, 648, 365], go: prefs(press('Dock')) },
+  'g-date': { ...GRAPHITE, shot: 'graphite-date', at: '17:16:33', area: [53, 65, 648, 519], go: prefs(press('Date & Time')) },
+  'g-update': { ...GRAPHITE, shot: 'graphite-update', at: '17:16', area: [53, 65, 648, 412], go: prefs(press('Software Update')) },
+  'g-list': { ...GRAPHITE, shot: 'graphite-list', at: '17:17', area: [260, 105, 803, 532], go: finder('List', applications), tweak: `${listRows} document.querySelectorAll('.finder__listrow')[2].setAttribute('aria-selected', 'true')`, skip: [[290, 200, 310, 532], [470, 110, 492, 125], [440, 516, 560, 520]] },
+  'g-menu': { ...GRAPHITE, shot: 'graphite-menu', at: '17:17', area: [0, 0, 231, 305], skip: [[88, 98, 104, 120], [53, 65, 231, 94], [53, 116, 231, 305]], go: then(closeAll, (p) => p.locator('.menubar__apple').click(), (p) => p.mouse.move(90, 104), settle(700)) },
 };
 
 export const golden = (name) => fs.readFileSync(path.join(SHOTS, `${SCREENS[name].shot ?? name}.png`));

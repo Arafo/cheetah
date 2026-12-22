@@ -10,6 +10,9 @@
   line-height: 18px;
   pointer-events: auto;
 }
+/* Opened from a pop-up button it has a hairline round it. */
+.menu--popup { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22), 0 8px 12px rgba(0, 0, 0, 0.447); }
+.menu--popup > .menu__item::before { left: 6px !important; }
 .menu--sub { display: none; top: -4px; left: 100%; }
 
 .menu__item {

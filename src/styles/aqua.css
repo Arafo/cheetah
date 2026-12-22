@@ -9,6 +9,8 @@ html, body {
   color: #1a1a1a;
   -webkit-font-smoothing: antialiased;
 }
+/* See the color-scheme tag in index.html. */
+body { color-scheme: light; }
 
 #root { height: 100%; }
 
@@ -81,6 +83,7 @@ textarea:focus {
   height: 22px;
   border: 0 solid transparent;
   border-image: url("../aqua/titlebar.png") 0 12 fill / 0 12px stretch;
+  background: var(--painted);
 }
 /* The art is three quarters opaque: what is behind a background window shows through. */
 .window[data-focused="false"] .window__titlebar { border-image-source: url("../aqua/titlebar-off.png"); }
@@ -226,6 +229,8 @@ textarea:focus {
    the arrows are what is left of Apple's 28px pieces.
    =========================================================================== */
 
+/* Every cap here and below is a multiple of 4 wide: whole pixels on a screen scaled by a
+   quarter, a half or three, so no hairline shows between it and the stretched part. */
 .desktop ::-webkit-scrollbar { width: 15px; height: 15px; }
 .desktop ::-webkit-scrollbar-track {
   border: 0 solid transparent;
@@ -239,13 +244,13 @@ textarea:focus {
 .desktop ::-webkit-scrollbar-thumb {
   min-height: 34px;
   border: 0 solid transparent;
-  border-width: 17px 0;
-  border-image: var(--art-scroll-thumb-v) 17 0 fill stretch;
+  border-width: 16px 0;
+  border-image: var(--art-scroll-thumb-v) 16 0 fill stretch;
 }
 .desktop ::-webkit-scrollbar-thumb:horizontal {
   min-width: 34px;
-  border-width: 0 17px;
-  border-image: var(--art-scroll-thumb-h) 0 17 fill stretch;
+  border-width: 0 16px;
+  border-image: var(--art-scroll-thumb-h) 0 16 fill stretch;
 }
 .desktop .window[data-focused="false"] ::-webkit-scrollbar-thumb:vertical { border-image-source: url("../aqua/scroll-thumb-v-off.png"); border-image-slice: 13 0 fill; border-width: 13px 0; }
 .desktop .window[data-focused="false"] ::-webkit-scrollbar-thumb:horizontal { border-image-source: url("../aqua/scroll-thumb-h-off.png"); border-image-slice: 0 13 fill; border-width: 0 13px; }
@@ -265,7 +270,30 @@ textarea:focus {
 .desktop ::-webkit-scrollbar-corner { background: #fff url("../aqua/grow.png") 0 -15px; }
 
 /* What scrolls in the bottom right corner of a window stops short of the grow box. */
-.window:has(> .window__grow) :is(.window__body, .term, .grows)::-webkit-scrollbar-button:vertical:end:increment:enabled { height: 31px; }
+.window:has(> .window__grow) :is(.window__body, .term, .grows)::-webkit-scrollbar-button:vertical:end:increment:enabled { height: 31px; border-bottom: 15px solid transparent; background-clip: padding-box; }
+
+/* Below that button the window itself shows, stripes and all. */
+.window__body::-webkit-scrollbar { background: var(--stripes) 0 var(--stripe, 0) / 100% 4px; }
+
+/* The same bars as boxes, where a browser will not dress its own (bars.ts). */
+.window__bars { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.bar { position: absolute; z-index: 1; display: block; border: 0 solid transparent; }
+.bar::before, .bar::after, .bar b { content: ""; position: absolute; display: block; }
+.bar--v { border-image: url("../aqua/scroll-track-v.png") 12 0 fill / 12px 0 stretch; background: var(--painted); }
+.bar--h { border-image: url("../aqua/scroll-track-h.png") 0 12 fill / 0 12px stretch; background: var(--painted); }
+.bar--v::before { top: 0; width: 15px; height: 16px; background: var(--art-scroll-up) 0 0 no-repeat; }
+.bar--v::after { bottom: 0; width: 15px; height: 16px; background: var(--art-scroll-down) 0 -12px no-repeat; }
+.bar--h::before { left: 0; width: 16px; height: 15px; background: var(--art-scroll-left) 0 0 no-repeat; }
+.bar--h::after { right: 0; width: 16px; height: 15px; background: var(--art-scroll-right) -12px 0 no-repeat; }
+.bar--v b { width: 15px; border: 0 solid transparent; border-image: var(--art-scroll-thumb-v) 16 0 fill / 16px 0 stretch; background: var(--painted); }
+.bar--h b { height: 15px; border: 0 solid transparent; border-image: var(--art-scroll-thumb-h) 0 16 fill / 0 16px stretch; background: var(--painted); }
+.window[data-focused="false"] .bar--v b { border-image: url("../aqua/scroll-thumb-v-off.png") 13 0 fill / 13px 0 stretch; }
+.window[data-focused="false"] .bar--h b { border-image: url("../aqua/scroll-thumb-h-off.png") 0 13 fill / 0 13px stretch; }
+.bar[data-empty]::before, .bar[data-empty]::after { content: none; }
+.bar--v[data-empty] { border-image: none; background: url("../aqua/scroll-empty-v.png"); }
+.bar--h[data-empty] { border-image: none; background: url("../aqua/scroll-empty-h.png"); }
+.bar--foot { width: 15px; height: 15px; }
+.bar--corner { width: 15px; height: 15px; background: #fff url("../aqua/grow.png") 0 -15px; }
 
 /* Firefox has none of the above; this is the nearest it offers. */
 @supports not selector(::-webkit-scrollbar) {
@@ -283,7 +311,7 @@ textarea:focus {
   padding: 0 14px;
   border: 0 solid transparent;
   border-image: var(--art-button) 0 20 fill / 0 20px / 4px 6px 8px stretch;
-  background: none;
+  background: var(--painted);
   font: 13px/19px var(--font-ui);
   white-space: nowrap;
   text-align: center;
@@ -300,6 +328,7 @@ textarea:focus {
   z-index: -1;
   border: 0 solid transparent;
   border-image: var(--art-button-default) 0 20 fill / 0 20px / 4px 6px 8px stretch;
+  background: var(--painted);
   animation: aqua-pulse 1.4s ease-in-out infinite alternate;
 }
 .btn-aqua:active:not(:disabled) { border-image-source: var(--art-button-pressed); }
@@ -317,11 +346,12 @@ textarea:focus {
   padding: 0 28px 0 8px;
   border: 0 solid transparent;
   border-radius: 0;
-  border-image: var(--art-popup) 0 24 0 9 fill / 0 24px 0 9px / 2px 3px 4px stretch;
-  background: none;
+  border-image: var(--art-popup) 0 24 0 12 fill / 0 24px 0 12px / 2px 3px 4px stretch;
+  background: var(--painted);
   font: 13px/18px var(--font-ui);
   color: #000;
 }
+.desktop select[data-menu-open] { outline: none !important; }
 .desktop select:active, .desktop select[data-menu-open] { border-image-source: var(--art-popup-pressed); }
 .window[data-focused="false"] select { border-image-source: var(--art-popup-inactive); }
 .desktop select:disabled { border-image-source: var(--art-popup-disabled); color: rgba(0, 0, 0, 0.5); }
@@ -362,6 +392,7 @@ textarea:focus {
   margin-bottom: 5px;
   border: 0 solid transparent;
   border-image: url("../aqua/slider-track.png") 0 4 fill / 0 4px stretch;
+  background: var(--painted);
 }
 .desktop input[type="range"]::-webkit-slider-thumb {
   appearance: none;
@@ -370,9 +401,30 @@ textarea:focus {
   margin-top: -5px;
   border: 0 solid transparent;
   border-image: var(--art-slider-thumb) 0 0 66 fill / 0 / 0 2px stretch;
+  background: var(--painted);
 }
 .desktop input[type="range"]:active::-webkit-slider-thumb { border-image-slice: 22 0 44 fill; }
 .desktop input[type="range"]:disabled::-webkit-slider-thumb { border-image-slice: 44 0 22 fill; }
+/* Firefox has its own names for the two, and centres the thumb by itself. */
+.desktop input[type="range"]::-moz-range-track {
+  height: 7px;
+  transform: translateY(-3px);
+  border: 0 solid transparent;
+  border-image: url("../aqua/slider-track.png") 0 4 fill / 0 4px stretch;
+  background: none;
+}
+.desktop input[type="range"]::-moz-range-thumb {
+  /* Over the track, which its transform would otherwise lift above it. */
+  transform: translateY(0);
+  width: 15px;
+  height: 22px;
+  border: 0 solid transparent;
+  border-radius: 0;
+  border-image: var(--art-slider-thumb) 0 0 66 fill / 0 / 0 2px stretch;
+  background: none;
+}
+.desktop input[type="range"]:active::-moz-range-thumb { border-image-slice: 22 0 44 fill; }
+.desktop input[type="range"]:disabled::-moz-range-thumb { border-image-slice: 44 0 22 fill; }
 .desktop input[type="range"]:focus-visible { outline: 1px dotted #000; }
 
 .desktop :is(input[type="text"], input[type="search"], input:not([type]), textarea) {

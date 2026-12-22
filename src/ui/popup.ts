@@ -4,6 +4,8 @@ import type { MenuItem } from '../system/Menu';
 export interface Choice {
   value: string;
   label: string;
+  /** A colour to show beside it: see `.swatch` in sysprefs.css. */
+  swatch?: string;
 }
 
 /** Opens a list of choices over `button`, with the current one where the button is. */
@@ -14,16 +16,18 @@ export function pickFrom(button: HTMLElement, choices: Choice[], now: string, on
     kind: 'item',
     label: c.label,
     checked: c.value === now,
+    ...(c.swatch ? { swatch: c.swatch } : {}),
     action: () => onPick(c.value),
   }));
   const menu = openMenu({
-    x: Math.round(rect.left) - 13,
-    y: Math.round(rect.top) - 4 - at * 19,
+    x: Math.round(rect.left) - 14,
+    y: Math.round(rect.top) - 2 - at * 19,
     items,
     owner: button,
     held: true,
   });
-  menu.el.style.minWidth = `${Math.round(rect.width) + 5}px`;
+  menu.el.classList.add('menu--popup');
+  menu.el.style.minWidth = `${Math.round(rect.width) + 6}px`;
 }
 
 /**
@@ -37,7 +41,7 @@ export function popUp(select: HTMLSelectElement): HTMLSelectElement {
     select.focus({ preventScroll: true });
     pickFrom(
       select,
-      [...select.options].map((o) => ({ value: o.value, label: o.textContent ?? '' })),
+      [...select.options].map((o) => ({ value: o.value, label: o.textContent ?? '', ...(o.dataset.swatch ? { swatch: o.dataset.swatch } : {}) })),
       select.value,
       (value) => {
         if (value === select.value) return;

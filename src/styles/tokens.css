@@ -1,5 +1,8 @@
 /* The desktop's shared values. The phone uses --font-ui and nothing else from here. */
 :root {
+  /* Paints nothing. Safari skips a box whose only decoration is a border-image on a border of
+     no width once the window has a scrolling layer; any background at all stops that. */
+  --painted: linear-gradient(transparent, transparent);
   --font-ui: "Lucida Grande", "Lucida Sans Unicode", "Lucida Sans", Geneva, Verdana, sans-serif;
   --text: #000000;
   --text-dim: #555;

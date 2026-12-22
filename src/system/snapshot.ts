@@ -5,6 +5,8 @@
  * Such an SVG may load nothing, so the style sheets go inside it and every picture they
  * or the window use is written out as data. Each address is read once and kept.
  */
+import { bars } from './bars';
+
 const asData = new Map<string, Promise<string>>();
 
 function dataUrl(address: string): Promise<string> {
@@ -66,6 +68,8 @@ export async function pictureOf(el: HTMLElement, front = true): Promise<HTMLCanv
     // What a copy of the markup leaves out: typed text, scroll, drawings, other pages.
     const [was, now] = [[el, ...el.querySelectorAll<HTMLElement>('*')], [copy, ...copy.querySelectorAll<HTMLElement>('*')]];
     const pictures: Promise<void>[] = [];
+    const layer = document.createElement('div');
+    layer.className = 'window__bars';
     was.forEach((from, i) => {
       const to = now[i]!;
       if (from instanceof HTMLInputElement) {
@@ -91,6 +95,14 @@ export async function pictureOf(el: HTMLElement, front = true): Promise<HTMLCanv
       if (inline?.includes('url(')) {
         pictures.push(inlined(inline, document.baseURI).then((s) => to.setAttribute('style', s)));
       }
+      const drawn = bars(from, el);
+      if (drawn.length) {
+        const pad = getComputedStyle(from);
+        to.style.overflow = 'hidden';
+        to.style.paddingRight = `${parseFloat(pad.paddingRight) + from.offsetWidth - from.clientWidth}px`;
+        to.style.paddingBottom = `${parseFloat(pad.paddingBottom) + from.offsetHeight - from.clientHeight}px`;
+        layer.append(...drawn);
+      }
       if (from.scrollTop || from.scrollLeft) {
         to.style.overflow = 'hidden';
         for (const child of to.children) {
@@ -98,6 +110,8 @@ export async function pictureOf(el: HTMLElement, front = true): Promise<HTMLCanv
         }
       }
     });
+    copy.querySelector('.window__bars')?.remove();
+    copy.append(layer);
     const root = document.documentElement;
     const vite = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]');
     const [css] = await Promise.all([inlined(sheetText(), vite?.href ?? document.baseURI), ...pictures]);
@@ -111,8 +125,10 @@ export async function pictureOf(el: HTMLElement, front = true): Promise<HTMLCanv
     page.append(style, copy);
 
     const density = window.devicePixelRatio || 1;
+    // At its own size: the canvas does the enlarging, since Safari misplaces what scrolls or is
+    // clipped inside a foreignObject that a viewBox has scaled.
     const svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${w * density}" height="${h * density}" viewBox="0 0 ${w} ${h}">` +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
       `<foreignObject width="${w}" height="${h}">${new XMLSerializer().serializeToString(page)}</foreignObject></svg>`;
     const img = new Image();
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

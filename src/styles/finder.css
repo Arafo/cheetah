@@ -27,26 +27,37 @@
   display: flex;
   width: 70px;
   height: 20px;
-  border: 0 solid transparent;
-  border-image: var(--art-segments) 0 9 fill / 0 9px / 2px 3px 4px stretch;
 }
-.finder__view { position: relative; width: 24px; height: 20px; padding: 0; border: 0 solid transparent; background: none; }
-.finder__view + .finder__view { width: 23px; }
-.finder__view:last-child { width: 23px; }
-/* The chosen one is blue, with the round end only if it is an end. */
+/* The artwork overhangs the buttons by its shadow. */
+.finder__views::before {
+  content: "";
+  position: absolute;
+  inset: -2px -3px -4px;
+  border: 0 solid transparent;
+  border-image: var(--art-segments) 0 12 fill / 0 12px stretch;
+  background: var(--painted);
+}
+.finder__view { position: relative; width: 23px; height: 20px; padding: 0; border: 0 solid transparent; background: none; }
+.finder__view + .finder__view { padding-left: 1px; }
+.finder__view:last-child { width: 24px; }
+/* The chosen one is blue, with the round end only if it is an end. The shadow stays the white one's. */
 .finder__view[aria-pressed="true"]::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 -3px;
   border: 0 solid transparent;
-  border-image: var(--art-segments-on) 0 24 0 9 fill / 0 0 0 9px / 2px 0 4px 3px stretch;
+  border-image: var(--art-segments-on) 2 28 4 12 fill / 0 0 0 12px stretch;
+  background: var(--painted);
 }
-.finder__view[data-view="list"][aria-pressed="true"]::before { border-image: var(--art-segments-on) 0 28 0 19 fill / 0 / 2px 0 4px stretch; }
-.finder__view[data-view="column"][aria-pressed="true"]::before { border-image: var(--art-segments-on) 0 9 0 38 fill / 0 9px 0 0 / 2px 3px 4px 0 stretch; }
-.finder__view::after { content: ""; position: absolute; left: 7px; top: 5px; width: 13px; height: 10px; background: url("../aqua/view-icon.png") no-repeat; }
-.finder__view[data-view="list"]::after { left: 5px; background-image: url("../aqua/view-list.png"); }
-.finder__view[data-view="column"]::after { left: 4px; background-image: url("../aqua/view-column.png"); }
-.finder__view + .finder__view { box-shadow: -1px 0 0 rgba(0, 0, 0, 0.2); clip-path: inset(1px 0 1px -1px); }
+.finder__view[data-view="list"][aria-pressed="true"]::before { inset: 0 0 0 1px; border-image: var(--art-segments-on) 2 28 4 10 fill / 0 stretch; }
+.finder__view[data-view="column"][aria-pressed="true"]::before { inset: 0 -3px 0 1px; border-image: var(--art-segments-on) 2 12 4 28 fill / 0 12px 0 0 stretch; }
+/* The line between two of them, as dark as it is on each of its 20 rows. */
+.finder__view + .finder__view {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0% 5%, rgba(0, 0, 0, 0.17) 5% 10%, rgba(0, 0, 0, 0.12) 10% 15%, rgba(0, 0, 0, 0.15) 15% 20%, rgba(0, 0, 0, 0.2) 20% 25%, rgba(0, 0, 0, 0.29) 25% 30%, rgba(0, 0, 0, 0.33) 30% 35%, rgba(0, 0, 0, 0.33) 35% 40%, rgba(0, 0, 0, 0.32) 40% 45%, rgba(0, 0, 0, 0.3) 45% 50%, rgba(0, 0, 0, 0.27) 50% 55%, rgba(0, 0, 0, 0.24) 55% 60%, rgba(0, 0, 0, 0.2) 60% 65%, rgba(0, 0, 0, 0.19) 65% 70%, rgba(0, 0, 0, 0.18) 70% 75%, rgba(0, 0, 0, 0.15) 75% 80%, rgba(0, 0, 0, 0.13) 80% 85%, rgba(0, 0, 0, 0.13) 85% 90%, rgba(0, 0, 0, 0.13) 90% 95%, rgba(0, 0, 0, 0.13) 95% 100%) 0 0 / 1px 100% no-repeat;
+}
+.finder__view::after { content: ""; position: absolute; left: 7px; top: 5px; width: 13px; height: 10px; background: url("../aqua/view-icon.png") no-repeat; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
+.finder__view[data-view="list"]::after { left: 6px; background-image: url("../aqua/view-list.png"); }
+.finder__view[data-view="column"]::after { left: 5px; background-image: url("../aqua/view-column.png"); }
 
 .finder__divider { position: absolute; left: 140px; top: 3px; width: 1px; height: 50px; background: repeating-linear-gradient(180deg, #000 0 1px, transparent 1px 3px); }
 
@@ -84,7 +95,7 @@
 .finder__listhead, .finder__listrow { display: flex; }
 .finder__listrow { min-width: 551px; }
 .finder__list { overflow: hidden; }
-.finder__listhead { min-width: 566px; flex: 0 0 17px; border-bottom: 0; box-shadow: inset 0 -1px #454545; }
+.finder__listhead { min-width: 566px; flex: 0 0 17px; background: linear-gradient(#454545, #454545) 0 100% / 100% 1px no-repeat; }
 .finder__col { position: relative; height: 16px; padding: 0; border: 0; text-align: left; white-space: nowrap; background: url("../aqua/header.png"); font: 12px/16px var(--font-ui) !important; }
 .finder__col:not(:last-child)::after { content: ""; position: absolute; right: 0; top: 0; width: 1px; height: 16px; background: rgba(0, 0, 0, 0.19); }
 .finder__col[aria-pressed="true"] { background: var(--art-header-on); }
@@ -105,7 +116,10 @@
 .finder__arrow { position: absolute; left: 8px; top: 3px; width: 13px; height: 13px; padding: 0; border: 0; background: url("../aqua/disclosure.png"); }
 .finder__arrow[aria-expanded="true"] { background-position-y: -52px; }
 .finder__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.finder__listrow[aria-selected="true"] { background: var(--highlight); }
+/* Selected: behind the name and no more, and the icon at half its brightness. */
+.finder__listrow .finder__name { height: 16px; margin: 2px 0 1px -2px; padding: 0 2px; line-height: 16px; }
+.finder__listrow[aria-selected="true"] .finder__name { background: var(--highlight); }
+.finder__listrow[aria-selected="true"] img { filter: brightness(0.5); }
 .finder__listrow:focus-visible { outline: 1px dotted #000; outline-offset: -1px; }
 
 /* ----------------------------------------------------------------- columns */

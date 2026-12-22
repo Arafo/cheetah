@@ -27,6 +27,7 @@ export interface Prefs {
   /** Finder Preferences: how big the desktop's icons are, in px. */
   desktopIconSize: number;
   /** Behind selected text and rows. */
+  /** Empty until one is chosen: 10.0 then says Graphite and paints a plain grey. */
   highlight: string;
   wallpaper: string;
   centeredAppleMenu: boolean;
@@ -58,7 +59,7 @@ export const DEFAULT_PREFS: Prefs = {
   dockAnimateOpening: true,
   desktopDisks: true,
   desktopIconSize: 48,
-  highlight: 'graphite',
+  highlight: '',
   wallpaper: 'aqua-blue',
   centeredAppleMenu: false,
   hasBooted: false,

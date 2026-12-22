@@ -290,7 +290,7 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
     const p = prefs.get();
     document.documentElement.dataset.appearance = p.appearance;
     desktop.style.backgroundImage = wallpaperCss(p.wallpaper);
-    desktop.style.setProperty('--highlight', HIGHLIGHTS[p.highlight] ?? HIGHLIGHTS['graphite']!);
+    desktop.style.setProperty('--highlight', HIGHLIGHTS[p.highlight] ?? '#c2c2c2');
     disk.hidden = !p.desktopDisks;
     disk.style.setProperty('--size', `${p.desktopIconSize}px`);
   };
@@ -332,12 +332,11 @@ export function createAquaShell(opts: AquaShellOptions): AquaShell {
 
 /** What the General pane calls each highlight colour, and what it is behind text. */
 export const HIGHLIGHTS: Record<string, string> = {
-  graphite: '#c2c2c2',
-  silver: '#dedede',
-  blue: '#b5d5ff',
-  gold: '#fbed9e',
-  red: '#ffb6b6',
-  orange: '#ffd4a1',
-  green: '#c3f991',
-  purple: '#d3bef9',
+  graphite: '#a5b2c1',
+  silver: '#c3c3c3',
+  blue: '#87b9e7',
+  yellow: '#fffa4f',
+  orange: '#ffcd53',
+  green: '#b7e868',
+  purple: '#c39ce0',
 };

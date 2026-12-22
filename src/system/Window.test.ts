@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { WindowManager } from './WindowManager';
-import { createWindowElement } from './Window';
+import { createWindowElement, whole } from './Window';
 
 let wm: WindowManager;
 let id: string;
@@ -9,6 +9,20 @@ beforeEach(() => {
   document.body.innerHTML = '';
   wm = new WindowManager({ desktop: { w: 1440, h: 900 }, menuBarHeight: 22 });
   id = wm.open({ appId: 'resume', title: 'Résumé', size: { w: 400, h: 300 }, minSize: { w: 200, h: 120 } });
+});
+
+describe('whole', () => {
+  it('ends on a pixel of the page and of the screen alike', () => {
+    expect(whole(62.4, 1)).toBe('62px');
+    expect(whole(62.4, 2)).toBe('62px');
+    expect(whole(561.2, 1.5)).toBe('562px');
+    expect(whole(62.4, 1.25)).toBe('64px');
+  });
+
+  it('moves by the pixels of the screen while it is dragged', () => {
+    expect(whole(62.4, 2, true)).toBe('62.5px');
+    expect(whole(41, 1.25, true)).toBe('40.8px');
+  });
 });
 
 describe('createWindowElement', () => {

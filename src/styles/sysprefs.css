@@ -23,14 +23,19 @@
 .ends { display: flex; justify-content: space-between; margin: 3px -13px 0 -12px; font-size: 10px; line-height: 13px; }
 .ends span { width: 40px; text-align: center; white-space: nowrap; }
 
-.pref__swatch { position: absolute; left: 6px; top: 3px; width: 24px; height: 12px; box-sizing: border-box; border: 1px solid rgba(0, 0, 0, 0.2); background: linear-gradient(180deg, #8fbdf0, #5d9ae0 45%, #7cb4f0 55%, #a9d8ff); pointer-events: none; }
-.pref__swatch[data-colour="graphite"] { background: #a2adbd; }
-.pref__swatch[data-colour="silver"] { background: #d0d0d0; }
-.pref__swatch[data-colour="gold"] { background: #f2d64b; }
-.pref__swatch[data-colour="red"] { background: #f07070; }
-.pref__swatch[data-colour="orange"] { background: #f5a34a; }
-.pref__swatch[data-colour="green"] { background: #7ed957; }
-.pref__swatch[data-colour="purple"] { background: #b08ae6; }
+/* The colour beside a name, in a pop-up button and in its menu. */
+.swatch { box-sizing: border-box; width: 24px; height: 12px; border: 1px solid #949fad; background: #a5b2c1; }
+.pref .swatch { position: absolute; left: 6px; top: 4px; pointer-events: none; }
+.menu__item > .swatch { flex: none; margin: 3px 6px 0 -2px; }
+.swatch[data-colour="silver"] { border-color: #afafaf; background: #c3c3c3; }
+.swatch[data-colour="blue"] { border-color: #79a6cf; background: #87b9e7; }
+.swatch[data-colour="yellow"] { border-color: #e5e046; background: #fffa4f; }
+.swatch[data-colour="orange"] { border-color: #e5b84a; background: #ffcd53; }
+.swatch[data-colour="green"] { border-color: #a4d05d; background: #b7e868; }
+.swatch[data-colour="purple"] { border-color: #af8cc9; background: #c39ce0; }
+.swatch[data-colour^="sheen-"] { border: 0; box-shadow: inset 1px 0 rgba(0, 60, 130, 0.38), inset -1px 0 rgba(0, 60, 130, 0.38); }
+.swatch[data-colour="sheen-blue"] { background: linear-gradient(180deg, #6c8ec5 0px 1px, #8bb0d7 1px 2px, #9cbcdf 2px 3px, #9dbfe1 3px 4px, #8ab4e0 4px 5px, #6da3dc 5px 6px, #73a9e1 6px 7px, #80b5ea 7px 8px, #8dbef2 8px 9px, #9acbfd 9px 10px, #a3d2ff 10px 11px, #80b5ea 11px 12px); }
+.swatch[data-colour="sheen-graphite"] { box-shadow: inset 1px 0 rgba(0, 0, 0, 0.2), inset -1px 0 rgba(0, 0, 0, 0.2); background: linear-gradient(180deg, #8f98a2 0px 1px, #aeb5bd 1px 2px, #bec3ca 2px 3px, #bec3ca 3px 4px, #b2bac2 4px 5px, #9ea8b4 5px 6px, #a6aebb 6px 7px, #b3bdc7 7px 8px, #bbc4cf 8px 9px, #c5cdd7 9px 10px, #cfd6e0 10px 11px, #b3bdc7 11px 12px); }
 
 .pref__divider { width: 1px; height: 141px; background: rgba(0, 0, 0, 0.42); }
 .pref__lock { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
@@ -58,7 +63,7 @@
 
 /* Tabs, for any window that has them. */
 .tabs__bar { position: relative; z-index: 1; display: flex; justify-content: center; gap: 2px; height: 23px; }
-.tabs__tab { height: 22px; padding: 0 11px; border: 0 solid transparent; border-image: url("../aqua/tab.png") 0 12 fill / 0 12px / 2px 3px 1px stretch; background: none; font: 13px/21px var(--font-ui) !important; white-space: nowrap; }
+.tabs__tab { height: 22px; padding: 0 11px; border: 0 solid transparent; border-image: url("../aqua/tab.png") 0 12 fill / 0 12px / 2px 3px 1px stretch; background: var(--painted); font: 13px/21px var(--font-ui) !important; white-space: nowrap; }
 .tabs__tab:active { border-image-source: url("../aqua/tab-pressed.png"); }
 .tabs__tab[aria-selected="true"] { border-image: var(--art-tab-on) 0 14 fill / 0 14px / 2px 3px 3px stretch; }
 .window[data-focused="false"] .tabs__tab[aria-selected="true"] { border-image-source: url("../aqua/tab-on-inactive.png"); }

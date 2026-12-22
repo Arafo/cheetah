@@ -1,7 +1,19 @@
 import type { WindowManager } from './WindowManager';
 import { attachDrag, attachResize } from './interactions';
+import { dressBars } from './bars';
 import { playGenie } from './effects';
 import { pictureOf } from './snapshot';
+
+/**
+ * A length the window can have without its artwork coming apart. On a screen scaled by a
+ * fraction the pieces of a stretched picture meet between two pixels, and the join shows as a
+ * hairline, unless every edge is on a whole pixel of both the page and the screen: at 150%
+ * that is each second one. `moving` settles for the screen's own, so a drag stays smooth.
+ */
+export function whole(length: number, density: number, moving = false): string {
+  const step = moving ? undefined : [1, 2, 3, 4].find((n) => Math.abs(n * density - Math.round(n * density)) < 0.001);
+  return `${step ? Math.round(length / step) * step : Math.round(length * density) / density}px`;
+}
 
 let titleSeq = 0;
 
@@ -97,6 +109,16 @@ export function createWindowElement(
     attachResize(grow, wm, id, 'se');
   }
 
+  dressBars(el);
+  let moving = false;
+  el.addEventListener('pointermove', (e) => { moving = e.buttons > 0; }, true);
+  for (const type of ['pointerup', 'pointercancel']) {
+    el.addEventListener(type, () => {
+      if (!moving) return;
+      moving = false;
+      sync();
+    });
+  }
   attachDrag(bar, wm, id);
   bar.addEventListener('dblclick', (e) => {
     if (!min.disabled && !(e.target as Element).closest('button')) wm.minimize(id);
@@ -120,10 +142,11 @@ export function createWindowElement(
     if (!w) return;
 
     const front = el.dataset.focused === 'true';
-    el.style.left = `${w.rect.x}px`;
-    el.style.top = `${w.rect.y}px`;
-    el.style.width = `${w.rect.w}px`;
-    el.style.height = `${w.rect.h}px`;
+    const density = window.devicePixelRatio || 1;
+    el.style.left = whole(w.rect.x, density, moving);
+    el.style.top = whole(w.rect.y, density, moving);
+    el.style.width = whole(w.rect.w, density, moving);
+    el.style.height = whole(w.rect.h, density, moving);
     el.style.zIndex = String(100 + wm.stack.findIndex((s) => s.id === id));
     el.dataset.focused = String(wm.focused?.id === id);
     if (title.dataset.of !== `${w.icon ?? ''}|${w.title}`) {

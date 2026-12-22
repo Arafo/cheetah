@@ -10,6 +10,8 @@ export type MenuItem =
       checked?: boolean;
       /** The diamond beside a window that is in the Dock. */
       diamond?: boolean;
+      /** A colour before the label, by its name in the style sheet. */
+      swatch?: string;
       action?: () => void;
     }
   | { kind: 'separator' }
@@ -103,6 +105,7 @@ function renderItems(items: MenuItem[], dismiss: () => void): HTMLElement {
         ...(item.diamond ? { 'data-diamond': '' } : {}),
       },
     });
+    if (item.swatch) row.append(h('i', { className: 'swatch', attrs: { 'data-colour': item.swatch } }));
     row.append(h('span', { className: 'menu__label', text: item.label }));
     if (item.shortcut) {
       const [mods, key] = splitShortcut(item.shortcut);

@@ -112,7 +112,7 @@ export function createMenuBar(opts: MenuBarOptions): MenuBar {
     const day = now.toLocaleDateString('en-US', { weekday: 'short' });
     clock.textContent = showDate
       ? `${day} ${now.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })}`
-      : `${day} ${now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+      : `${day} ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
   };
   tick();
   const timer = setInterval(tick, 1000);

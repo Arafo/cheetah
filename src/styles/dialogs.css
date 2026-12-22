@@ -20,7 +20,7 @@
   border-radius: 7px 7px 0 0;
   box-shadow: 0 8px 14px rgba(0, 0, 0, 0.79);
 }
-.dialog__bar { height: 22px; border: 0 solid transparent; border-image: url("../aqua/titlebar.png") 0 12 fill / 0 12px stretch; }
+.dialog__bar { height: 22px; border: 0 solid transparent; border-image: url("../aqua/titlebar.png") 0 12 fill / 0 12px stretch; background: var(--painted); }
 
 /* Wider than its window if it needs to be; hidden behind the title bar as it slides. */
 .sheet-slot {
@@ -66,7 +66,7 @@
 .force__row[aria-selected="true"] { background: #c2c2c2; }
 .force small { font-size: 10px; line-height: 13px; white-space: pre-line; }
 
-.fprefs__well { width: 93px; height: 75px; box-sizing: border-box; border: 0 solid transparent; border-image: url("../aqua/image-well.png") 11 9 10 fill / 11px 9px 10px stretch; padding: 5px; }
+.fprefs__well { width: 93px; height: 75px; box-sizing: border-box; border: 0 solid transparent; border-image: url("../aqua/image-well.png") 11 9 10 fill / 11px 9px 10px stretch; background: var(--painted); padding: 5px; }
 .fprefs__well span { display: block; width: 100%; height: 100%; background: center / cover; }
 
 /* Asleep, or switched off. */
